@@ -1,13 +1,2 @@
-# Build
-node_modules/
-.git/
-.next/
-dist/
-build/
-.env*
-.vscode/
-.idea/
-.gradle/
-.cache/
-.DS_Store
-*.log
+__pycache__/
+*.pyc
