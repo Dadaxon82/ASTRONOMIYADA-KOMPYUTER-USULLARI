@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5. FITS — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="FITS — astronomiyada tasvir, spektr va jadvallarni saqlashning xalqaro standart formati. Fayl bir yoki bir nechta HDU (Header Data Unit) dan iborat: har bi">
+<meta property="og:title" content="M5. FITS — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="FITS — astronomiyada tasvir, spektr va jadvallarni saqlashning xalqaro standart formati. Fayl bir yoki bir nechta HDU (Header Data Unit) dan iborat: har bi">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M5</div><h1>M5. FITS (Flexible Image Transport System) fayllari formati, ularni o‘qish va tasvirlarga ishlov berish</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M5 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>FITS fayl tuzilishi</li><li>Tasvirlarni o‘qish</li><li>Ma’lumotlarni filtrlash</li></ol>
+<h2>Asosiy g‘oya</h2><p>FITS — astronomiyada tasvir, spektr va jadvallarni saqlashning xalqaro standart formati. Fayl bir yoki bir nechta HDU (Header Data Unit) dan iborat: har birida matnli sarlavha (header) va ma’lumot massivi bo‘ladi.</p>
+<h2>Muhim tushunchalar</h2><ul><li>Sarlavhada kalit–qiymat juftliklari saqlanadi: kuzatuv sanasi, ekspozitsiya, filtr, WCS (koordinata bog‘lanishi) va boshqalar.</li><li>Xom CCD kadrni tozalash: natija = (xom − bias) / (flat), bunda bias — nol ekspozitsiyadagi shovqin darajasi, dark — issiqlik signali, flat — pikselning sezgirlik xaritasi.</li><li>Shovqinni kamaytirish uchun medianali filtr yoki Gauss silliqlash, ko‘rinishni yaxshilash uchun kontrastni cho‘zish (percentil bo‘yicha) qo‘llanadi.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">from</span> astropy.io <span class="k">import</span> fits
+<span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+
+<span class="k">with</span> fits.open(<span class="s">"image.fits"</span>) <span class="k">as</span> hdul:
+    hdul.info()
+    header = hdul[<span class="n">0</span>].header
+    data = hdul[<span class="n">0</span>].data.astype(float)
+
+<span class="k">print</span>(header.get(<span class="s">"EXPTIME"</span>), header.get(<span class="s">"FILTER"</span>))
+
+bias = fits.getdata(<span class="s">"bias.fits"</span>).astype(float)   <span class="c"># tayyor master-bias kadr</span>
+clean = data - bias
+lo, hi = np.percentile(clean, [<span class="n">1</span>, <span class="n">99</span>])
+plt.imshow(clean, vmin=lo, vmax=hi, origin=<span class="s">"lower"</span>, cmap=<span class="s">"gray"</span>)
+plt.colorbar(label=<span class="s">"ADU"</span>); plt.show()</code></pre></div>
+
+<h2>Mustahkamlash savollari</h2><ol><li>FITS faylidagi HDU nima?</li><li>Bias, dark va flat kadrlar nima uchun kerak?</li><li>Percentil bo‘yicha kontrast cho‘zish oddiy min–max dan nimasi bilan yaxshi?</li></ol>
+<div class="pager"><a href="lecture4.html">← M4</a><a href="lecture6.html">M6 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab5.html">Amaliy mashg‘ulot A5</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

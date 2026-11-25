@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2. Astrometrik va fotometrik ma’lumotlarni qayta ishlash: NumPy va Pandas — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Yulduz kataloglari — bu jadval: har bir qator bitta obyekt, ustunlar esa koordinata, parallaks, yorqinlik kabi kattaliklar. NumPy massivlari bu kattaliklar">
+<meta property="og:title" content="M2. Astrometrik va fotometrik ma’lumotlarni qayta ishlash: NumPy va Pandas — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Yulduz kataloglari — bu jadval: har bir qator bitta obyekt, ustunlar esa koordinata, parallaks, yorqinlik kabi kattaliklar. NumPy massivlari bu kattaliklar">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M2</div><h1>M2. Astrometrik va fotometrik ma’lumotlarni qayta ishlash: NumPy va Pandas kutubxonalaridan foydalanish</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M2 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>NumPy massivlari</li><li>Pandas bilan jadvallar</li><li>Astronomik ma’lumotlarni tozalash</li></ol>
+<h2>Asosiy g‘oya</h2><p>Yulduz kataloglari — bu jadval: har bir qator bitta obyekt, ustunlar esa koordinata, parallaks, yorqinlik kabi kattaliklar. NumPy massivlari bu kattaliklar ustida tezkor vektorli hisob beradi, Pandas esa jadvalni filtrlash va guruhlash uchun qulay.</p>
+<h2>Muhim tushunchalar</h2><ul><li>Ko‘rinma kattalik m va mutlaq kattalik M orasidagi bog‘lanish: M = m − 5·lg(d/10 pk), bunda d — parsekdagi masofa.</li><li>Masofa parallaksdan topiladi: d [pk] = 1 / p [ang. soniya]. Parallaksi manfiy yoki juda kichik (xatosi katta) yozuvlar tozalashda chiqarib tashlanadi.</li><li>Tozalash: NaN qiymatlarni olib tashlash, takrorlanuvchi qatorlarni o‘chirish, xato/signal nisbati bo‘yicha sifat filtri.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> pandas <span class="k">as</span> pd
+
+df = pd.read_csv(<span class="s">"catalog.csv"</span>)            <span class="c"># ustunlar: parallax_mas, g_mag, ...</span>
+df = df.dropna(subset=[<span class="s">"parallax_mas"</span>, <span class="s">"g_mag"</span>])
+df = df[df[<span class="s">"parallax_mas"</span>] &gt; <span class="n">0</span>]            <span class="c"># musbat parallaks</span>
+
+d_pc = <span class="n">1000.0</span> / df[<span class="s">"parallax_mas"</span>]         <span class="c"># mas -&gt; masofa (pk)</span>
+df[<span class="s">"M_abs"</span>] = df[<span class="s">"g_mag"</span>] - <span class="n">5</span> * np.log10(d_pc / <span class="n">10.0</span>)
+cols = [<span class="s">"g_mag"</span>, <span class="s">"M_abs"</span>]
+<span class="k">print</span>(df[cols].describe())</code></pre></div>
+
+<h2>Mustahkamlash savollari</h2><ol><li>Parallaksi manfiy yozuvlar bilan nima qilinadi va nima uchun?</li><li>Ko‘rinma va mutlaq kattalik farqi nimani bildiradi?</li><li>NumPy massivi Python ro‘yxatidan nimasi bilan tezroq?</li></ol>
+<div class="pager"><a href="lecture1.html">← M1</a><a href="lecture3.html">M3 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab2.html">Amaliy mashg‘ulot A2</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

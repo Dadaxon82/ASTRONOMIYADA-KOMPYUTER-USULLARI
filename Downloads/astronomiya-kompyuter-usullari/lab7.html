@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A7. N-jism masalasi: Quyosh–Yer–Oy uch jism tizimi harakatini si — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="N-jism masalasi: Quyosh–Yer–Oy uch jism tizimi harakatini simulyatsiya qilish.">
+<meta property="og:title" content="A7. N-jism masalasi: Quyosh–Yer–Oy uch jism tizimi harakatini si — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="N-jism masalasi: Quyosh–Yer–Oy uch jism tizimi harakatini simulyatsiya qilish.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#amaliyot">Amaliyot</a> › A7</div><h1>A7. N-jism masalasi: Quyosh–Yer–Oy uch jism tizimi harakatini simulyatsiya qilish.</h1><ul class="chips"><li>Amaliy mashg‘ulot</li><li>2 soat</li><li>A7 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Topshiriq bosqichlari</h2><ol><li>Boshlang‘ich shartlarni massa markazi tizimida tayyorlang.</li><li>Leapfrog integratorini yozing.</li><li>Yer–Oy traektoriyasini Quyosh atrofida chizing.</li><li>To‘liq energiya xatosini vaqt bo‘yicha ko‘rsating.</li></ol>
+<h2>Kod shabloni</h2><p>Boshlang‘ich kod M7 ma’ruzada keltirilgan. Uni Jupyter/Colab daftariga ko‘chirib, o‘z ma’lumotingiz bilan to‘ldiring.</p><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> accel(pos, m, G=<span class="n">1.0</span>, eps=<span class="n">1e-3</span>):
+    d = pos[<span class="k">None</span>, :, :] - pos[:, <span class="k">None</span>, :]            <span class="c"># r_j - r_i</span>
+    r2 = (d ** <span class="n">2</span>).sum(-<span class="n">1</span>) + eps ** <span class="n">2</span>
+    inv_r3 = r2 ** -<span class="n">1.5</span>
+    np.fill_diagonal(inv_r3, <span class="n">0.0</span>)
+    <span class="k">return</span> G * (d * (m[<span class="k">None</span>, :, <span class="k">None</span>] * inv_r3[..., <span class="k">None</span>])).sum(<span class="n">1</span>)
+
+<span class="k">def</span> leapfrog(pos, vel, m, h):
+    vel_half = vel + <span class="n">0.5</span> * h * accel(pos, m)
+    pos_new = pos + h * vel_half
+    vel_new = vel_half + <span class="n">0.5</span> * h * accel(pos_new, m)
+    <span class="k">return</span> pos_new, vel_new</code></pre></div>
+<section class="sim" aria-label="N-jism simulyatsiyasi (leapfrog integratori)"><div class="sim-title">N-jism simulyatsiyasi (leapfrog integratori)</div><p>Chenciner–Montgomery «sakkiz» yechimi va Quyosh–sayyora–yo‘ldosh tizimi. Leapfrog energiyani uzoq vaqt saqlaydi.</p><div data-sim="nbody"></div></section>
+<h2>Hisobotga qo‘yiladigan talab</h2><ul><li>Kod ishlaydigan va izohlangan bo‘lishi kerak (Jupyter Notebook).</li><li>Har bir grafikda o‘q nomi va birligi ko‘rsatilsin.</li><li>Natijaning to‘g‘riligi tekshiruv orqali asoslansin (masalan, energiya saqlanishi, qiymatning ma’lum qiymat bilan solishtirilishi).</li><li>Xulosada usulning cheklovi va xatoligi qayd etilsin.</li></ul>
+<div class="pager"><a href="lab6.html">← A6</a><a href="lab8.html">A8 →</a></div>
+</article>
+<aside class="side"><div class="panel"><h3>Bog‘liq materiallar</h3><ul><li><a href="lecture7.html">Ma’ruza M7</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="fan-dasturi.html#baholash">Baholash mezonlari</a></li></ul></div></aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script><script src="js/sims.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M1. Astronomiyada kompyuter usullari va zamonaviy AT ning o‘rni — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Zamonaviy astronomiya ma’lumotlar hajmi jihatidan eng katta fanlardan biri: kuzatuvlar raqamli tasvir, spektr va katalog ko‘rinishida saqlanadi. Shu sababl">
+<meta property="og:title" content="M1. Astronomiyada kompyuter usullari va zamonaviy AT ning o‘rni — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Zamonaviy astronomiya ma’lumotlar hajmi jihatidan eng katta fanlardan biri: kuzatuvlar raqamli tasvir, spektr va katalog ko‘rinishida saqlanadi. Shu sababl">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M1</div><h1>M1. Astronomiyada kompyuter usullari va zamonaviy AT ning o‘rni. Python dasturlash muhitiga kirish</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M1 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>Python muhitini o‘rnatish</li><li>Kutubxonalarni o‘rganish</li><li>Ilmiy hisoblash asoslari</li></ol>
+<h2>Asosiy g‘oya</h2><p>Zamonaviy astronomiya ma’lumotlar hajmi jihatidan eng katta fanlardan biri: kuzatuvlar raqamli tasvir, spektr va katalog ko‘rinishida saqlanadi. Shu sababli tadqiqotchi uchun dasturlash — teleskopdan keyingi ikkinchi asosiy asbob. Kursda Python tanlangan: u ochiq, o‘qilishi oson va astronomiya uchun tayyor kutubxonalarga (NumPy, SciPy, Astropy, Pandas, Matplotlib) ega.</p>
+<h2>Muhim tushunchalar</h2><ul><li>Muhit: Anaconda yoki brauzerdagi Google Colab. Har bir loyiha uchun alohida virtual muhit (conda/venv) yaratish takrorlanuvchi natija beradi.</li><li>Asosiy paketlar: numpy (massivlar), scipy (sonli usullar), astropy (birliklar, koordinatalar, FITS), pandas (jadvallar), matplotlib (grafiklar).</li><li>Ilmiy hisoblashda birliklar muhim: astropy.units yordamida kattalik birligi bilan birga saqlanadi va noto‘g‘ri birlik aralashishi xato sifatida chiqadi.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> astropy.units <span class="k">as</span> u
+<span class="k">from</span> astropy <span class="k">import</span> constants <span class="k">as</span> const
+
+<span class="c"># Yerning Quyosh atrofidagi doiraviy orbita tezligi: v = sqrt(GM/r)</span>
+v = np.sqrt(const.G * const.M_sun / (<span class="n">1</span> * u.AU)).to(u.km / u.s)
+<span class="k">print</span>(<span class="s">f"v = {v:.2f}"</span>)   <span class="c"># taxminan 29.8 km/s</span></code></pre></div>
+
+<h2>Mustahkamlash savollari</h2><ol><li>Nima uchun ilmiy hisoblashda birliklar bilan ishlash (astropy.units) muhim?</li><li>Jupyter Notebook oddiy .py skriptidan nimasi bilan farq qiladi?</li><li>Virtual muhit nima va nima uchun kerak?</li></ol>
+<div class="pager"><a href="index.html#maruzalar">← Barcha ma’ruzalar</a><a href="lecture2.html">M2 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab1.html">Amaliy mashg‘ulot A1</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

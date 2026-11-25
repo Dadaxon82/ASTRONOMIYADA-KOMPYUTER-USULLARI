@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2. NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma’lumotlarini o‘ — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma’lumotlarini o‘qish, filtrlash, statistik qayta ishlash.">
+<meta property="og:title" content="A2. NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma’lumotlarini o‘ — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma’lumotlarini o‘qish, filtrlash, statistik qayta ishlash.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#amaliyot">Amaliyot</a> › A2</div><h1>A2. NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma’lumotlarini o‘qish, filtrlash, statistik qayta ishlash.</h1><ul class="chips"><li>Amaliy mashg‘ulot</li><li>2 soat</li><li>A2 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Topshiriq bosqichlari</h2><ol><li>Katalog namunasini CSV sifatida yuklab oling.</li><li>Parallaks bo‘yicha sifat filtrini qo‘llang.</li><li>Masofa va mutlaq kattalikni hisoblang.</li><li>Asosiy statistik ko‘rsatkichlarni (o‘rtacha, mediana, std) chiqaring.</li></ol>
+<h2>Kod shabloni</h2><p>Boshlang‘ich kod M2 ma’ruzada keltirilgan. Uni Jupyter/Colab daftariga ko‘chirib, o‘z ma’lumotingiz bilan to‘ldiring.</p><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> pandas <span class="k">as</span> pd
+
+df = pd.read_csv(<span class="s">"catalog.csv"</span>)            <span class="c"># ustunlar: parallax_mas, g_mag, ...</span>
+df = df.dropna(subset=[<span class="s">"parallax_mas"</span>, <span class="s">"g_mag"</span>])
+df = df[df[<span class="s">"parallax_mas"</span>] &gt; <span class="n">0</span>]            <span class="c"># musbat parallaks</span>
+
+d_pc = <span class="n">1000.0</span> / df[<span class="s">"parallax_mas"</span>]         <span class="c"># mas -&gt; masofa (pk)</span>
+df[<span class="s">"M_abs"</span>] = df[<span class="s">"g_mag"</span>] - <span class="n">5</span> * np.log10(d_pc / <span class="n">10.0</span>)
+cols = [<span class="s">"g_mag"</span>, <span class="s">"M_abs"</span>]
+<span class="k">print</span>(df[cols].describe())</code></pre></div>
+
+<h2>Hisobotga qo‘yiladigan talab</h2><ul><li>Kod ishlaydigan va izohlangan bo‘lishi kerak (Jupyter Notebook).</li><li>Har bir grafikda o‘q nomi va birligi ko‘rsatilsin.</li><li>Natijaning to‘g‘riligi tekshiruv orqali asoslansin (masalan, energiya saqlanishi, qiymatning ma’lum qiymat bilan solishtirilishi).</li><li>Xulosada usulning cheklovi va xatoligi qayd etilsin.</li></ul>
+<div class="pager"><a href="lab1.html">← A1</a><a href="lab3.html">A3 →</a></div>
+</article>
+<aside class="side"><div class="panel"><h3>Bog‘liq materiallar</h3><ul><li><a href="lecture2.html">Ma’ruza M2</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="fan-dasturi.html#baholash">Baholash mezonlari</a></li></ul></div></aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

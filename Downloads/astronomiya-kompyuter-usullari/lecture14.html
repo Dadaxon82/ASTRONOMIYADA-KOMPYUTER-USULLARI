@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14. Katta astronomik ma’lumotlar bazalari — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Zamonaviy kataloglar millionlab va milliardlab qatordan iborat — ularni to‘liq yuklab olish shart emas. Astroquery paketi SIMBAD, VizieR, Gaia, NASA Exopla">
+<meta property="og:title" content="M14. Katta astronomik ma’lumotlar bazalari — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Zamonaviy kataloglar millionlab va milliardlab qatordan iborat — ularni to‘liq yuklab olish shart emas. Astroquery paketi SIMBAD, VizieR, Gaia, NASA Exopla">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M14</div><h1>M14. Katta astronomik ma’lumotlar bazalari (SDSS, Gaia, NASA Exoplanet Archive) bilan Astroquery va SQL orqali ishlash</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M14 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>Ma’lumotlar bazalari</li><li>Astroquery</li><li>SQL so‘rovlari</li></ol>
+<h2>Asosiy g‘oya</h2><p>Zamonaviy kataloglar millionlab va milliardlab qatordan iborat — ularni to‘liq yuklab olish shart emas. Astroquery paketi SIMBAD, VizieR, Gaia, NASA Exoplanet Archive kabi servislarga to‘g‘ridan-to‘g‘ri Python orqali so‘rov yuboradi; filtrlash esa SQL (astronomiyada ADQL) tilida serverda bajariladi.</p>
+<h2>Muhim tushunchalar</h2><ul><li>SQL asosiy tuzilma: SELECT (ustunlar) FROM (jadval) WHERE (shart) ORDER BY ... LIMIT/TOP. Filtrni serverda berish tarmoq trafigini keskin kamaytiradi.</li><li>Gaia uchun ADQL: konus qidiruv (CONTAINS(POINT, CIRCLE)) va parallaks sifati sharti (parallax_over_error &gt; 5).</li><li>Olingan jadval astropy.table.Table yoki Pandas DataFrame ko‘rinishida keyingi tahlilga tayyor bo‘ladi.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">from</span> astroquery.simbad <span class="k">import</span> Simbad
+<span class="k">from</span> astroquery.gaia <span class="k">import</span> Gaia
+<span class="k">from</span> astroquery.ipac.nexsci.nasa_exoplanet_archive <span class="k">import</span> NasaExoplanetArchive
+
+<span class="k">print</span>(Simbad.query_object(<span class="s">"Sirius"</span>))
+
+job = Gaia.launch_job(<span class="s">"""
+    SELECT TOP 100 source_id, ra, dec, parallax, phot_g_mean_mag
+    FROM gaiadr3.gaia_source
+    WHERE parallax_over_error &gt; 10
+    ORDER BY phot_g_mean_mag
+"""</span>)
+tbl = job.get_results().to_pandas()
+
+ex = NasaExoplanetArchive.query_criteria(
+    table=<span class="s">"pscomppars"</span>, select=<span class="s">"pl_name,pl_rade,pl_orbper"</span>, where=<span class="s">"pl_rade &lt; 2"</span>)</code></pre></div>
+
+<h2>Mustahkamlash savollari</h2><ol><li>Filtrni serverda (SQL) berish nima uchun muhim?</li><li>ADQL oddiy SQL dan nimasi bilan farq qiladi?</li><li>Astroquery qaysi servislarga so‘rov yuborishi mumkin?</li></ol>
+<div class="pager"><a href="lecture13.html">← M13</a><a href="lecture15.html">M15 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab14.html">Amaliy mashg‘ulot A14</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

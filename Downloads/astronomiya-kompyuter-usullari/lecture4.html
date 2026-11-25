@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4. Astropy kutubxonasi yordamida koordinatalar tizimi va vaqt shkalalari  — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Osmon obyektining o‘rni qaysi koordinatalar tizimida berilganiga bog‘liq: ekvatorial (RA, Dec), ekliptik, galaktik (l, b) yoki gorizontal (azimut, balandli">
+<meta property="og:title" content="M4. Astropy kutubxonasi yordamida koordinatalar tizimi va vaqt shkalalari  — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Osmon obyektining o‘rni qaysi koordinatalar tizimida berilganiga bog‘liq: ekvatorial (RA, Dec), ekliptik, galaktik (l, b) yoki gorizontal (azimut, balandli">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M4</div><h1>M4. Astropy kutubxonasi yordamida koordinatalar tizimi va vaqt shkalalari bilan ishlash</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M4 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>Astropy kutubxonasi</li><li>Koordinatalar tizimi</li><li>Vaqt tahlili</li></ol>
+<h2>Asosiy g‘oya</h2><p>Osmon obyektining o‘rni qaysi koordinatalar tizimida berilganiga bog‘liq: ekvatorial (RA, Dec), ekliptik, galaktik (l, b) yoki gorizontal (azimut, balandlik). Astropy ularni bir-biriga ishonchli o‘tkazadi va vaqt shkalalarini ham to‘g‘ri boshqaradi.</p>
+<h2>Muhim tushunchalar</h2><ul><li>Ekvatorial tizim Yer ekvatori va bahorgi tengkunlik nuqtasiga, ekliptik tizim Yer orbita tekisligiga, galaktik tizim Somon yo‘li tekisligiga bog‘langan.</li><li>Vaqt shkalalari: UTC (fuqarolik vaqti, kabisa soniyali), TT (yer vaqti), TDB (Quyosh tizimi massa markazi vaqti). Astropy.time.Time ularni o‘zaro o‘tkazadi.</li><li>Yulduzlar koordinatasi epoxaga bog‘liq (prekessiya, xususiy harakat), shuning uchun epoxa (J2000 va h.k.) har doim ko‘rsatiladi.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">from</span> astropy.coordinates <span class="k">import</span> SkyCoord
+<span class="k">from</span> astropy.time <span class="k">import</span> Time
+<span class="k">import</span> astropy.units <span class="k">as</span> u
+
+c = SkyCoord(ra=<span class="n">10.684</span> * u.deg, dec=<span class="n">41.269</span> * u.deg, frame=<span class="s">"icrs"</span>)
+<span class="k">print</span>(c.galactic)                 <span class="c"># galaktik koordinatalar (l, b)</span>
+<span class="k">print</span>(c.barycentrictrueecliptic)  <span class="c"># ekliptik koordinatalar</span>
+
+t = Time(<span class="s">"2026-11-25 12:00:00"</span>, scale=<span class="s">"utc"</span>)
+<span class="k">print</span>(t.jd, t.tt.iso, t.tdb.iso)  <span class="c"># Yulian sanasi va boshqa shkalalar</span></code></pre></div>
+
+<h2>Mustahkamlash savollari</h2><ol><li>UTC, TT va TDB vaqt shkalalari qanday farqlanadi?</li><li>Nima uchun koordinata bilan birga epoxa ham ko‘rsatiladi?</li><li>Galaktik koordinatalar tizimining asosiy tekisligi nima?</li></ol>
+<div class="pager"><a href="lecture3.html">← M3</a><a href="lecture5.html">M5 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab4.html">Amaliy mashg‘ulot A4</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3. Matplotlib/Seaborn: Gertsshprung–Resell (HR) diagrammasini y — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Matplotlib/Seaborn: Gertsshprung–Resell (HR) diagrammasini yaratish.">
+<meta property="og:title" content="A3. Matplotlib/Seaborn: Gertsshprung–Resell (HR) diagrammasini y — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Matplotlib/Seaborn: Gertsshprung–Resell (HR) diagrammasini yaratish.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#amaliyot">Amaliyot</a> › A3</div><h1>A3. Matplotlib/Seaborn: Gertsshprung–Resell (HR) diagrammasini yaratish.</h1><ul class="chips"><li>Amaliy mashg‘ulot</li><li>2 soat</li><li>A3 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Topshiriq bosqichlari</h2><ol><li>Rang ko‘rsatkichi va mutlaq kattalik ustunlarini tayyorlang.</li><li>hexbin yoki scatter grafigini quring, y-o‘qini teskari qiling.</li><li>Bosh ketma-ketlik, ulkanlar va oq mittilar sohalarini belgilang.</li><li>Grafikka izoh va rang shkalasini qo‘shing.</li></ol>
+<h2>Kod shabloni</h2><p>Boshlang‘ich kod M3 ma’ruzada keltirilgan. Uni Jupyter/Colab daftariga ko‘chirib, o‘z ma’lumotingiz bilan to‘ldiring.</p><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+
+fig, ax = plt.subplots(figsize=(<span class="n">6</span>, <span class="n">7</span>))
+hb = ax.hexbin(df[<span class="s">"bp_rp"</span>], df[<span class="s">"M_abs"</span>], gridsize=<span class="n">80</span>, bins=<span class="s">"log"</span>, cmap=<span class="s">"viridis"</span>)
+ax.invert_yaxis()                      <span class="c"># yorqinroq yulduz tepada</span>
+ax.set_xlabel(<span class="s">"BP − RP (rang ko‘rsatkichi)"</span>)
+ax.set_ylabel(<span class="s">"Mutlaq kattalik M_G"</span>)
+fig.colorbar(hb, label=<span class="s">"log10(yulduzlar soni)"</span>)
+fig.savefig(<span class="s">"hr_diagramma.png"</span>, dpi=<span class="n">200</span>)</code></pre></div>
+<section class="sim" aria-label="Plank nurlanishi, Vin va Stefan–Bolsman qonunlari"><div class="sim-title">Plank nurlanishi, Vin va Stefan–Bolsman qonunlari</div><p>Haroratni o‘zgartirib spektr cho‘qqisi siljishini kuzating; radius bilan birga yulduz yorqinligi hisoblanadi.</p><div data-sim="planck"></div></section>
+<h2>Hisobotga qo‘yiladigan talab</h2><ul><li>Kod ishlaydigan va izohlangan bo‘lishi kerak (Jupyter Notebook).</li><li>Har bir grafikda o‘q nomi va birligi ko‘rsatilsin.</li><li>Natijaning to‘g‘riligi tekshiruv orqali asoslansin (masalan, energiya saqlanishi, qiymatning ma’lum qiymat bilan solishtirilishi).</li><li>Xulosada usulning cheklovi va xatoligi qayd etilsin.</li></ul>
+<div class="pager"><a href="lab2.html">← A2</a><a href="lab4.html">A4 →</a></div>
+</article>
+<aside class="side"><div class="panel"><h3>Bog‘liq materiallar</h3><ul><li><a href="lecture3.html">Ma’ruza M3</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="fan-dasturi.html#baholash">Baholash mezonlari</a></li></ul></div></aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script><script src="js/sims.js" defer></script>
+</body>
+</html>

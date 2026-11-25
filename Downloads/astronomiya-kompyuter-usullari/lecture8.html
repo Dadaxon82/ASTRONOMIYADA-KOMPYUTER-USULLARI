@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8. Kepler va Nyuton tenglamalarini yechishda sonli usullar — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Orbita bo‘ylab harakat vaqtini bilgan holda sayyora o‘rnini topish uchun Kepler tenglamasi yechiladi: M = E − e·sin E, bunda M — o‘rtacha anomaliya (vaqtga">
+<meta property="og:title" content="M8. Kepler va Nyuton tenglamalarini yechishda sonli usullar — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Orbita bo‘ylab harakat vaqtini bilgan holda sayyora o‘rnini topish uchun Kepler tenglamasi yechiladi: M = E − e·sin E, bunda M — o‘rtacha anomaliya (vaqtga">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M8</div><h1>M8. Kepler va Nyuton tenglamalarini yechishda sonli usullar (Nyuton–Rafson va iteratsion usullar)</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M8 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>Nyuton–Rafson usuli</li><li>Iteratsion yaqinlashish</li><li>Tenglamalar tizimini yechish</li></ol>
+<h2>Asosiy g‘oya</h2><p>Orbita bo‘ylab harakat vaqtini bilgan holda sayyora o‘rnini topish uchun Kepler tenglamasi yechiladi: M = E − e·sin E, bunda M — o‘rtacha anomaliya (vaqtga proporsional), E — ekssentrik anomaliya, e — ekssentrisitet. Tenglama E ga nisbatan transsendent, shuning uchun faqat sonli usullar bilan yechiladi.</p>
+<h2>Muhim tushunchalar</h2><ul><li>Nyuton–Rafson: E_{n+1} = E_n − f(E_n)/f′(E_n), bu yerda f(E) = E − e·sin E − M va f′(E) = 1 − e·cos E. Yaqinlashish kvadratik: har qadamda to‘g‘ri raqamlar soni taxminan ikki barobar ortadi.</li><li>Boshlang‘ich yaqinlashish muhim: e kichik bo‘lsa E₀ = M, e katta bo‘lsa (e &gt; 0,8) E₀ = π xavfsizroq.</li><li>Ikkiga bo‘lish (bisection) usuli sekin (har qadamda bitta ikkilik raqam), lekin yaqinlashishi kafolatli; Nyuton usuli esa f′ nolga yaqin bo‘lsa beqaror bo‘lishi mumkin.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+<span class="k">def</span> kepler_newton(M, e, tol=<span class="n">1e-12</span>, itmax=<span class="n">50</span>):
+    E = M <span class="k">if</span> e &lt; <span class="n">0.8</span> <span class="k">else</span> np.pi
+    <span class="k">for</span> i <span class="k">in</span> range(itmax):
+        dE = (E - e * np.sin(E) - M) / (<span class="n">1</span> - e * np.cos(E))
+        E -= dE
+        <span class="k">if</span> abs(dE) &lt; tol:
+            <span class="k">return</span> E, i + <span class="n">1</span>
+    <span class="k">raise</span> RuntimeError(<span class="s">"yaqinlashmadi"</span>)
+
+E, n = kepler_newton(M=<span class="n">1.0</span>, e=<span class="n">0.6</span>)
+nu = <span class="n">2</span> * np.arctan2(np.sqrt(<span class="n">1</span> + <span class="n">0.6</span>) * np.sin(E / <span class="n">2</span>),
+                    np.sqrt(<span class="n">1</span> - <span class="n">0.6</span>) * np.cos(E / <span class="n">2</span>))   <span class="c"># haqiqiy anomaliya</span></code></pre></div>
+<section class="sim" aria-label="Kepler tenglamasi: Nyuton–Rafson iteratsiyalari"><div class="sim-title">Kepler tenglamasi: Nyuton–Rafson iteratsiyalari</div><p>M va e ni o‘zgartiring: jadvalda har iteratsiyada E qanday aniqlashishi ko‘rinadi, rasmda ekssentrik anomaliya aks etadi.</p><div data-sim="kepler"></div></section>
+<h2>Mustahkamlash savollari</h2><ol><li>Nyuton–Rafson usuli nima uchun kvadratik yaqinlashadi?</li><li>e = 0,95 bo‘lganda boshlang‘ich qiymatni qanday tanlash kerak?</li><li>Ekssentrik va haqiqiy anomaliya orasidagi farq nima?</li></ol>
+<div class="pager"><a href="lecture7.html">← M7</a><a href="lecture9.html">M9 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab8.html">Amaliy mashg‘ulot A8</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script><script src="js/sims.js" defer></script>
+</body>
+</html>

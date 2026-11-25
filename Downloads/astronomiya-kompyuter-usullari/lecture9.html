@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9. Yulduzlar spektroskopiyasi va spektral ma’lumotlarni sonli tahlil qili — Astronomiyada kompyuter usullari</title>
+<meta name="description" content="Yulduz nurini to‘lqin uzunligi bo‘yicha yoyib, yutilish va nurlanish chiziqlari o‘rganiladi. Chiziq markazining siljishidan radial tezlik (Doppler effekti)">
+<meta property="og:title" content="M9. Yulduzlar spektroskopiyasi va spektral ma’lumotlarni sonli tahlil qili — Astronomiyada kompyuter usullari">
+<meta property="og:description" content="Yulduz nurini to‘lqin uzunligi bo‘yicha yoyib, yutilish va nurlanish chiziqlari o‘rganiladi. Chiziq markazining siljishidan radial tezlik (Doppler effekti)">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy mazmunga o‘tish</a>
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0B1E3A"/><ellipse cx="20" cy="20" rx="14" ry="6" fill="none" stroke="#7DD3FC" stroke-width="1.6" transform="rotate(-25 20 20)"/><circle cx="20" cy="20" r="5" fill="#FCD34D"/><circle cx="31" cy="14" r="2.4" fill="#fff"/></svg><span>Astronomiyada kompyuter usullari<small>Qo‘qon davlat universiteti · Astronomiya</small></span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menyu</button>
+<nav class="nav-links" id="nav" aria-label="Asosiy navigatsiya"><a href="fan-dasturi.html">Fan dasturi</a><a href="index.html#maruzalar">Ma’ruzalar</a><a href="index.html#amaliyot">Amaliyot</a><a href="mustaqil.html">Mustaqil ta’lim</a><a href="simulyatorlar.html">Simulyatorlar</a><a href="glossariy.html">Lug‘at</a></nav>
+</div></header>
+<main id="main">
+<section class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Bosh sahifa</a> › <a href="index.html#maruzalar">Ma’ruzalar</a> › M9</div><h1>M9. Yulduzlar spektroskopiyasi va spektral ma’lumotlarni sonli tahlil qilish (SciPy / Curve fitting)</h1><ul class="chips"><li>Ma’ruza</li><li>2 soat</li><li>M9 / 15</li></ul></div></section><div class="wrap layout"><article class="prose">
+<h2>Mavzu rejasi</h2><ol><li>Spektroskopiya asoslari</li><li>SciPy bilan moslashtirish</li><li>Spektral ma’lumotlarni tahlil qilish</li></ol>
+<h2>Asosiy g‘oya</h2><p>Yulduz nurini to‘lqin uzunligi bo‘yicha yoyib, yutilish va nurlanish chiziqlari o‘rganiladi. Chiziq markazining siljishidan radial tezlik (Doppler effekti), kengligidan harorat va bosim, chuqurligidan elementning miqdori haqida xulosa chiqariladi.</p>
+<h2>Muhim tushunchalar</h2><ul><li>Doppler siljishi (kichik tezliklarda): Δλ/λ₀ = v/c. Qizil siljish yulduz uzoqlashayotganini, binafsha siljish yaqinlashayotganini bildiradi.</li><li>Chiziq profili Gauss (issiqlik kengayishi) yoki Lorents (bosim kengayishi) funksiyasi bilan yaqinlashtiriladi; ikkalasining aralashmasi — Foygt profili.</li><li>scipy.optimize.curve_fit eng kichik kvadratlar usulida parametrlar va ularning kovariatsiya matritsasini (xato bahosini) beradi.</li></ul>
+<h2>Python kodi</h2><div class="code"><span class="lab">Python</span><button class="copy" type="button" aria-label="Kodni nusxalash">Nusxa</button><pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> scipy.optimize <span class="k">import</span> curve_fit
+
+<span class="k">def</span> gauss(lam, a, lam0, sigma, c):
+    <span class="k">return</span> c - a * np.exp(-<span class="n">0.5</span> * ((lam - lam0) / sigma) ** <span class="n">2</span>)   <span class="c"># yutilish chizig‘i</span>
+
+lam = np.linspace(<span class="n">6540</span>, <span class="n">6590</span>, <span class="n">300</span>)            <span class="c"># Å</span>
+flux = gauss(lam, <span class="n">0.5</span>, <span class="n">6563.2</span>, <span class="n">2.0</span>, <span class="n">1.0</span>)
+flux += np.random.normal(<span class="n">0</span>, <span class="n">0.01</span>, lam.size)   <span class="c"># shovqin</span>
+
+p0 = [<span class="n">0.4</span>, <span class="n">6560</span>, <span class="n">3</span>, <span class="n">1</span>]
+popt, pcov = curve_fit(gauss, lam, flux, p0=p0)
+perr = np.sqrt(np.diag(pcov))
+v = <span class="n">299792.458</span> * (popt[<span class="n">1</span>] - <span class="n">6562.8</span>) / <span class="n">6562.8</span>   <span class="c"># km/s (Hα laboratoriya to‘lqin uzunligi)</span></code></pre></div>
+
+<h2>Mustahkamlash savollari</h2><ol><li>Doppler siljishidan tezlik qanday topiladi?</li><li>Gauss va Lorents profillari qaysi fizik jarayonlarga mos keladi?</li><li>pcov matritsasi nimani ifodalaydi?</li></ol>
+<div class="pager"><a href="lecture8.html">← M8</a><a href="lecture10.html">M10 →</a></div>
+</article>
+<aside class="side">
+<div class="panel"><h3>Shu mavzu bo‘yicha</h3><ul><li><a href="lab9.html">Amaliy mashg‘ulot A9</a></li><li><a href="mustaqil.html">Mustaqil ta’lim topshiriqlari</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div class="panel"><h3>Tavsiya etilgan manbalar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</aside></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><h3>Astronomiyada kompyuter usullari</h3><p>Qo‘qon davlat universiteti, Tabiiy fanlar va iqtisodiyot fakulteti. Ta’lim yo‘nalishi: 60530700 – Astronomiya (kunduzgi). Fan kodi: AKU1405.</p></div>
+<div><h3>Bo‘limlar</h3><ul><li><a href="fan-dasturi.html">Fan dasturi va baholash</a></li><li><a href="mustaqil.html">Mustaqil ta’lim</a></li><li><a href="simulyatorlar.html">Simulyatorlar</a></li><li><a href="glossariy.html">Atamalar lug‘ati</a></li></ul></div>
+<div><h3>Rasmiy hujjatlar</h3><ul><li><a href="https://docs.astropy.org">Astropy hujjatlari</a></li><li><a href="https://numpy.org/doc/">NumPy hujjatlari</a></li><li><a href="https://scipy.org/">SciPy</a></li></ul></div>
+</div>
+<div class="copy-line">Dastur tuzuvchisi: Meliqo‘ziyev D. J., Qo‘qon DU Fizika va astronomiya kafedrasi. © 2026</div>
+</div></footer>
+<script src="js/app.js" defer></script>
+</body>
+</html>
