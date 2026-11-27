@@ -1,8 +1,7 @@
 /* Astronomiyada kompyuter usullari — umumiy sahifa skripti.
    Kun/tun rejimi, alifbo (Ö/O‘), UZ/RU/EN (Google Translate), formulalar (KaTeX), testlar, baho kalkulyatori,
    SI prompt generatori, o'zlashtirish belgilari, ovozli o'qish (oldindan yozilgan o'zbekcha MP3 + Web Speech API)
-   va interaktiv modellarning ovozli namoyishi. Server, API kalit va ro'yxatdan o'tish talab qilinmaydi.
-   Arxitektura «Yarimo‘tkazgich asboblar fizikasi» e-darsligidan (CC BY-SA 4.0) ilhomlangan. */
+   va interaktiv modellarning ovozli namoyishi. Server, API kalit va ro'yxatdan o'tish talab qilinmaydi. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);

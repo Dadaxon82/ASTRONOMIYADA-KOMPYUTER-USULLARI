@@ -167,7 +167,7 @@ def build_index(write, LS):
                 f'<div class="author-info"><div class="eyebrow">Muallif</div><h2>{SITE["author"]}</h2><p class="author-role">{SITE["author_role"]}</p>'
                 f'<p class="muted">{SITE["univ"]}, {SITE["dept"]}. «{SITE["title"]}» fani o\'quv dasturi (AKU1405) tuzuvchisi.</p>'
                 f'<p class="muted">Taqrizchi: {SITE["reviewer"]} — {SITE["reviewer_role"]}.</p>'
-                f'<p class="muted" style="font-size:.85rem">Dizayn va tuzilma kafedraning «<a href="{SITE["ref_book"]}" style="color:var(--cyan)">Yarimo\'tkazgich asboblar fizikasi</a>» elektron darsligi (I.M. Eshboltayev, CC BY-SA 4.0) asosida moslashtirildi.</p></div></div></div></section>')
+                '</div></div></div></section>')
     body = hero_html + s_about + s_model + s_lec + s_am + s_mod + s_data + s_ai + s_hemis + s_author
     write('index.html', page(f"{SITE['title']} — interaktiv elektron darslik", "Astronomiyada kompyuter usullari: Python, sonli usullar, astrostatistika, mashinali o'qitish va katta ma'lumotlar — 15 ma'ruza, 15 amaliy mashg'ulot, 30 mustaqil ish, 18 interaktiv model, ovozli o'qish.",
                              body, sims=True, jsonld=jsonld_course()))

@@ -1,5 +1,4 @@
-/* Astronomiyada kompyuter usullari — ichki sahifalar komponentlari, kun/tun rejimi, ovoz paneli.
-   Asos: «Yarimo‘tkazgich asboblar fizikasi» e-darsligi komponentlari (CC BY-SA 4.0), astronomiya uchun kengaytirilgan. */
+/* Astronomiyada kompyuter usullari — ichki sahifalar komponentlari, kun/tun rejimi, ovoz paneli. */
 body { line-height:1.6; }
 .skip-link { position:absolute; left:-999px; top:0; background:#2563eb; color:#fff; padding:.6rem 1rem; border-radius:0 0 10px 0; z-index:50; }
 .skip-link:focus { left:0; }

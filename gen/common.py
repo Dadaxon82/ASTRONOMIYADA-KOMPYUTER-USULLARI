@@ -27,7 +27,6 @@ SITE = dict(
     repo="https://github.com/Dadaxon82/ASTRONOMIYADA-KOMPYUTER-USULLARI",
     colab="https://colab.research.google.com/github/Dadaxon82/ASTRONOMIYADA-KOMPYUTER-USULLARI/blob/main/notebooks/",
     portal="https://eshboltayev.github.io/Elektron_Darsliklar/",
-    ref_book="https://eshboltayev.github.io/Yarimo-tkazgich_asboblar_fizikasi/",
 )
 
 TN = {
