@@ -19,7 +19,7 @@ SITE = dict(
     tagline="Interaktiv elektron darslik · Bakalavriat",
     code="AKU1405", direction="60530700 — Astronomiya", plan_no="60530700 - 1.18", ects=5, hours=150, semester=4, year="2026/2027",
     univ="Qo'qon davlat universiteti", dept="Fizika va astronomiya kafedrasi", fac="Tabiiy fanlar va iqtisodiyot fakulteti",
-    author="Meliqo'ziyev Dadaqo'zi Jo'raqo'ziyevich", author_short="D.J. Meliqo'ziyev", author_init="DM",
+    author="Meliqo'ziyev Dadaqo'zi Jo'raqo'ziyevich", author_short="D.J. Meliqo'ziyev",
     author_role="Fizika va astronomiya kafedrasi v.v.b. dotsenti, PhD",
     reviewer="M. Qo'chqorov", reviewer_role="f.-m.f.b.f.d. (PhD), dotsent, Qo'qon davlat universiteti Fizika va astronomiya kafedrasi mudiri",
     dean="Xo'jayev Vahobjon Umarovich",
@@ -225,7 +225,7 @@ ICON = {
 PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('aku-theme')||'light';"
             "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
-V = '11'  # kesh versiyasi
+V = '12'  # kesh versiyasi
 
 
 def esc(s):

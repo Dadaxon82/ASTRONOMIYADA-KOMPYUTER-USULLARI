@@ -163,8 +163,8 @@ def build_index(write, LS):
             f'<pre class="prompt-output" id="p-out" style="margin-top:1rem">Prompt shu yerda ko\'rinadi…</pre></div></div></section>')
     s_hemis = ('<section class="section"><div class="container"><div class="section-head"><div class="eyebrow">Rasmiy jarayonlar</div><h2>Baholash va topshiriqlarni topshirish — HEMIS\'da</h2>'
                '<p class="muted">Ushbu sayt ochiq o\'quv materiallari to\'plami bo\'lib, hisob yaratmaydi va baho qo\'ymaydi. Testlar natijasi faqat shu brauzerda saqlanadi. 1-MT (5-hafta), 2-MT (10-hafta), oraliq nazorat testi (12-hafta) va yakuniy nazorat natijalari universitetning HEMIS axborot tizimida belgilangan tartibda yuritiladi.</p></div></div></section>')
-    s_author = (f'<section class="section" id="muallif"><div class="container"><div class="card author-card"><div class="author-avatar" aria-hidden="true">{SITE["author_init"]}</div>'
-                f'<div class="author-info"><div class="eyebrow">Muallif</div><h2>{SITE["author"]}</h2><p class="author-role">{SITE["author_role"]}</p>'
+    s_author = (f'<section class="section" id="muallif"><div class="container"><div class="card author-card"><img class="author-photo" src="img/muallif.webp" alt="{SITE["author_short"]} — muallif surati" width="293" height="219" loading="lazy">'
+                f'<div class="author-info"><div class="eyebrow">Muallif</div><h2>{SITE["author_short"]}</h2><p class="author-role">{SITE["author_role"]}</p>'
                 f'<p class="muted">{SITE["univ"]}, {SITE["dept"]}. «{SITE["title"]}» fani o\'quv dasturi (AKU1405) tuzuvchisi.</p>'
                 f'<p class="muted">Taqrizchi: {SITE["reviewer"]} — {SITE["reviewer_role"]}.</p>'
                 '</div></div></div></section>')
