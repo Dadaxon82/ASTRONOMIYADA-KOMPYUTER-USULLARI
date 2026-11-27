@@ -17,29 +17,12 @@
   };
   const PAGE = (location.pathname.split('/').pop() || 'index.html').replace(/\?.*$/, '') || 'index.html';
 
-  /* ---------- Menyu (mobil) ---------- */
-  const mbtn = $('.menu-toggle'), nav = $('.nav-links');
-  mbtn?.addEventListener('click', () => { const o = nav.classList.toggle('open'); mbtn.setAttribute('aria-expanded', String(o)); mbtn.textContent = o ? '✕' : '☰'; });
-  $$('.nav-links a').forEach(a => a.addEventListener('click', () => { nav?.classList.remove('open'); if (mbtn) { mbtn.textContent = '☰'; mbtn.setAttribute('aria-expanded', 'false'); } }));
-
   /* ---------- Kun / tun rejimi ---------- */
   $$('.theme-btn').forEach(b => b.addEventListener('click', () => {
     const t = html.dataset.theme === 'light' ? 'dark' : 'light';
     html.dataset.theme = t; store.set('aku-theme', t);
     window.dispatchEvent(new Event('resize'));
   }));
-
-  /* ---------- Yulduzli fon (bosh sahifa) ---------- */
-  $$('canvas.starfield').forEach(cv => {
-    const draw = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-      cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      let s = 1234567; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      const n = Math.round(w * h / 2400);
-      for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, m = r(); c.globalAlpha = 0.2 + 0.8 * m * m; c.fillStyle = m > 0.97 ? '#fde68a' : m > 0.9 ? '#bfdbfe' : '#ffffff'; c.beginPath(); c.arc(x, y, m > 0.985 ? 1.5 : m > 0.8 ? 1 : 0.6, 0, 6.2832); c.fill(); }
-    };
-    draw(); window.addEventListener('resize', draw);
-  });
 
   /* ---------- Alifbo: yangi (Ö, Ğ, Ş, Ç) yoki 1995-yilgi (O‘, G‘, Sh, Ch) ---------- */
   function revertAlphabet() {

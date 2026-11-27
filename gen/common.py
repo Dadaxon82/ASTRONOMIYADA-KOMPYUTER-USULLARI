@@ -209,17 +209,24 @@ NAV = [('annotatsiya.html', "Darslik haqida"), ('index.html#maruzalar', "Ma'ruza
        ('glossariy.html', "Lug'at"), ('vositalar.html', "Vositalar"), ('index.html#muallif', "Muallif")]
 
 ICON = {
-    'brand': '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.3"/><ellipse cx="12" cy="12" rx="10" ry="4.3" transform="rotate(-28 12 12)"/><circle cx="19.4" cy="7.4" r="1.4" fill="#fff" stroke="none"/></svg>',
+    # Sayyora va halqa: halqaning old yoyi sayyora ustidan fon rangidagi «tirqish» bilan o'tadi
+    'brand': ('<svg class="brand-logo" viewBox="0 0 96 62" aria-hidden="true"><defs><clipPath id="pl"><circle cx="48" cy="31" r="16.5"/></clipPath></defs>'
+              '<ellipse cx="48" cy="31" rx="43" ry="14.5" transform="rotate(-16 48 31)" fill="none" stroke="currentColor" stroke-width="4.6"/>'
+              '<circle cx="48" cy="31" r="16.5" fill="currentColor"/><g clip-path="url(#pl)" fill="none" stroke-linecap="round">'
+              '<path d="M27 27c7-5 13 4 21-1s12-4 20 0" stroke="#5b8cff" stroke-width="4.2"/><path d="M29 36.5c7-3 12 2 19-1s10-3 18 0" stroke="#3a64e8" stroke-width="2.6"/></g>'
+              '<path d="M27.56 49.22A43 14.5 -16 0 0 74.98 35.62" fill="none" style="stroke:var(--hdr-bg)" stroke-width="9.5"/>'
+              '<path d="M27.56 49.22A43 14.5 -16 0 0 74.98 35.62" fill="none" stroke="currentColor" stroke-width="4.6"/>'
+              '<circle cx="14.3" cy="48.3" r="5.2" fill="currentColor" style="stroke:var(--hdr-bg)" stroke-width="2.6"/></svg>'),
     'voice': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
     'back': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     'moon': '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
     'sun': '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
 }
 
-PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('aku-theme')||'dark';"
-            "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='dark';}"
+PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('aku-theme')||'light';"
+            "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
-V = '7'  # kesh versiyasi
+V = '8'  # kesh versiyasi
 
 
 def esc(s):
@@ -233,15 +240,14 @@ def strip_tags(s):
 def header(active=None):
     cur = ' aria-current="page"'
     links = ''.join(f'<a href="{h}"{cur if h == active else ""}>{t}</a>' for h, t in NAV)
-    return (f'<header class="site-header"><div class="container navbar"><a class="brand" href="index.html"><span class="brand-mark">{ICON["brand"]}</span>'
-            f'<span>{SITE["title_up"]}<small>{SITE["tagline"]}</small></span></a>'
-            f'<nav class="nav-links" aria-label="Asosiy navigatsiya">{links}</nav>'
+    return (f'<header class="site-header"><div class="container wide topbar"><a class="brand" href="index.html">{ICON["brand"]}'
+            f'<span class="brand-text"><b>{SITE["title_up"]}</b><small>{SITE["tagline"]}</small></span></a>'
             f'<div class="hdr-tools notranslate" translate="no">'
             f'<a class="portal-btn" href="{SITE["portal"]}" title="Darslikdan chiqish — kafedraning elektron darsliklar portaliga qaytish" aria-label="Darslikdan chiqish — elektron darsliklar portaliga qaytish">{ICON["back"]}<span>Portal</span></a>'
             f'<div class="lang-switch" role="group" aria-label="Til / Язык / Language"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div>'
             f'<button class="icon-btn alif-btn" type="button" data-noalif>O‘</button>'
-            f'<button class="icon-btn theme-btn" type="button" aria-label="Kun va tun rejimini almashtirish" title="Kun / tun rejimi">{ICON["moon"]}{ICON["sun"]}</button></div>'
-            f'<button class="menu-toggle" type="button" aria-label="Menyuni ochish" aria-expanded="false">☰</button></div></header>')
+            f'<button class="icon-btn theme-btn" type="button" aria-label="Kun va tun rejimini almashtirish" title="Kun / tun rejimi">{ICON["moon"]}{ICON["sun"]}</button></div></div></header>'
+            f'<nav class="site-nav" aria-label="Asosiy navigatsiya"><div class="container wide nav-links">{links}</div></nav>')
 
 
 def footer():
@@ -261,7 +267,7 @@ def page(title, desc, main_html, *, active=None, sims=False, data=(), jsonld=Non
     return (f'<!doctype html>\n<html lang="uz">\n<head>\n<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<title>{title}</title>\n<meta name="description" content="{d}">\n<meta name="author" content="{SITE["author"]}">\n'
             f'<meta property="og:title" content="{esc(strip_tags(title))}"><meta property="og:description" content="{d}"><meta property="og:type" content="website"><meta property="og:locale" content="uz_UZ">\n'
-            f'<meta name="theme-color" content="#050914"><link rel="icon" href="img/favicon.svg" type="image/svg+xml">\n'
+            f'<meta name="theme-color" content="#faf7f1"><link rel="icon" href="img/favicon.svg" type="image/svg+xml">\n'
             f'{PRE_INIT}\n<script src="js/alifbo.js?v={V}"></script>\n<link rel="stylesheet" href="css/styles.css?v={V}">\n<link rel="stylesheet" href="css/darslik.css?v={V}">\n{kx}\n{ld}\n</head>\n'
             f'<body>\n<a class="skip-link" href="#main">Asosiy mazmunga o\'tish</a>\n{header(active)}\n<main id="main">{main_html}</main>{footer()}\n'
             f'{data_tags}{sim_tags}<script src="js/app.js?v={V}" defer></script>\n</body></html>\n')

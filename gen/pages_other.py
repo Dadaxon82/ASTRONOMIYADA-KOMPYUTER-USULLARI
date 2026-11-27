@@ -94,18 +94,25 @@ def build_amaliy(write, LS):
 # ---------------- Bosh sahifa ----------------
 def build_index(write, LS):
     exo_n = 6473
-    hero_html = (f'<section class="hero"><canvas class="starfield" aria-hidden="true"></canvas><div class="container">'
-                 f'<div class="eyebrow">{SITE["direction"]} · Bakalavriat · {SITE["code"]}</div>'
-                 f'<h1>Koinotni <span>hisoblang, modellashtiring va tushuning.</span></h1>'
+    ico = {  # kartalar belgilari: kitob, noutbuk, tekshirilgan topshiriq, qatlamlar
+        'book': '<path d="M3 5.6c3.2-1.3 6.2-1 9 .9v13c-2.8-1.9-5.8-2.2-9-.9zM21 5.6c-3.2-1.3-6.2-1-9 .9v13c2.8-1.9 5.8-2.2 9-.9z"/>',
+        'laptop': '<rect x="4.5" y="5" width="15" height="10.5" rx="1.4"/><path d="M2.5 18.5h19l-1.6-3H4.1z"/>',
+        'task': '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3.6c0-.3.3-.6.6-.6h4.8c.3 0 .6.3.6.6v.9M8.8 13.1l2.3 2.3 4.3-4.6"/>',
+        'layers': '<path d="m12 3.5 8.5 4.6-8.5 4.6-8.5-4.6zM3.5 12.2l8.5 4.6 8.5-4.6M3.5 16.2l8.5 4.6 8.5-4.6"/>'}
+    hero_html = ('<section class="home-hero"><div class="container wide"><div class="hero-top">'
+                 '<img class="hero-art" src="img/galaktika.webp" alt="" width="1400" height="1200" fetchpriority="high">'
+                 f'<div class="hero-copy"><div class="eyebrow">{SITE["direction"]} · Bakalavriat · {SITE["code"]}</div>'
+                 '<h1>Koinotni <span class="c1">hisoblang,</span><br>modellashtiring va <span class="c2">tushuning.</span></h1>'
                  f'<p class="lead">Python, sonli usullar, astrostatistika, mashinali o\'qitish va katta ma\'lumotlar bazalari — fan dasturi asosidagi ochiq interaktiv elektron darslik. '
                  f'Gaia DR3 va NASA Exoplanet Archive\'ning haqiqiy ma\'lumotlari, o\'zbekcha ovozli o\'qish va brauzerda ishlaydigan modellar. Baholash va rasmiy topshiriqlar HEMIS orqali amalga oshiriladi.</p>'
-                 f'<div class="btn-row center"><a class="primary" href="lecture1.html">1-ma\'ruzadan boshlash</a><a class="secondary" href="annotatsiya.html">Darslik haqida</a><a class="secondary" href="baholash.html">Baholash tizimi</a></div>'
-                 f'<div class="grid grid-4">'
-                 + ''.join(f'<a class="card stat-card" href="{h}"><div class="k">{k}</div><h3>{t}</h3><p class="muted">{d}</p></a>' for k, t, d, h in [
-                     ("01", "15 ta ma'ruza", "30 soat: nazariya, ishlangan misol, Python kodi, ovozli o'qish va 10 savolli test.", "#maruzalar"),
-                     ("02", "15 ta amaliy", "30 soat: masalalar, javoblar va har biri uchun Google Colab daftari.", "#amaliy"),
-                     ("03", "30 ta mustaqil ish", "90 soat: topshiriqlar, taqdimot talablari va 8 ta keys-stadi.", "mustaqil.html"),
-                     ("04", "18 ta model", "Brauzerda ishlaydigan interaktiv modellar, ovozli namoyish bilan.", "#modellar")])
+                 f'<div class="btn-row"><a class="primary" href="lecture1.html">1-ma\'ruzadan boshlash</a><a class="secondary" href="annotatsiya.html">Darslik haqida</a><a class="secondary" href="baholash.html">Baholash tizimi</a></div></div></div>'
+                 '<div class="hero-cards">'
+                 + ''.join(f'<a class="hero-card" href="{h}"><div class="k">{k}</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{ico[i]}</svg>'
+                           f'<h3>{t}</h3><p>{d}</p></a>' for k, t, d, h, i in [
+                     ("01", "15 ta ma'ruza", "30 soat: nazariya, ishlangan misol, Python kodi, ovozli o'qish va 10 savolli test.", "#maruzalar", 'book'),
+                     ("02", "15 ta amaliy", "30 soat: masalalar, javoblar va har biri uchun Google Colab daftari.", "#amaliy", 'laptop'),
+                     ("03", "30 ta mustaqil ish", "90 soat: topshiriqlar, taqdimot talablari va 8 ta keys-stadi.", "mustaqil.html", 'task'),
+                     ("04", "18 ta model", "Brauzerda ishlaydigan interaktiv modellar, ovozli namoyish bilan.", "#modellar", 'layers')])
                  + '</div></div></section>')
     about = [("Kirish", "Annotatsiya, mundarija va xalqaro standartlar", "Bibliografik ma'lumot, uch tildagi annotatsiya, ta'lim natijalari va sifat mezonlariga muvofiqlik.", "annotatsiya.html"),
              ("Baholash", "JN · ON · YaN rubrikalari", "100 ballik tizim, saralash ballari, TN–nazorat matritsasi, tayyorgarlik testi va baho kalkulyatori.", "baholash.html"),

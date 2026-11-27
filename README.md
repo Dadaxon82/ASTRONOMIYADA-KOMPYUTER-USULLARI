@@ -58,6 +58,7 @@ Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folde
 ## Litsenziya va minnatdorchilik
 
 Matn va kod: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). KaTeX — MIT (`vendor/katex/LICENSE`). Ma’lumotlar — manba litsenziyalari bo‘yicha (`data/README.md`).
+Bosh sahifadagi galaktika tasviri fotosurat emas: `tools/galaktika.py` sonli modeli bilan yaratilgan (`python tools/galaktika.py` → `img/galaktika.webp`).
 
 Dizayn va tuzilma kafedraning «[Yarimo‘tkazgich asboblar fizikasi](https://eshboltayev.github.io/Yarimo-tkazgich_asboblar_fizikasi/)» elektron darsligi (I.M. Eshboltayev, CC BY-SA 4.0) asosida moslashtirildi.
 
