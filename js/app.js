@@ -30,7 +30,7 @@
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(n => { if (n.parentElement && !skip(n.parentElement)) n.nodeValue = AL.toOld(n.nodeValue); });
-    $$('[title],[placeholder],[aria-label]').forEach(el => ['title', 'placeholder', 'aria-label'].forEach(a => { if (el.hasAttribute(a)) el.setAttribute(a, AL.toOld(el.getAttribute(a))); }));
+    $$('[title],[placeholder],[aria-label]').forEach(el => !el.closest('[data-noalif]') && ['title', 'placeholder', 'aria-label'].forEach(a => { if (el.hasAttribute(a)) el.setAttribute(a, AL.toOld(el.getAttribute(a))); }));
     document.title = AL.toOld(document.title);
   }
   const alifOld = html.classList.contains('alif-old');

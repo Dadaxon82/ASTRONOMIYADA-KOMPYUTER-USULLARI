@@ -120,6 +120,7 @@ pre.out::before { content:"Natija ▸"; display:block; color:#34d399; font-weigh
 .icon-btn svg { width:22px; height:22px; }
 .alif-btn { position:relative; margin-left:.75rem; font-weight:700; font-size:1.05rem; }
 .alif-btn::before { content:""; position:absolute; left:-.8rem; top:18%; height:64%; border-left:1px solid var(--hdr-line-2); }
+.alif-btn[hidden] { display:none; }  /* RU/EN rejimida alifbo tugmasi kerak emas (app.js hidden qo'yadi) */
 .theme-btn .sun { display:none; } [data-theme="light"] .theme-btn .sun { display:block; } [data-theme="light"] .theme-btn .moon { display:none; }
 @media (max-width:1100px) {
   .topbar { min-height:76px; } .brand-logo { width:64px; height:42px; } .brand-text { margin-left:.7rem; padding-left:.8rem; }
@@ -189,10 +190,11 @@ body.has-player .footer { padding-bottom:6rem; }
 
 /* ===== Kun (light) rejimi ===== */
 [data-theme="light"] { color-scheme:light; --bg:#faf7f1; --panel:#ffffff; --panel-2:#f3f4f8; --line:#dfe3ee; --muted:#555c74; --text:#1b2040; --cyan:#0e7490; --blue:#1d4fd8; --green:#047857;
-  --ink:#141a3f; --text-2:#2b3049; --accent:#1d4fd8; --accent-2:#2b3ba6; --hdr-bg:#fdfcf8; --nav-bg:#e8ecf8; --hdr-line:#e4e7f0; --hdr-line-2:#cfd5e4; --card-line:#e9ebf2; --card-shadow:0 14px 38px rgba(20,28,80,.09); }
+  --ink:#141a3f; --text-2:#2b3049; --accent:#1d4fd8; --hdr-bg:#fdfcf8; --nav-bg:#e8ecf8; --hdr-line:#e4e7f0; --hdr-line-2:#cfd5e4; --card-line:#e9ebf2; --card-shadow:0 14px 38px rgba(20,28,80,.09); }
 [data-theme="light"] body { background:var(--bg); color:var(--text); }
 [data-theme="light"] body::before { display:none; }
 [data-theme="light"] .eyebrow { color:var(--accent); }
+[data-theme="light"] .home-hero h1 { color:#000; }
 [data-theme="light"] .primary { background:var(--accent); border-color:var(--accent); box-shadow:0 10px 24px rgba(29,79,216,.24); }
 [data-theme="light"] .primary:hover { background:#1843b8; filter:none; }
 [data-theme="light"] .card, [data-theme="light"] .doc-sec, [data-theme="light"] .toc { background:linear-gradient(145deg,#ffffff,#f8fafc); border-color:#d5deea; box-shadow:0 10px 30px #0f172a0d; }

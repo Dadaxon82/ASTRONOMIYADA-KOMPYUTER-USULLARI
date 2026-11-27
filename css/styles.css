@@ -4,7 +4,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap');
 
 :root { color-scheme:dark; --bg:#050914; --panel:#0d1628; --panel-2:#111d33; --line:#22304a; --muted:#94a3b8; --text:#e5eefc; --cyan:#22d3ee; --blue:#3b82f6; --green:#34d399; --pink:#fb7185; --violet:#a78bfa; --amber:#fbbf24;
-  --ink:#e8eefc; --text-2:#bac7da; --accent:#60a5fa; --accent-2:#a5b4fc; --hdr-bg:#070c1c; --nav-bg:#0c1529; --hdr-line:#1b2740; --hdr-line-2:#2a3a5a; --card-line:#22304a; --card-shadow:0 18px 45px #0006; }
+  --ink:#e8eefc; --text-2:#bac7da; --accent:#60a5fa; --hdr-bg:#070c1c; --nav-bg:#0c1529; --hdr-line:#1b2740; --hdr-line-2:#2a3a5a; --card-line:#22304a; --card-shadow:0 18px 45px #0006; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; overflow-x:hidden; background:radial-gradient(circle at 50% -10%,#1b2f5e 0,#050914 38rem); color:var(--text); font-family:Inter,system-ui,sans-serif; }
@@ -77,10 +77,9 @@ pre, code { max-width:100%; }
   --fade-x:linear-gradient(90deg,transparent,rgba(0,0,0,.03) 5%,rgba(0,0,0,.1) 10%,rgba(0,0,0,.22) 15%,rgba(0,0,0,.38) 20%,rgba(0,0,0,.56) 25%,rgba(0,0,0,.73) 30%,rgba(0,0,0,.87) 35%,rgba(0,0,0,.97) 40%,#000 44%);
   --fade-y:linear-gradient(#000 60%,rgba(0,0,0,.85) 68%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.18) 89%,transparent);
   -webkit-mask-image:var(--fade-x),var(--fade-y); -webkit-mask-composite:source-in; mask-image:var(--fade-x),var(--fade-y); mask-composite:intersect; }
-.hero-copy { max-width:min(64rem,62%); }
+.hero-copy { max-width:min(68rem,66%); }
 .home-hero .eyebrow { color:var(--accent); font-size:clamp(.74rem,1.05vw,1.1rem); letter-spacing:.16em; }
 .home-hero h1 { max-width:none; margin:.8rem 0 1.1rem; color:var(--ink); font:700 clamp(2.3rem,5vw,5.3rem)/1.06 'Source Serif 4',Georgia,'Times New Roman',serif; letter-spacing:-.02em; word-spacing:0; }
-.home-hero h1 .c1 { color:var(--accent-2); } .home-hero h1 .c2 { color:var(--accent); }
 .home-hero .lead { max-width:54rem; color:var(--text-2); font-size:clamp(1rem,1.25vw,1.32rem); line-height:1.6; }
 .home-hero .btn-row { gap:1rem; margin-top:1.8rem; }
 .home-hero .btn-row a { padding:.85rem 2.6rem; border-radius:9px; font-size:clamp(.95rem,1.2vw,1.2rem); }
