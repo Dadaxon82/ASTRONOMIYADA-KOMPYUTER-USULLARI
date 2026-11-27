@@ -253,8 +253,7 @@ def header(active=None):
 def footer():
     return (f'<footer class="footer"><div class="container">{SITE["title"]} — ochiq interaktiv elektron darslik · {SITE["univ"]}, {SITE["dept"]} · 2026 · '
             f'Muallif: <a href="index.html#muallif">{SITE["author_short"]}</a> · Litsenziya: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.uz" rel="license">CC BY-SA 4.0</a><br>'
-            f'Dizayn va tuzilma: «<a href="{SITE["ref_book"]}" rel="noopener">Yarimo\'tkazgich asboblar fizikasi</a>» elektron darsligi (I.M. Eshboltayev, CC BY-SA 4.0) asosida moslashtirildi · '
-            f'<a href="{SITE["repo"]}" rel="noopener">Manba kodi (GitHub)</a><br>Rasmiy topshiriqlar va baholash faqat HEMIS axborot tizimida yuritiladi.</div></footer>')
+            'Rasmiy topshiriqlar va baholash faqat HEMIS axborot tizimida yuritiladi.</div></footer>')
 
 
 def page(title, desc, main_html, *, active=None, sims=False, data=(), jsonld=None, katex=True):
