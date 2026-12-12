@@ -103,7 +103,7 @@
   }).then(() => window.loadPyodide({ indexURL: PYO })).then(async py => {
     await py.loadPackage(['micropip', 'pyodide-http'], { messageCallback: () => {} });
     // Agg: grafiklar PNG qilib chiqariladi; pyodide_http: pd.read_csv("https://...") brauzerda ishlashi uchun
-    await py.runPythonAsync("import os; os.environ['MPLBACKEND'] = 'Agg'\nimport pyodide_http; pyodide_http.patch_all()");
+    await py.runPythonAsync("import os; os.environ['MPLBACKEND'] = 'Agg'\nimport pyodide_http; pyodide_http.patch_all()\nimport warnings\nwarnings.filterwarnings('ignore', message='JsProxy.as_object_map')\nwarnings.filterwarnings('ignore', message='Tried to get polar motions')");
     return py;
   }).catch(e => { pyReady = null; throw e; }));
   const FIGS = `

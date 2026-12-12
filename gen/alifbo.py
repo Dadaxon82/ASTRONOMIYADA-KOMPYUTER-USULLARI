@@ -24,7 +24,7 @@ SKIP = {'script', 'style', 'pre', 'code', 'kbd', 'samp', 'textarea', 'svg', 'mat
 VOID = {'br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'wbr', 'area', 'base', 'col', 'embed', 'param', 'track'}
 ATTR_RE = re.compile(r'\s(title|alt|aria-label|placeholder)="([^"]*)"')
 MATH_RE = re.compile(r'(\$\$.*?\$\$|\\\(.*?\\\)|\\\[.*?\\\])', re.S)
-TAG_RE = re.compile(r'(<!--.*?-->|<[^>]+>)', re.S)
+TAG_RE = re.compile(r'(<!--.*?-->|</?[A-Za-z!][^>]*>)', re.S)  # '<' raqam/bo'shliq oldida (\(x<1\)) teg emas
 META_RE = re.compile(r'(name|property)="(description|og:title|og:description|twitter:title|twitter:description)"')
 
 
