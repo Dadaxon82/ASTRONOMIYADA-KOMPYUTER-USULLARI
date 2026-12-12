@@ -298,7 +298,7 @@ e = 0.967: E = 0.974826476644 (Nyuton: 7 it., bisektsiya: 41 it.), |E − Brent|
               ("«Bisektsiya eskirgan usul.»", "U kafolatlangan yaqinlashadi va gibrid usullarning (Brent) ajralmas qismi.")],
     quiz=[("Kepler tenglamasi qaysi?", [r"\(M=E-e\sin E\)", r"\(E=M-e\sin M\)", r"\(\nu=E+e\cos E\)", r"\(M=E+e\cos E\)"], "M — o'rtacha, E — ekssentrik anomaliya."),
           ("Nyuton–Rafson usulining yaqinlashish tartibi qanday?", ["Kvadratik", "Chiziqli", "Kubik har doim", "Yaqinlashmaydi"], "To'g'ri raqamlar soni har qadamda ikki barobar ortadi."),
-          ("Kepler tenglamasi uchun oddiy iteratsiya qachon yaqinlashadi?", ["e < 1 bo'lsa (|g'| = e|cos E| < 1)", "Faqat e = 0 da", "Hech qachon", "Faqat M = 0 da"], "Qisqartirib akslantirish sharti."),
+          ("Kepler tenglamasi uchun oddiy iteratsiya qachon yaqinlashadi?", [r"\(e<1\) bo'lsa (\(|g'|=e|\cos E|<1\))", "Faqat e = 0 da", "Hech qachon", "Faqat M = 0 da"], "Qisqartirib akslantirish sharti."),
           ("Bisektsiya bilan 10⁻¹² aniqlikka [0, 1] oraliqdan necha qadamda erishiladi?", ["≈ 40", "≈ 12", "≈ 4", "≈ 1000"], r"\(\log_2 10^{12}\approx39{,}9\)."),
           ("Kepler tenglamasining ildizi qaysi oraliqda yotadi?", [r"\([M-e,\ M+e]\)", r"\([0,\ e]\)", r"\([M,\ 2M]\)", r"\([-\pi,\ 0]\)"], r"\(|E-M|=e|\sin E|\le e\)."),
           ("Haqiqiy anomaliya ekssentrik anomaliyadan qanday topiladi?", [r"\(\tan(\nu/2)=\sqrt{(1+e)/(1-e)}\tan(E/2)\)", r"\(\nu=E-e\sin E\)", r"\(\nu=E/(1-e)\)", r"\(\nu=M\)"], "Ellips geometriyasidan kelib chiqadi."),
