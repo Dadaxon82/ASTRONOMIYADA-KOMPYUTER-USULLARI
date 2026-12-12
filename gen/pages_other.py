@@ -20,12 +20,12 @@ def data_for(keys):
 
 
 # ---------------- Ekstra ovozli namoyishlar (ma'ruzalarda bo'lmagan modellar) ----------------
-TOUR_LAGRANGE = [({"lm": -3, "cj": 3.04, "zoom": "#0"}, "Bu cheklangan uch jism masalasining effektiv potensiali. Ikkinchi jism massasi birinchisining mingdan bir qismi. Oq xochlar beshta Lagranj nuqtasini ko'rsatadi."),
+TOUR_LAGRANGE = [({"lm": -3, "cj": 3.04, "zoom": "#0"}, "Bu cheklangan uch jism masalasi effektiv potensialining uch o'lchamli sirti. Ikkinchi jism massasi birinchisining mingdan bir qismi. Oq sharlar beshta Lagranj nuqtasini ko'rsatadi."),
                  ({"cj": 3.2}, "Yakobi doimiysini oshiramiz: sariq taqiqlangan soha kengaydi va jism faqat ikki massa atrofidagi kichik sohalarda harakatlana oladi."),
                  ({"cj": 2.98}, "Yakobi doimiysi kichik bo'lsa, taqiqlangan soha faqat L to'rt va L besh atrofida qoladi: jism deyarli butun tekislik bo'ylab harakatlanishi mumkin."),
                  ({"zoom": "#1", "cj": 3.04}, "Ikkinchi jism atrofini kattalashtiramiz. L bir va L ikki nuqtalari taxminan Hill radiusi masofasida joylashgan."),
                  ({"lm": -1.4, "zoom": "#0"}, "Massalar nisbatini oshirsak, Lagranj nuqtalari siljiydi. Nisbat nol butun nol uch sakkiz beshdan oshganda L to'rt va L besh beqaror bo'ladi.")]
-TOUR_SPUTNIK = [({"lh": 2.623, "inc": 51.5, "raan": 30, "sp": 20, "elmin": 10}, "Bu Xalqaro kosmik stansiyaga o'xshash yo'ldosh: balandligi to'rt yuz yigirma kilometr, orbita og'ishi ellik bir butun besh gradus. Iz har aylanishda Yer aylanishi hisobiga g'arbga siljiydi."),
+TOUR_SPUTNIK = [({"lh": 2.623, "inc": 51.5, "raan": 30, "sp": 20, "elmin": 10}, "Bu aylanuvchi Yer shari atrofidagi, Xalqaro kosmik stansiyaga o'xshash yo'ldosh: balandligi to'rt yuz yigirma kilometr, orbita og'ishi ellik bir butun besh gradus. Iz har aylanishda Yer aylanishi hisobiga g'arbga siljiydi."),
                 ({"inc": 98}, "Og'ishni to'qson sakkiz gradusga oshiramiz. Bu qutbiy, Quyosh bilan sinxron orbita: yo'ldosh deyarli butun Yer sirti ustidan o'tadi."),
                 ({"lh": 4.3}, "Balandlikni yigirma ming kilometrga oshiramiz. GPS yo'ldoshlari shunday orbitada: davr o'n ikki soatga yaqin, ko'rinish sohasi esa juda keng."),
                 ({"lh": 4.555, "inc": 0}, "Geostatsionar orbita: o'ttiz besh ming yetti yuz kilometr balandlikda yo'ldosh Yer bilan birga aylanadi va osmonda qotib turgandek ko'rinadi.")]
@@ -64,7 +64,7 @@ def amaliy_page(A, LS, prev_, next_):
     t = ''.join(f'<li><p>{c}</p><details class="sol"><summary>Javob</summary><p>{a}</p></details></li>' for c, a in A['tasks'])
     s4 = sec('mustaqil', "Darsda mustaqil yechish uchun masalalar", f'<ol>{t}</ol>', 4)
     tour = tour_for(mkey, LS)
-    s5 = sec('model', f"Interaktiv model: {MODEL_NAMES[mkey]}", model(mkey, tour, tid=f'tour-a{n}') + f'<p class="muted" style="font-size:.85rem">Modelning batafsil tahlili: <a href="{MODEL_PAGE.get(mkey, "index.html")}">tegishli ma\'ruza</a>.</p>', 5)
+    s5 = sec('model', f"3D Interaktiv model: {MODEL_NAMES[mkey]}", model(mkey, tour, tid=f'tour-a{n}') + f'<p class="muted" style="font-size:.85rem">Modelning batafsil tahlili: <a href="{MODEL_PAGE.get(mkey, "index.html")}">tegishli ma\'ruza</a>.</p>', 5)
     steps = ''
     for i, st in enumerate(A['steps']):
         tag = ' <span class="badge a">internet kerak</span>' if st.get('net') else (' <span class="badge v">Manim kerak</span>' if st.get('norun') else '')
@@ -75,7 +75,7 @@ def amaliy_page(A, LS, prev_, next_):
     s7 = sec('savollar', "Nazorat savollari", f'<ol>{q}</ol>', 7)
     s8 = sec('baho', "Darsdagi faollikni baholash (JN tarkibida)", '<p>Amaliy mashg\'ulotdagi ish joriy nazoratning «Astronomik masalalarni tahlil qilish va yechish modelini tuzish» mezoni (20 ball) bo\'yicha baholanadi. Har bir mashg\'ulot 20 ballik shkala bo\'yicha baholanib, semestr oxirida o\'rtachasi olinadi.</p>'
              + table(["Mezon", "Talab", "Ball"], [list(r) for r in RUBRIC_DF], center=(2,)) + '<p class="muted" style="font-size:.85rem">Batafsil rubrika: <a href="baholash.html#jn">baholash sahifasi</a>. Rasmiy baholar HEMIS tizimida qayd etiladi.</p>', 8)
-    toc = [('maqsad', "Maqsad"), ('nazariy', "Nazariy asos"), ('ishlangan', "Ishlangan masalalar"), ('mustaqil', "Mustaqil masalalar"), ('model', "Interaktiv model"),
+    toc = [('maqsad', "Maqsad"), ('nazariy', "Nazariy asos"), ('ishlangan', "Ishlangan masalalar"), ('mustaqil', "Mustaqil masalalar"), ('model', "3D interaktiv model"),
            ('kod', "Jupyter / Colab"), ('savollar', "Nazorat savollari"), ('baho', "Baholash")]
     body = h + tnrow + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8, pager(prev_, next_))
     return page(f"A{n}: {title} — {SITE['title']}", A['goal'], body, active='index.html#amaliy', sims=True, data=data_for([mkey]),
@@ -112,7 +112,7 @@ def build_index(write, LS):
                      ("01", "15 ta ma'ruza", "30 soat: nazariya, ishlangan misol, Python kodi, ovozli o'qish va 10 savolli test.", "#maruzalar", 'book'),
                      ("02", "15 ta amaliy", "30 soat: masalalar, javoblar va har biri uchun Google Colab daftari.", "#amaliy", 'laptop'),
                      ("03", "30 ta mustaqil ish", "90 soat: topshiriqlar, taqdimot talablari va 8 ta keys-stadi.", "mustaqil.html", 'task'),
-                     ("04", "18 ta model", "Brauzerda ishlaydigan interaktiv modellar, ovozli namoyish bilan.", "#modellar", 'layers')])
+                     ("04", "19 ta 3D model", "Brauzerda ishlaydigan uch o'lchamli interaktiv modellar, ovozli namoyish bilan.", "#modellar", 'layers')])
                  + '</div></div></section>')
     about = [("Kirish", "Annotatsiya, mundarija va xalqaro standartlar", "Bibliografik ma'lumot, uch tildagi annotatsiya, ta'lim natijalari va sifat mezonlariga muvofiqlik.", "annotatsiya.html"),
              ("Baholash", "JN · ON · YaN rubrikalari", "100 ballik tizim, saralash ballari, TN–nazorat matritsasi, tayyorgarlik testi va baho kalkulyatori.", "baholash.html"),
@@ -124,7 +124,7 @@ def build_index(write, LS):
                f'<p class="muted">{SITE["ects"]} ECTS kredit ({SITE["hours"]} soat), {SITE["semester"]}-semestr, {SITE["year"]} o\'quv yili. Darslik tasdiqlangan fan dasturi, ECTS va xalqaro sifat mezonlariga muvofiq tuzilgan.</p></div>'
                f'<div class="grid grid-3">' + ''.join(f'<a class="card" href="{h}"><span class="badge">{b}</span><h3 style="margin-top:.8rem">{t}</h3><p class="muted">{d}</p></a>' for b, t, d, h in about) + '</div></div></section>')
     steps = [("Diagnostika", "Blits-so'rov va 10 savolli test bilan boshlang'ich bilimni aniqlash."), ("Nazariya", "Asosiy formulalar keltirib chiqariladi; matnni ovozli tinglash mumkin."),
-             ("Jonli kod", "Har bir mavzuda ishlaydigan va sinovdan o'tgan Python kodi, Colab daftari."), ("Interaktiv model", "18 ta brauzer modeli: bashorat qiling, o'zgartiring, tekshiring."),
+             ("Jonli kod", "Har bir mavzuda ishlaydigan va sinovdan o'tgan Python kodi, Colab daftari."), ("3D interaktiv model", "19 ta uch o'lchamli brauzer modeli: bashorat qiling, o'zgartiring, aylantirib tekshiring."),
              ("Haqiqiy ma'lumot", f"Gaia DR3 (6851 yulduz) va NASA Exoplanet Archive ({exo_n} ta sayyora) bilan ishlash."), ("Loyiha va keys", "Muammoni mustaqil hal qilish, taqdimot va yakuniy loyiha himoyasi.")]
     s_model = (f'<section class="section"><div class="container"><div class="section-head"><div class="eyebrow">O\'quv modeli</div><h2>Har bir mavzu bo\'yicha olti qadam</h2>'
                f'<p class="muted">Nazariya, kod, interaktiv model va haqiqiy ma\'lumot bitta o\'quv sikliga birlashtirilgan.</p></div><div class="grid grid-3">'
@@ -141,7 +141,7 @@ def build_index(write, LS):
             f'<div class="grid grid-3">{am_cards}</div></div></section>')
     keys = list(MODEL_NAMES.keys())
     mod_cards = ''.join(f'<a class="card" href="{MODEL_PAGE[k]}#model"><span class="badge v">model</span><h3 style="margin-top:.7rem;font-size:1rem">{MODEL_NAMES[k]}</h3><p class="muted" style="font-size:.85rem">Sahifada ochish →</p></a>' for k in keys)
-    s_mod = (f'<section class="section" id="modellar"><div class="container"><div class="section-head"><div class="eyebrow">Interaktiv modellar</div><h2>Brauzerdagi astronomik laboratoriya</h2>'
+    s_mod = (f'<section class="section" id="modellar"><div class="container"><div class="section-head"><div class="eyebrow">3D interaktiv modellar</div><h2>Brauzerdagi astronomik laboratoriya</h2>'
              f'<p class="muted">Quyida ikkita model; qolganlari tegishli mavzu sahifasida. «Ovozli namoyish» tugmasi modelni o\'zi boshqarib, natijalarni tushuntiradi.</p></div>'
              + model('orbit', LS[6]['tour'], tid='tour-i-orbit') + '<div style="height:1.4rem"></div>' + model('transit', LS[10]['tour'], tid='tour-i-transit')
              + f'<div class="grid grid-3" style="margin-top:1.6rem">{mod_cards}</div></div></section>')
@@ -169,7 +169,7 @@ def build_index(write, LS):
                 f'<p class="muted">Taqrizchi: {SITE["reviewer"]} — {SITE["reviewer_role"]}.</p>'
                 '</div></div></div></section>')
     body = hero_html + s_about + s_model + s_lec + s_am + s_mod + s_data + s_ai + s_hemis + s_author
-    write('index.html', page(f"{SITE['title']} — interaktiv elektron darslik", "Astronomiyada kompyuter usullari: Python, sonli usullar, astrostatistika, mashinali o'qitish va katta ma'lumotlar — 15 ma'ruza, 15 amaliy mashg'ulot, 30 mustaqil ish, 18 interaktiv model, ovozli o'qish.",
+    write('index.html', page(f"{SITE['title']} — interaktiv elektron darslik", "Astronomiyada kompyuter usullari: Python, sonli usullar, astrostatistika, mashinali o'qitish va katta ma'lumotlar — 15 ma'ruza, 15 amaliy mashg'ulot, 30 mustaqil ish, 19 ta 3D interaktiv model, ovozli o'qish.",
                              body, sims=True, jsonld=jsonld_course()))
 
 
@@ -365,7 +365,7 @@ def build_oqituvchi(write, LS):
     tpl = ('<h3>Ma\'ruza (80 daqiqa)</h3>' + table(["Vaqt", "Bosqich", "Faoliyat"], [["0–10", "Kirish", "Blits-so'rov, motivatsion savol (masalan: «Gaia ma'lumotini qo'lda qayta ishlash mumkinmi?»)"],
                                                                                    ["10–40", "Nazariya", "Asosiy formulalarni keltirib chiqarish; sahifadagi ovozli o'qishdan uyda takrorlash uchun foydalanish"],
                                                                                    ["40–55", "Jonli kod", "Colab'da kodni birga bajarish, parametrni o'zgartirib natijani muhokama qilish"],
-                                                                                   ["55–70", "Model", "Interaktiv model: avval bashorat, keyin tekshiruv; «Ovozli namoyish» proyektorda"],
+                                                                                   ["55–70", "Model", "3D interaktiv model: avval bashorat, keyin tekshiruv; «Ovozli namoyish» proyektorda"],
                                                                                    ["70–80", "Yakun", "10 savolli test (2–3 savol birga), tipik xatolar, mustaqil ish topshirig'i"]])
            + '<h3>Amaliy mashg\'ulot (80 daqiqa)</h3>' + table(["Vaqt", "Bosqich", "Faoliyat"], [["0–10", "Tayyorgarlik", "Colab daftarini ochish, ma'lumotlarni yuklash, maqsadni aniqlash"],
                                                                                                   ["10–30", "Ishlangan masalalar", "O'qituvchi bilan birga 2–3 ta masala, birliklar va tekshiruv usullari"],

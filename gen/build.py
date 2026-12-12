@@ -91,8 +91,8 @@ def lecture_page(L, prev_, next_):
     m2 = ''
     if L.get('model2'):
         k2, steps2, intro2 = L['model2']
-        m2 = f'<h3>Qo\'shimcha model: {MODEL_NAMES[k2]}</h3>' + model(k2, steps2, intro=intro2)
-    s5 = sec('model', f"Interaktiv model: {MODEL_NAMES[mkey]}", model(mkey, L['tour'], intro=L.get('model_intro')) + m2
+        m2 = f'<h3>Qo\'shimcha 3D model: {MODEL_NAMES[k2]}</h3>' + model(k2, steps2, intro=intro2)
+    s5 = sec('model', f"3D Interaktiv model: {MODEL_NAMES[mkey]}", model(mkey, L['tour'], intro=L.get('model_intro')) + m2
              + f'<h3>Model bilan topshiriqlar</h3><ol>{mt}</ol><p class="muted" style="font-size:.85rem">Model o\'quv maqsadida soddalashtirilgan; ilmiy natijalar uchun Python kodi va rasmiy kutubxonalardan foydalaning.</p>', 5)
     s6 = sec('si', "Sun'iy intellekt bilan ishlash topshirig'i", ai_html(L['ai'], f'm{n}'), 6)
     s7 = sec('xatolar', "Tipik xato tushunchalar", mistakes_html(L['mistakes']), 7)
@@ -101,7 +101,7 @@ def lecture_page(L, prev_, next_):
     s10 = sec('adabiyot', "Adabiyotlar", lit_list(L['lit'], L.get('extra', ())) + '<p class="muted" style="font-size:.85rem">[1]–[3] — asosiy, [4]–[8] — qo\'shimcha adabiyotlar, [9]–[13] — axborot manbalari (fan dasturi raqamlanishi). Xalqaro manbalar mustaqil chuqurlashtirish uchun tavsiya etiladi.</p>', 10)
     tp = L.get('teacher') or TEACHER_DEFAULT
     s11 = sec('oqituvchi', "O'qituvchi uchun: 80 daqiqalik dars rejasi", table(["Vaqt (daq.)", "Bosqich", "Faoliyat"], tp) + '<p class="muted">Batafsil: <a href="oqituvchi.html">o\'qituvchi qo\'llanmasi</a>.</p>', None, 'teacher-note')
-    toc = [('maqsad', "Maqsad va natijalar"), ('reja', "Reja va tushunchalar"), ('nazariya', "Nazariy qism"), ('misol', "Ishlangan misol va kod"), ('model', "Interaktiv model"),
+    toc = [('maqsad', "Maqsad va natijalar"), ('reja', "Reja va tushunchalar"), ('nazariya', "Nazariy qism"), ('misol', "Ishlangan misol va kod"), ('model', "3D interaktiv model"),
            ('si', "SI bilan ishlash"), ('xatolar', "Tipik xatolar"), ('test', "Nazorat testi"), ('blits', "Blits-so'rov"), ('adabiyot', "Adabiyotlar"), ('oqituvchi', "O'qituvchi uchun")]
     pg = pager(prev_, next_)
     body = h + tnrow + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9 + s10 + s11, pg)

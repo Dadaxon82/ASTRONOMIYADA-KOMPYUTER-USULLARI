@@ -70,8 +70,8 @@ class TengYuzalar(Scene):
             self.play(Create(sector), MoveAlongPath(planet, path), run_time=1.0, rate_func=linear)
         self.wait()
 '''),
-    model_intro="Bu model Manim'da yaratiladigan animatsiyaning brauzerdagi soddalashtirilgan ko'rinishi: sektorlar teng vaqt oraliqlarida chiziladi.",
-    tour=[({"e": 0.6, "n": 8, "sp": 1}, "Bu Keplerning ikkinchi qonuni modeli. Orbita sakkizta teng vaqt oralig'iga bo'lingan. Perigeliy yaqinidagi sektorlar qisqa va keng, afeliydagilari esa uzun va tor, lekin ularning yuzalari bir xil."),
+    model_intro="Bu model Manim'da yaratiladigan animatsiyaning brauzerdagi uch o'lchamli soddalashtirilgan ko'rinishi: sektorlar teng vaqt oraliqlarida chiziladi.",
+    tour=[({"e": 0.6, "n": 8, "sp": 1}, "Bu Keplerning ikkinchi qonuni modeli. Orbita sakkizta teng vaqt oralig'iga bo'lingan. Perigeliy yaqinidagi sektorlar qisqa va keng, afeliydagilari esa uzun va tor, lekin ularning yuzalari bir xil. Pushti vektor impuls momenti, u o'zgarmaydi."),
           ({"e": 0.9}, "Ekssentrisitetni nol butun to'qqizga oshiramiz. Perigeliy va afeliydagi tezliklar nisbati o'n to'qqizga yetdi, ammo sektorlar yuzasi baribir teng."),
           ({"e": 0, "n": 12}, "Aylana orbitada barcha sektorlar bir xil shaklda, chunki tezlik o'zgarmas."),
           ({"e": 0.6, "sp": 3}, "Animatsiya tezligini oshiramiz. Bu Manim'dagi kabi animatsiyaning asosiy tamoyili: avval fizika hisoblanadi, keyin kadrlar chiziladi.")],
@@ -180,8 +180,8 @@ Tasodifiy o'rmon: 5 qatlamli CV = 0.989, test aniqligi = 0.986
 weighted avg      0.986     0.986     0.986       360
 
 k-means markazlari: [[2.74, 3.03], [1.73, 2.34]]  inersiya: 143.8'''),
-    model_intro="Algoritm va giperparametrlarni o'zgartiring: fon rangi model qarorini, ○ — test, ● — o'qitish nuqtalarini, × — xato tasnifni bildiradi.",
-    tour=[({"alg": "#0", "k": 7, "K": 2, "sep": 1}, "Bu galaktikalarning ikki belgisi: u minus r rang va konsentratsiya indeksi. Ko'k nuqtalar spiral, qizg'ish nuqtalar elliptik galaktikalar. k eng yaqin qo'shni algoritmi fonni sinflarga bo'ldi."),
+    model_intro="Algoritm va giperparametrlarni o'zgartiring: sirt balandligi va rangi elliptik galaktika ehtimolini, ○ — test, ● — o'qitish nuqtalarini, oq halqa — xato tasnifni bildiradi.",
+    tour=[({"alg": "#0", "k": 7, "K": 2, "sep": 1}, "Bu galaktikalarning ikki belgisi: u minus r rang va konsentratsiya indeksi. Ko'k nuqtalar spiral, qizg'ish nuqtalar elliptik galaktikalar. k eng yaqin qo'shni algoritmi ehtimollik sirtini qurdi: spirallar pastda, elliptiklar tepada."),
           ({"k": 1}, "Qo'shnilar sonini birga kamaytiramiz. Chegara juda notekis bo'ldi: model o'qitish to'plamini yodlab oldi. Bu ortiqcha moslashish deyiladi."),
           ({"k": 25}, "Qo'shnilar sonini yigirma beshga oshiramiz: chegara silliqlandi va test to'plamidagi natija barqarorlashdi."),
           ({"alg": "#1"}, "Logistik regressiya sinflarni to'g'ri chiziq bilan ajratadi. Bu model sodda va uni talqin qilish oson."),
@@ -284,11 +284,11 @@ qabul qilish ulushi = 0.50
 a = -2.563 (+0.080 / −0.076)
 b = -4.022 (+0.037 / −0.039)'''),
     model_intro="Birinchi model parallaks xatosining masofaga ta'sirini Monte-Karlo bilan ko'rsatadi; ikkinchisi MCMC zanjiri qanday ishlashini namoyish qiladi.",
-    tour=[({"plx": 10, "sp": 2, "lN": 4}, "Bu Monte-Karlo tajribasi: parallaks o'n mas, xatosi ikki mas, ya'ni nisbiy xato yigirma foiz. O'n ming tasodifiy parallaks qiymatidan masofalar gistogrammasi qurildi."),
+    tour=[({"plx": 10, "sp": 2, "lN": 4}, "Bu Monte-Karlo tajribasi: parallaks o'n mas, xatosi ikki mas, ya'ni nisbiy xato yigirma foiz. O'n ming tasodifiy parallaks qiymatidan masofalar gistogrammasi qurildi, orqadagi sirt esa xato oshganda taqsimot qanday o'zgarishini ko'rsatadi."),
           ({"sp": 0.5}, "Xatoni nol butun besh masga kamaytiramiz: taqsimot tor va simmetrik bo'ldi, oddiy formula ham, Monte-Karlo ham bir xil natija beradi."),
           ({"sp": 4}, "Nisbiy xato qirq foiz: taqsimot asimmetrik, o'rtacha qiymat oddiy bahodan ancha katta va manfiy parallakslar paydo bo'ldi. Bunday holda bir bo'lingan parallaks yaxshi baho emas."),
           ({"lN": 2, "sp": 2}, "Tajribalar sonini yuzga kamaytirsak, gistogramma notekis bo'ladi: Monte-Karlo xatosi tajribalar soni kvadrat ildiziga teskari proporsional.")],
-    model2=('mcmc', [({"ls": -1.2, "lN": 3.7, "sig": 0.15, "_click": "restart"}, "Bu Metropolis–Hastings zanjiri. U sefeidlar davr va yorqinlik bog'lanishining qiyaligi va ozod hadini baholaydi. Qizil nuqtalar qizish bosqichi, havorang nuqtalar esa posterior taqsimot."),
+    model2=('mcmc', [({"ls": -1.2, "lN": 3.7, "sig": 0.15, "_click": "restart"}, "Bu Metropolis–Hastings zanjiri. U sefeidlar davr va yorqinlik bog'lanishining qiyaligi va ozod hadini baholaydi. Qizil nuqtalar qizish bosqichi, havorang nuqtalar esa posterior taqsimot: ular uch o'lchamli posterior tepalik ustida yotadi."),
                      ({"ls": -2.3}, "Taklif qadamini juda kichik qilamiz: deyarli barcha qadamlar qabul qilinadi, lekin zanjir juda sekin harakatlanadi."),
                      ({"ls": -0.2}, "Qadam juda katta bo'lsa, ko'p takliflar rad etiladi va zanjir joyida turib qoladi. Optimal qabul qilish ulushi taxminan yigirmadan ellik foizgacha.")],
             "Taklif qadamini o'zgartirib, qabul qilish ulushi va posterior baholar qanday o'zgarishini kuzating."),
@@ -385,7 +385,7 @@ print(gaia[["parallax", "pmra", "pmdec"]].describe().loc[["count", "mean", "std"
     model_intro="Shartlarni tanlang — konstruktor haqiqiy ADQL so'rovini yozadi va uni NASA Exoplanet Archive'dan olingan 700 ta sayyoralik namunada bajaradi.",
     tour=[({"m": "#1", "r0": 0.8, "r1": 1.6, "lp": 2.6, "ld": 3.7, "y0": 2010, "o": "#0", "top": 12}, "Bu ADQL so'rov konstruktori. Hozirgi so'rov: tranzit usulida topilgan, radiusi Yer radiusining nol butun sakkizdan bir butun oltigacha bo'lgan sayyoralar, eng yaqinlari birinchi."),
           ({"ld": 1.7}, "Masofani ellik parsek bilan cheklaymiz: natijalar soni keskin kamaydi. Shart qo'shish WHERE bo'limida AND operatori bilan bajariladi."),
-          ({"m": "#0", "r0": 8, "r1": 25, "o": "#4"}, "Endi barcha usullarni tanlab, radiusi sakkizdan katta, ya'ni Yupiterga o'xshash sayyoralarni eng issiqlaridan boshlab saralaymiz. Grafikda ular chap yuqorida: bu issiq Yupiterlar."),
+          ({"m": "#0", "r0": 8, "r1": 25, "o": "#4"}, "Endi barcha usullarni tanlab, radiusi sakkizdan katta, ya'ni Yupiterga o'xshash sayyoralarni eng issiqlaridan boshlab saralaymiz. Uch o'lchamli grafikda ular qisqa davr va katta radius burchagida to'planadi: bu issiq Yupiterlar."),
           ({"o": "#3", "ld": 3.7}, "Saralashni kashf yili bo'yicha o'zgartiramiz. So'rov matni har safar avtomatik yangilanadi: uni nusxalab, haqiqiy arxivga yuborishingiz mumkin.")],
     model_tasks=["Konstruktorda Yerga o'xshash (0,8–1,6 R⊕), davri 400 sutkadan kichik sayyoralarni toping. Eng yaqin tizim qaysi?",
                  "Yaratilgan ADQL so'rovini nusxalab, kod misolidagi TAP manziliga to'liq arxivda yuboring va natijalar sonini solishtiring.",
@@ -479,7 +479,7 @@ N =   64: Amdal S = 15.42, Gustafson S =    60.8
 N =  256: Amdal S = 18.62, Gustafson S =   243.2
 N = 1024: Amdal S = 19.64, Gustafson S =   972.8'''),
     model_intro="Parallel ulush, protsessorlar soni va aloqa xarajatini o'zgartirib, tezlanish egri chiziqlarini solishtiring.",
-    tour=[({"p": 0.95, "lN": 6, "c": 0.002}, "Bu Amdal va Gustafson qonunlari grafigi. Dasturning to'qson besh foizi parallellashadi. Oltmish to'rt protsessorda tezlanish taxminan o'n besh, maksimal chegara esa yigirma."),
+    tour=[({"p": 0.95, "lN": 6, "c": 0.002}, "Bu Amdal qonunining uch o'lchamli sirti: tezlanish protsessorlar soni va parallel ulushga bog'liq. Yashil chiziq Gustafson qonuni. Dasturning to'qson besh foizi parallellashadi. Oltmish to'rt protsessorda tezlanish taxminan o'n besh, maksimal chegara esa yigirma."),
           ({"p": 0.99}, "Parallel ulushni to'qson to'qqiz foizga oshirsak, chegara yuzga ko'tariladi. Ketma-ket qismni kamaytirish eng samarali optimallashtirishdir."),
           ({"lN": 12}, "To'rt ming to'qson olti protsessor: Amdal bo'yicha tezlanish yuzga yaqinlashib to'yinadi, aloqa xarajati bilan esa hatto pasayadi."),
           ({"c": 0.01}, "Aloqa xarajatini oshirsak, ma'lum protsessorlar sonidan keyin qo'shimcha protsessorlar hisobni sekinlashtiradi. Gustafson qonuni esa masala hajmi o'sganda tezlanish deyarli chiziqli bo'lishini ko'rsatadi.")],

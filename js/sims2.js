@@ -4,7 +4,7 @@
   'use strict';
   const SIMS = window.AKU_SIMS = window.AKU_SIMS || {};
   const U = window.AKU_SIM_UTIL; if (!U) return;
-  const { fmt, sci, frame, path, dot, label, legend, rng, gauss, clamp, bbColor, C, TAU, D2R } = U;
+  const { fmt, sci, frame, path, dot, label, legend, rng, gauss, clamp, bbColor, C, TAU, D2R, scene, plot3, inset, hexA } = U;
   const CKMS = 299792.458;
 
   /* ======================= M9. Spektral chiziqni moslashtirish ======================= */
@@ -37,7 +37,7 @@
   function solve3(Am, b) { const d = det3(Am); if (!d) return null; return [0, 1, 2].map(j => det3(Am.map((row, i) => row.map((v, k) => (k === j ? b[i] : v)))) / d); }
   function inv3(m) { if (!m) return null; const d = det3(m); if (!d) return null; const c = (r, k) => { const s = [0, 1, 2].filter(x => x !== r), t = [0, 1, 2].filter(x => x !== k); return (m[s[0]][t[0]] * m[s[1]][t[1]] - m[s[0]][t[1]] * m[s[1]][t[0]]) * ((r + k) % 2 ? -1 : 1); }; return [0, 1, 2].map(i => [0, 1, 2].map(j => c(j, i) / d)); }
   SIMS.specfit = {
-    title: 'Spektral chiziqni moslashtirish: Gauss va Lorens profillari', sub: 'Hα (656,28 nm) · χ² minimallashtirish',
+    title: 'Spektral chiziqni moslashtirish: Gauss va Lorens profillari', sub: 'Hα (656,28 nm) · χ² minimallashtirish', aspect: 0.78,
     controls: [
       { k: 'prof', type: 'select', label: 'Model profili', options: ['Gauss profili', 'Lorens profili'], val: 0 },
       { k: 'c', label: 'Markaz λc, nm', min: 655.8, max: 656.8, step: 0.002, val: 656.20, f: v => fmt(v, 3) },
@@ -58,16 +58,29 @@
       const e = st.fit ? st.fit.err : null;
       return [['χ²_ν = χ²/(N − 3)', fmt(st.chi2 / st.nu, 2)], ['Radial tezlik v_r', `${fmt(v, 1)}${e ? ' ± ' + fmt(CKMS * e[0] / L0, 1) : ''} km/s`], ['λc', `${fmt(p.c, 4)}${e ? ' ± ' + fmt(e[0], 4) : ''} nm`], ['FWHM', `${fmt(fw, 3)} nm`], ['Ekvivalent kenglik W', `${fmt(ew * 1000, 1)} pm`], ['Haqiqiy v (yashirin)', st.fit ? `${fmt(st.tv, 1)} km/s` : 'moslashdan keyin']];
     },
-    draw(ctx, W, H, st, p) {
-      const top = H * 0.68;
-      const F = frame(ctx, W, top, { x0: 655, x1: 657.6, y0: 0.2, y1: 1.18, xl: '', yl: 'normallangan oqim', pad: { b: 22 } });
+    draw(ctx, W, H, st, p, cam) {
+      const key = `${p.prof}|${p.d}|${p.snr}|${st.seed}|${st.y[0]}`, nu = 30, nv = 24;
+      if (st.gk !== key) { // χ²(λc, σ) landshafti, d — joriy qiymatda
+        st.gk = key; st.gr = []; let mn = Infinity, mx = -Infinity;
+        for (let j = 0; j <= nv; j++) { const row = []; for (let i = 0; i <= nu; i++) { const c = 655.8 + i / nu, w = 0.02 + 0.38 * j / nv; let s = 0; for (let k = 0; k < st.x.length; k++) s += ((st.y[k] - profile(+p.prof, st.x[k], c, p.d, w)) / st.sig) ** 2; const v = Math.log10(s / st.nu); row.push(v); mn = Math.min(mn, v); mx = Math.max(mx, v); } st.gr.push(row); }
+        st.gmn = mn; st.gmx = mx;
+      }
+      const top = H * 0.64, S = scene(ctx, W, top, cam, { scale: 0.95, cy: 0.02 });
+      const M = plot3(S, { x: [655.8, 656.8, 'λc (nm)'], y: [st.gmn, st.gmx, 'log₁₀ χ²/ν'], z: [0.02, 0.4, 'σ yoki γ (nm)'], fx: v => fmt(v, 1) });
+      S.surface(nu, nv, (u, v) => M(655.8 + u, st.gr[Math.round(v * nv)][Math.round(u * nu)], 0.02 + 0.38 * v), (u, v) => { const t = (st.gr[Math.min(nv, Math.round(v * nv))][Math.min(nu, Math.round(u * nu))] - st.gmn) / (st.gmx - st.gmn + 1e-9); return `rgb(${40 + 200 * t | 0},${90 + 120 * (1 - Math.abs(t - 0.5) * 2) | 0},${220 - 170 * t | 0})`; }, { wire: '#0f172a' });
+      const yv = Math.log10(Math.max(st.chi2, 1e-9) / st.nu);
+      S.ball(...M(p.c, clamp(yv, st.gmn, st.gmx), p.w), 0.04, C.amber, { stroke: '#fff' });
+      S.line([M(p.c, st.gmn, p.w), M(p.c, clamp(yv, st.gmn, st.gmx), p.w)], C.amber, 1.2, [3, 3]);
+      if (st.fit) S.ball(...M(st.fit.q[0], clamp(Math.log10(st.fit.chi2 / st.nu), st.gmn, st.gmx), st.fit.q[2]), 0.035, C.green, { glow: 2 });
+      S.flush();
+      label(ctx, 'χ² landshafti (d joriy qiymatda) · sariq — joriy parametrlar', 12, 18, C.white, 'left', 11);
+      inset(ctx, 0, top, W, H - top);
+      const F = frame(ctx, W, H, { x0: 655, x1: 657.6, y0: 0.2, y1: 1.18, xl: 'to‘lqin uzunligi λ (nm)', yl: 'oqim', pad: { t: top + 8 }, nty: 3 });
       F.clip();
       path(ctx, [[F.px(L0), F.P.t], [F.px(L0), F.P.t + F.ih]], '#64748b', 1, [4, 4]);
-      st.x.forEach((x, i) => { const y = st.y[i]; path(ctx, [[F.px(x), F.py(y - st.sig)], [F.px(x), F.py(y + st.sig)]], '#22d3ee44', 1); dot(ctx, F.px(x), F.py(y), 2.2, C.cyan); });
+      st.x.forEach((x, i) => dot(ctx, F.px(x), F.py(st.y[i]), 1.8, C.cyan));
       const m = []; for (let i = 0; i <= 300; i++) { const x = 655 + 2.6 * i / 300; m.push([F.px(x), F.py(profile(+p.prof, x, p.c, p.d, p.w))]); } path(ctx, m, C.amber, 2.2);
-      F.unclip(); label(ctx, 'λ₀ = 656,28 nm (laboratoriya)', F.px(L0) + 6, F.P.t + 14, C.dim, 'left', 10);
-      const G = frame(ctx, W, H, { x0: 655, x1: 657.6, y0: -4, y1: 4, xl: 'to‘lqin uzunligi λ (nm)', yl: 'qoldiq/σ', pad: { t: top + 8 }, nty: 2 });
-      G.clip(); st.x.forEach((x, i) => { const r = (st.y[i] - profile(+p.prof, x, p.c, p.d, p.w)) / st.sig; dot(ctx, G.px(x), G.py(clamp(r, -4, 4)), 1.8, Math.abs(r) > 3 ? C.pink : C.green); }); G.unclip();
+      F.unclip();
     }
   };
 
@@ -83,20 +96,25 @@
     ],
     compute(st, p) { st.T = 10 ** p.lt; st.lmax = 2.897771955e6 / st.T; },
     readout: st => [['Harorat T', `${Math.round(st.T)} K`], ['Vin: λ_max = b/T', `${fmt(st.lmax, 1)} nm`], ['Stefan–Bolsman: σT⁴', `${sci(5.670374e-8 * st.T ** 4)} W/m²`], ['R = R☉ uchun L/L☉', sci((st.T / 5772) ** 4)], ['B_λ maksimumi', sci(Blam(st.lmax, st.T))], ['Rang (taxminiy)', st.T > 10000 ? 'havorang-oq' : st.T > 7000 ? 'oq' : st.T > 5200 ? 'sarg‘ish-oq' : st.T > 3700 ? 'zarg‘aldoq' : 'qizil']],
-    draw(ctx, W, H, st, p) {
-      const log = +p.sc === 1, T = st.T;
-      const F = log ? frame(ctx, W, H, { x0: 80, x1: 20000, y0: 1e-6, y1: 1e7, logx: true, logy: true, xl: 'λ (nm)', yl: 'B_λ' }) : frame(ctx, W, H, { x0: 100, x1: 3000, y0: 0, y1: 1.08, xl: 'λ (nm)', yl: 'B_λ / B_λ,max' });
+    draw(ctx, W, H, st, p, cam) {
+      const log = +p.sc === 1, T = st.T, l0 = log ? 80 : 100, l1 = log ? 20000 : 3000;
+      const S = scene(ctx, W, H, cam);
+      const M = plot3(S, { x: [l0, l1, 'λ (nm)', log], y: log ? [-6, 7, 'log₁₀ B_λ'] : [0, 1.08, 'B_λ / B_λ,max'], z: [3.3, 4.6, 'log₁₀ T (K)'] });
+      const lam = u => (log ? l0 * (l1 / l0) ** u : l0 + (l1 - l0) * u);
+      const val = (l, TT) => { const v = Blam(l, TT); return log ? clamp(Math.log10(Math.max(v, 1e-30)), -6, 7) : v / Blam(2.897771955e6 / TT, TT); };
+      S.surface(40, 16, (u, v) => { const lt = 3.3 + 1.3 * v; return M(lam(u), val(lam(u), 10 ** lt), lt); }, (u, v) => hexA(bbColor(10 ** (3.3 + 1.3 * v)), 0.42), { wire: '#1e293b' });
       const vis = [[380, '#7c3aed'], [450, '#2563eb'], [495, '#06b6d4'], [570, '#22c55e'], [590, '#eab308'], [620, '#f97316'], [750, '#dc2626']];
-      for (let i = 0; i < vis.length - 1; i++) { ctx.fillStyle = vis[i][1] + '2e'; const x0 = F.px(vis[i][0]), x1 = F.px(vis[i + 1][0]); ctx.fillRect(x0, F.P.t, x1 - x0, F.ih); }
-      F.clip();
-      const curve = (TT, col, w, dash) => { const pts = []; const peak = Blam(2.897771955e6 / TT, TT); for (let i = 0; i <= 400; i++) { const l = log ? 80 * (20000 / 80) ** (i / 400) : 100 + 2900 * i / 400; const v = Blam(l, TT); pts.push([F.px(l), F.py(log ? Math.max(v, 1e-6) : v / peak)]); } path(ctx, pts, col, w, dash); };
-      if (p.ref) [[3000, C.pink], [5772, C.amber], [10000, C.blue]].forEach(([TT, c]) => curve(TT, c + '88', 1.3, [5, 4]));
-      curve(T, bbColor(T), 3);
-      path(ctx, [[F.px(st.lmax), F.P.t], [F.px(st.lmax), F.P.t + F.ih]], '#ffffff88', 1, [3, 4]);
-      F.unclip();
-      label(ctx, `λ_max = ${fmt(st.lmax, 0)} nm`, F.px(st.lmax) + 6, F.P.t + 16, C.white);
-      dot(ctx, W - 40, 44, 22, bbColor(T), '#fff');
-      if (p.ref) legend(ctx, [['3000 K', C.pink, [5, 4]], ['5772 K (Quyosh)', C.amber, [5, 4]], ['10 000 K', C.blue, [5, 4]]], F.P.l + F.iw - 190, F.P.t + 44);
+      const yb = log ? -6 : 0;
+      for (let i = 0; i < vis.length - 1; i++) S.poly([M(vis[i][0], yb, 3.3), M(vis[i + 1][0], yb, 3.3), M(vis[i + 1][0], yb, 4.6), M(vis[i][0], yb, 4.6)], hexA(vis[i][1], 0.4), null, 1, -0.5);
+      const curve = (TT, col, w, dash) => { const pts = []; for (let i = 0; i <= 160; i++) { const l = lam(i / 160); pts.push(M(l, val(l, TT), Math.log10(TT))); } S.line(pts, col, w, dash); };
+      if (p.ref) [[3000, C.pink], [5772, C.amber], [10000, C.blue]].forEach(([TT, c]) => curve(TT, c, 1.4, [5, 4]));
+      curve(T, '#ffffff', 3.2);
+      const ridge = []; for (let k = 0; k <= 40; k++) { const lt = 3.3 + 1.3 * k / 40, lm = 2.897771955e6 / 10 ** lt; if (lm >= l0 && lm <= l1) ridge.push(M(lm, val(lm, 10 ** lt), lt)); } S.line(ridge, C.violet, 2, [4, 3]);
+      S.ball(...M(clamp(st.lmax, l0, l1), val(clamp(st.lmax, l0, l1), T), Math.log10(T)), 0.035, bbColor(T), { stroke: '#fff' });
+      S.flush();
+      legend(ctx, [['B_λ(λ, T) sirti', '#fbbf24'], ['tanlangan T', '#ffffff'], ['Vin qonuni: λ_max·T = const', C.violet, [4, 3]], ...(p.ref ? [['3000 K · 5772 K · 10 000 K', C.amber, [5, 4]]] : [])], 12, 18);
+      label(ctx, `λ_max = ${fmt(st.lmax, 0)} nm`, W - 16, H - 14, C.white, 'right');
+      dot(ctx, W - 34, H - 60, 16, bbColor(T), '#fff');
     }
   };
 
@@ -112,7 +130,7 @@
     return 1 - blk / tot;
   }
   SIMS.transit = {
-    title: 'Ekzoplaneta tranziti va yorug‘lik egri chizig‘i', sub: 'aylana orbita · chekka qorayishi I(μ) = 1 − u(1 − μ)', animate: true,
+    title: 'Ekzoplaneta tranziti va yorug‘lik egri chizig‘i', sub: 'aylana orbita · chekka qorayishi I(μ) = 1 − u(1 − μ)', cam: [0.12, 0.22], aspect: 0.78, animate: true,
     controls: [
       { k: 'k', label: 'Radiuslar nisbati k = Rp/R*', min: 0.02, max: 0.2, step: 0.002, val: 0.1, f: v => fmt(v, 3) },
       { k: 'ar', label: 'Orbita radiusi a/R*', min: 3, max: 40, step: 0.1, val: 9.7, f: v => fmt(v, 1) },
@@ -135,13 +153,18 @@
     },
     step(st, p, dt) { st.ph += dt * st.win / 3; if (st.ph > st.win) st.ph = -st.win; },
     readout: (st, p) => [['Chuqurlik (model)', `${fmt(st.depth * 1e6, 0)} ppm`], ['k² (taxmin)', `${fmt(p.k * p.k * 1e6, 0)} ppm`], ['T₁₄ (to‘liq tranzit)', st.T14 ? `${fmt(st.T14, 2)} soat` : 'tranzit yo‘q'], ['T₂₃ (to‘liq qoplangan)', Number.isFinite(st.T23) ? `${fmt(st.T23, 2)} soat` : '— (sirpanma)'], ['Tranzit ehtimoli R*/a', `${fmt(100 / p.ar, 1)} %`], ['Rp (R* = R☉ bo‘lsa)', `${fmt(p.k * 109.08, 2)} R⊕ = ${fmt(p.k * 9.731, 2)} R_J`], ['Yulduz zichligi ρ*', `${fmt(st.rho, 2)} g/sm³`]],
-    draw(ctx, W, H, st, p) {
-      const top = H * 0.42, cx = W / 2, cy = top / 2 + 6, R = top * 0.4;
-      for (let j = 40; j >= 1; j--) { const r = j / 40, I = 1 - p.u * (1 - Math.sqrt(1 - r * r)); ctx.beginPath(); ctx.arc(cx, cy, R * r, 0, TAU); ctx.fillStyle = `rgb(${255 * I | 0},${(205 * I + 20) | 0},${(120 * I + 30) | 0})`; ctx.fill(); }
-      const a = TAU * st.ph, X = p.ar * Math.sin(a), Yp = -p.ar * st.cosi * Math.cos(a);
-      if (Math.abs(X) < 3) { dot(ctx, cx + X * R, cy - Yp * R, Math.max(p.k * R, 1.5), '#020617', '#475569'); }
-      path(ctx, [[cx - 3 * R, cy + p.b * R], [cx + 3 * R, cy + p.b * R]], '#47556988', 1, [4, 4]);
-      label(ctx, `b = ${fmt(p.b, 2)}`, cx + 3 * R + 6, cy + p.b * R + 4, C.dim, 'left', 10);
+    draw(ctx, W, H, st, p, cam) {
+      const top = H * 0.56, S = scene(ctx, W, top, cam, { scale: 1.25, cy: 0.04 });
+      const Rs = 0.4, Ro = 1.2, k = p.k, cv = clamp(p.b * Rs / Ro, -1, 1), sv = Math.sqrt(1 - cv * cv);
+      const at = ph => { const a = TAU * ph; return [Ro * Math.sin(a), -Ro * Math.cos(a) * cv, Ro * Math.cos(a) * sv]; };
+      const orb = []; for (let i = 0; i <= 120; i++) orb.push(at(i / 120)); S.line(orb, '#64748b', 1, [3, 4], true);
+      const q0 = S.P(0, 0, 0);
+      S.add(q0[2], () => { const R = Rs * S.f * q0[3]; for (let j = 30; j >= 1; j--) { const r = j / 30, I = 1 - p.u * (1 - Math.sqrt(1 - r * r)); ctx.beginPath(); ctx.arc(q0[0], q0[1], R * r, 0, TAU); ctx.fillStyle = `rgb(${255 * I | 0},${(205 * I + 20) | 0},${(120 * I + 30) | 0})`; ctx.fill(); } });
+      const pp = at(st.ph); S.ball(...pp, Math.max(k * Rs, 0.014), '#334155', { stroke: '#cbd5e1' });
+      S.arrow([Ro + 0.25, 0, -0.3], [Ro + 0.25, 0, 0.9], C.green, 1.8); S.text(Ro + 0.25, 0.06, 0.95, 'kuzatuvchiga', C.green, 'center', 10);
+      S.flush();
+      label(ctx, `b = ${fmt(p.b, 2)} · orbita masshtabsiz chizilgan`, 12, 18, C.dim, 'left', 10);
+      inset(ctx, 0, top, W, H - top);
       const F = frame(ctx, W, H, { x0: -st.win * p.P * 24, x1: st.win * p.P * 24, y0: 1 - Math.max(st.depth * 1.5, 0.003) - 4 * p.ppm * 1e-6, y1: 1 + 0.25 * Math.max(st.depth, 0.002) + 4 * p.ppm * 1e-6, xl: 'tranzit o‘rtasidan vaqt (soat)', yl: 'nisbiy oqim', pad: { t: top + 10 }, fy: v => fmt(v, 4) });
       F.clip();
       st.lc.forEach(([ph, f], i) => { if (i % 2) return; dot(ctx, F.px(ph * p.P * 24), F.py(f + st.nz[i] * p.ppm * 1e-6), 1.6, '#22d3ee88'); });
@@ -164,17 +187,21 @@
     compute(st, p) { st.ab = Math.PI * Math.sqrt(1 - p.e * p.e); },
     step(st, p, dt) { st.t = (st.t + dt * p.sp / 10) % 1; },
     readout(st, p) { const E = solveE(TAU * st.t, p.e), r = 1 - p.e * Math.cos(E); return [['Har bir sektor yuzasi', `${fmt(st.ab / p.n, 4)} a²`], ['Ellips yuzasi πab', `${fmt(st.ab, 4)} a²`], ['v_perigeliy / v_afeliy', fmt((1 + p.e) / (1 - p.e), 3)], ['Joriy masofa r/a', fmt(r, 3)], ['Joriy tezlik v/v_o‘rt (vis-viva)', fmt(Math.sqrt(2 / r - 1), 3)], ['Vaqt t/T', fmt(st.t, 3)]]; },
-    draw(ctx, W, H, st, p) {
-      const e = p.e, b = Math.sqrt(1 - e * e), sc = Math.min(W / 2.5, H / (2.3 * b)), cx = W / 2 + e * sc, cy = H / 2;
-      const pos = M => { const E = solveE(M, e); return [cx + sc * (Math.cos(E) - e), cy - sc * b * Math.sin(E)]; };
-      const n = p.n, cols = ['#2563eb55', '#06b6d455'];
-      for (let k = 0; k < n; k++) { const m0 = TAU * k / n, m1 = TAU * (k + 1) / n, cur = st.t * TAU; if (m0 > cur) break; const end = Math.min(m1, cur); ctx.beginPath(); ctx.moveTo(cx, cy); for (let s = 0; s <= 40; s++) { const q = pos(m0 + (end - m0) * s / 40); ctx.lineTo(q[0], q[1]); } ctx.closePath(); ctx.fillStyle = cols[k % 2]; ctx.fill(); ctx.strokeStyle = '#22d3ee66'; ctx.stroke(); }
-      ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(cx - e * sc, cy, sc, sc * b, 0, 0, TAU); ctx.stroke();
-      for (let k = 0; k < n; k++) { const q = pos(TAU * k / n); dot(ctx, q[0], q[1], 2.5, '#e2e8f0'); }
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14); g.addColorStop(0, '#fff7cc'); g.addColorStop(0.45, '#fbbf24'); g.addColorStop(1, '#fbbf2400'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, TAU); ctx.fill();
-      const q = pos(st.t * TAU), q2 = pos(st.t * TAU + 0.02); const vx = q2[0] - q[0], vy = q2[1] - q[1], vl = Math.hypot(vx, vy) || 1, E = solveE(TAU * st.t, e), v = Math.sqrt(2 / (1 - e * Math.cos(E)) - 1);
-      path(ctx, [[q[0], q[1]], [q[0] + vx / vl * 26 * v, q[1] + vy / vl * 26 * v]], C.green, 2.2);
-      dot(ctx, q[0], q[1], 6, C.blue, '#fff');
+    draw(ctx, W, H, st, p, cam) {
+      const e = p.e, b = Math.sqrt(1 - e * e), S = scene(ctx, W, H, cam, { scale: 1.15 }), sc = 0.95;
+      const pos = M => { const E = solveE(M, e); return [sc * (Math.cos(E) - e), 0, -sc * b * Math.sin(E)]; };
+      for (let k = -5; k <= 5; k++) { S.line([[k * 0.3, -0.01, -1.5], [k * 0.3, -0.01, 1.5]], C.grid, 1); S.line([[-1.5, -0.01, k * 0.3], [1.5, -0.01, k * 0.3]], C.grid, 1); }
+      const n = p.n, cols = ['rgba(37,99,235,0.45)', 'rgba(6,182,212,0.45)'], cur = st.t * TAU;
+      for (let k = 0; k < n; k++) { const m0 = TAU * k / n, m1 = TAU * (k + 1) / n; if (m0 > cur) break; const end = Math.min(m1, cur); const pts = [[0, 0, 0]]; for (let s = 0; s <= 24; s++) pts.push(pos(m0 + (end - m0) * s / 24)); S.poly(pts, cols[k % 2], 'rgba(34,211,238,0.5)', 1, -0.3); }
+      const el = []; for (let s = 0; s <= 96; s++) { const t = TAU * s / 96; el.push([sc * (Math.cos(t) - e), 0, -sc * b * Math.sin(t)]); } S.line(el, '#94a3b8', 1.2, null, true);
+      for (let k = 0; k < n; k++) S.dot(...pos(TAU * k / n), 2.5, '#e2e8f0');
+      S.ball(0, 0, 0, 0.08, '#fbbf24', { glow: 2.6 });
+      const q = pos(cur), q2 = pos(cur + 0.02), E = solveE(cur, e), v = Math.sqrt(2 / (1 - e * Math.cos(E)) - 1), dx = q2[0] - q[0], dz = q2[2] - q[2], dl = Math.hypot(dx, dz) || 1;
+      S.arrow(q, [q[0] + dx / dl * 0.22 * v, 0, q[2] + dz / dl * 0.22 * v], C.green, 2.2);
+      S.ball(...q, 0.045, C.blue);
+      S.arrow([0, 0, 0], [0, 0.75, 0], C.pink, 2.4); S.text(0, 0.8, 0, 'L = const', C.pink, 'center', 10);
+      S.flush();
+      legend(ctx, [['teng vaqtda chizilgan sektorlar', '#22d3ee'], ['tezlik v (vis-viva)', C.green], ['impuls momenti L (o‘zgarmas)', C.pink]], 12, 18);
       label(ctx, 'teng vaqt oraliqlarida chizilgan sektorlar yuzasi teng', 12, H - 12, C.text, 'left', 10);
     }
   };
@@ -222,16 +249,23 @@
       const base = +p.alg === 2 ? [['k-means iteratsiyasi', String(st.iter)], ['Inersiya J = Σ‖x − μ‖²', fmt(st.J, 2)]] : [['O‘qitish / test', `${st.D.filter(q => q.tr).length} / ${st.D.filter(q => !q.tr).length}`]];
       return [...base, ['Aniqlik (accuracy)', fmt(acc, 3)], ['Precision (elliptik)', fmt(pr, 3)], ['Recall (elliptik)', fmt(rc, 3)], ['F1-o‘lchov', fmt(f1, 3)], ['Xatoliklar matritsasi TP/FP/FN/TN', `${tp}/${fp}/${fn}/${tn}`]];
     },
-    draw(ctx, W, H, st, p) {
-      const F = frame(ctx, W, H, { x0: 0.6, x1: 3.9, y0: 1.6, y1: 3.8, xl: 'u − r rang (mag)', yl: 'konsentratsiya indeksi C = R₉₀/R₅₀' });
-      const alg = +p.alg;
-      if (alg < 2) { const nx = 66, ny = 40; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = 0.6 + 3.3 * (i + 0.5) / nx, y = 1.6 + 2.2 * (j + 0.5) / ny, v = alg === 0 ? knn(st.D, x, y, p.k) : st.lr(x, y); ctx.fillStyle = v > 0.5 ? `rgba(251,113,133,${0.08 + 0.18 * (v - 0.5) * 2})` : `rgba(96,165,250,${0.08 + 0.18 * (0.5 - v) * 2})`; const x0 = F.px(0.6 + 3.3 * i / nx), x1 = F.px(0.6 + 3.3 * (i + 1) / nx), y0 = F.py(1.6 + 2.2 * (j + 1) / ny), y1 = F.py(1.6 + 2.2 * j / ny); ctx.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); } }
-      F.clip();
+    draw(ctx, W, H, st, p, cam) {
+      const alg = +p.alg, S = scene(ctx, W, H, cam);
+      const M = plot3(S, { x: [0.6, 3.9, 'u − r rang (mag)'], y: [0, 1, alg === 2 ? '' : 'P(elliptik)'], z: [1.6, 3.8, 'konsentratsiya C'], fy: v => (alg === 2 ? '' : fmt(v, 1)) });
       const KC = ['#60a5fa', '#fb7185', '#34d399', '#fbbf24', '#a78bfa'];
-      st.D.forEach(q => { const col = alg === 2 ? KC[q.cl] : (q.c ? '#fb7185' : '#60a5fa'); ctx.beginPath(); ctx.arc(F.px(q.x), F.py(q.y), q.tr ? 2.6 : 3.4, 0, TAU); if (q.tr || alg === 2) { ctx.fillStyle = col; ctx.fill(); } else { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); if (q.pr !== q.c) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(F.px(q.x) - 4, F.py(q.y) - 4); ctx.lineTo(F.px(q.x) + 4, F.py(q.y) + 4); ctx.stroke(); } } });
-      if (alg === 2 && st.cent) st.cent.forEach((c, i) => { dot(ctx, F.px(c[0]), F.py(c[1]), 8, KC[i], '#fff'); });
-      F.unclip();
-      legend(ctx, alg === 2 ? [['klaster markazlari (oq chegarali)', '#e2e8f0']] : [['spiral (0)', '#60a5fa'], ['elliptik (1)', '#fb7185'], ['○ test, ● o‘qitish, × xato', '#e2e8f0']], F.P.l + 12, F.P.t + 18);
+      if (alg < 2) {
+        const key = `${alg}|${p.k}|${st.seed}|${p.sep}|${st.D.length}`, nu = 30, nv = 22;
+        if (st.pk !== key) { st.pk = key; st.pg = []; for (let j = 0; j <= nv; j++) { const row = []; for (let i = 0; i <= nu; i++) { const x = 0.6 + 3.3 * i / nu, y = 1.6 + 2.2 * j / nv; row.push(alg === 0 ? knn(st.D, x, y, p.k) : st.lr(x, y)); } st.pg.push(row); } }
+        S.surface(nu, nv, (u, v) => M(0.6 + 3.3 * u, st.pg[Math.round(v * nv)][Math.round(u * nu)], 1.6 + 2.2 * v), (u, v) => { const t = st.pg[Math.min(nv, Math.round(v * nv))][Math.min(nu, Math.round(u * nu))]; return t > 0.5 ? `rgba(251,113,133,${0.25 + 0.4 * (t - 0.5)})` : `rgba(96,165,250,${0.25 + 0.4 * (0.5 - t)})`; }, { wire: '#0f172a' });
+        S.poly([M(0.6, 0.5, 1.6), M(3.9, 0.5, 1.6), M(3.9, 0.5, 3.8), M(0.6, 0.5, 3.8)], 'rgba(226,232,240,0.05)', 'rgba(226,232,240,0.35)', 1);
+      }
+      st.D.forEach(q => {
+        const col = alg === 2 ? KC[q.cl] : (q.c ? '#fb7185' : '#60a5fa'), y = alg === 2 ? 0 : q.c, P3 = M(q.x, y, q.y);
+        if (q.tr || alg === 2) S.dot(...P3, 2.4, col); else S.dot(...P3, 3.2, 'rgba(0,0,0,0)', q.pr !== q.c ? '#ffffff' : col);
+      });
+      if (alg === 2 && st.cent) st.cent.forEach((c, i) => { S.line([M(c[0], 0, c[1]), M(c[0], 0.6, c[1])], KC[i], 2); S.ball(...M(c[0], 0.6, c[1]), 0.05, KC[i], { stroke: '#fff' }); });
+      S.flush();
+      legend(ctx, alg === 2 ? [['klaster markazlari (ustun tepasida)', '#e2e8f0']] : [['sirt — P(elliptik | x); tekislik — 0,5 chegara', '#e2e8f0'], ['spiral (pastda, 0)', '#60a5fa'], ['elliptik (tepada, 1)', '#fb7185'], ['○ test, ● o‘qitish, oq ○ — xato', '#e2e8f0']], 12, 18);
     }
   };
 
@@ -255,17 +289,22 @@
       st.d0 = 1000 / p.plx; st.sd0 = st.d0 * p.sp / p.plx;
     },
     readout: (st, p) => [['Nisbiy xato f = σϖ/ϖ', fmt(p.sp / p.plx, 3)], ['Oddiy baho 1000/ϖ ± σ', `${fmt(st.d0, 1)} ± ${fmt(st.sd0, 1)} pk`], ['MC o‘rtacha qiymat', `${fmt(st.mean, 1)} pk`], ['MC mediana', `${fmt(st.med, 1)} pk`], ['16–84 % oralig‘i', `${fmt(st.q16, 1)} – ${fmt(st.q84, 1)} pk`], ['Manfiy ϖ ulushi', `${fmt(100 * st.neg / st.N, 2)} %`]],
-    draw(ctx, W, H, st, p) {
-      const xmax = Math.min(st.d0 * 3.2, 3000), bins = 80, h = new Array(bins).fill(0);
+    draw(ctx, W, H, st, p, cam) {
+      const xmax = Math.min(st.d0 * 3.2, 3000), bins = 50, h = new Array(bins).fill(0), s0 = 0.1, s1 = 6;
       st.d.forEach(v => { const b = Math.floor(v / xmax * bins); if (b >= 0 && b < bins) h[b]++; });
-      const bw = xmax / bins, dens = h.map(c => c / (st.N * bw)), ymax = Math.max(...dens, 1e-9) * 1.15;
-      const F = frame(ctx, W, H, { x0: 0, x1: xmax, y0: 0, y1: ymax, xl: 'masofa d (pk)', yl: 'ehtimollik zichligi', fy: v => sci(v, 1) });
-      dens.forEach((v, b) => { ctx.fillStyle = '#22d3ee77'; const x0 = F.px(b * bw), x1 = F.px((b + 1) * bw); ctx.fillRect(x0 + 0.5, F.py(v), x1 - x0 - 1, F.py(0) - F.py(v)); });
-      F.clip();
-      const g = []; for (let i = 0; i <= 300; i++) { const x = xmax * i / 300; g.push([F.px(x), F.py(Math.exp(-0.5 * ((x - st.d0) / st.sd0) ** 2) / (st.sd0 * Math.sqrt(TAU)))]); } path(ctx, g, C.amber, 2, [6, 4]);
-      [[st.d0, C.amber, '1000/ϖ'], [st.med, C.green, 'mediana'], [st.mean, C.pink, 'o‘rtacha']].forEach(([x, c, t], k) => { path(ctx, [[F.px(x), F.P.t], [F.px(x), F.P.t + F.ih]], c, 1.6); label(ctx, t, F.px(x) + 4, F.P.t + 14 + k * 14, c, 'left', 10); });
-      F.unclip();
-      legend(ctx, [['MC gistogramma', '#22d3ee'], ['chiziqli xato tarqalishi (Gauss)', C.amber, [6, 4]]], F.P.l + F.iw - 280, F.P.t + F.ih - 30);
+      const pdf = (d, s) => (d > 0 ? Math.exp(-0.5 * ((1000 / d - p.plx) / s) ** 2) / (s * Math.sqrt(TAU)) * 1000 / (d * d) : 0);
+      const key = `${p.plx}|${xmax}`, nu = 50, nv = 20;
+      if (st.sk !== key) { st.sk = key; st.sg = []; for (let j = 0; j <= nv; j++) { const s = s0 + (s1 - s0) * j / nv, row = []; for (let i = 0; i <= nu; i++) row.push(pdf(xmax * i / nu, s)); const m = Math.max(...row, 1e-30); st.sg.push(row.map(v => v / m)); } }
+      const S = scene(ctx, W, H, cam);
+      const M = plot3(S, { x: [0, xmax, 'masofa d (pk)'], y: [0, 1.15, 'zichlik (normallangan)'], z: [s0, s1, 'σϖ (mas)'], fy: v => fmt(v, 1) });
+      S.surface(nu, nv, (u, v) => M(xmax * u, st.sg[Math.round(v * nv)][Math.round(u * nu)], s0 + (s1 - s0) * v), (u, v) => `rgba(167,139,250,${0.18 + 0.4 * st.sg[Math.min(nv, Math.round(v * nv))][Math.min(nu, Math.round(u * nu))]})`, { wire: '#0f172a' });
+      const bw = xmax / bins, dens = h.map(c => c / (st.N * bw)); let pm = 0; for (let i = 0; i <= 400; i++) pm = Math.max(pm, pdf(xmax * i / 400, p.sp));
+      const nrm = Math.max(pm, ...dens, 1e-30), z = p.sp, dz = 0.12;
+      dens.forEach((v, b) => { if (v > 0) S.cube(M(b * bw + bw * 0.1, 0, z - dz), M((b + 0.9) * bw, Math.min(v / nrm, 1.15), z + dz), '#22d3ee'); });
+      const cur = []; for (let i = 0; i <= 120; i++) { const x = xmax * i / 120; cur.push(M(x, Math.exp(-0.5 * ((x - st.d0) / st.sd0) ** 2) / (st.sd0 * Math.sqrt(TAU)) / nrm, z + dz + 0.05)); } S.line(cur, C.amber, 2, [6, 4]);
+      [[st.d0, C.amber, '1000/ϖ'], [st.med, C.green, 'mediana'], [st.mean, C.pink, 'o‘rtacha']].forEach(([x, c, t], k) => { if (x > xmax) return; S.line([M(x, 0, z), M(x, 1.15, z)], c, 1.6); S.text(...M(x, 1.15 - 0.09 * k, z), ' ' + t, c, 'left', 10); });
+      S.flush();
+      legend(ctx, [['MC gistogramma (joriy σϖ)', '#22d3ee'], ['chiziqli xato tarqalishi (Gauss)', C.amber, [6, 4]], ['p(d) sirti — σϖ o‘sishi bilan', C.violet]], 12, 18);
     }
   };
 
@@ -290,21 +329,28 @@
     },
     stats(st) { const b = Math.floor(st.ch.length * 0.1), c = st.ch.slice(b); if (c.length < 5) return null; const m = [0, 1].map(j => c.reduce((s, q) => s + q[j], 0) / c.length); const sd = [0, 1].map(j => Math.sqrt(c.reduce((s, q) => s + (q[j] - m[j]) ** 2, 0) / (c.length - 1))); return { m, sd }; },
     readout(st) { const S = SIMS.mcmc.stats(st); return [['Qadamlar', `${st.ch.length} / ${st.N}`], ['Qabul qilish ulushi', fmt(st.acc / Math.max(st.ch.length, 1), 3)], ['a (qiyalik)', S ? `${fmt(S.m[0], 3)} ± ${fmt(S.sd[0], 3)}` : '—'], ['b (M_V, log P = 1)', S ? `${fmt(S.m[1], 3)} ± ${fmt(S.sd[1], 3)}` : '—'], ['Haqiqiy a, b', '−2,43; −4,05']]; },
-    draw(ctx, W, H, st) {
-      const S = SIMS.mcmc.stats(st), lw = W * 0.5;
-      const F = frame(ctx, W, H, { x0: 0.3, x1: 1.9, y0: -0.8, y1: -7.6, xl: 'log₁₀ P (sutka)', yl: 'M_V (mag)', pad: { r: W - lw + 10 } });
+    draw(ctx, W, H, st, p, cam) {
+      const S0 = SIMS.mcmc.stats(st), a0 = -3.2, a1 = -1.6, b0 = -4.5, b1 = -3.6, nu = 34, nv = 26;
+      if (st.lk !== st.x) { st.lk = st.x; st.lg = []; let mx = -Infinity; for (let j = 0; j <= nv; j++) { const row = []; for (let i = 0; i <= nu; i++) { const v = SIMS.mcmc.logp(st, [a0 + (a1 - a0) * i / nu, b0 + (b1 - b0) * j / nv]); row.push(v); mx = Math.max(mx, v); } st.lg.push(row); } st.lg = st.lg.map(r => r.map(v => Math.exp(v - mx))); st.lmx = mx; }
+      const S = scene(ctx, W, H, cam, { cx: 0.1, cy: -0.06 });
+      const M = plot3(S, { x: [a0, a1, 'a (qiyalik)'], y: [0, 1.05, 'posterior p(a, b | D)'], z: [b0, b1, 'b'], fy: v => fmt(v, 1) });
+      const post = (a, b) => Math.exp(SIMS.mcmc.logp(st, [a, b]) - st.lmx);
+      S.surface(nu, nv, (u, v) => M(a0 + (a1 - a0) * u, st.lg[Math.round(v * nv)][Math.round(u * nu)], b0 + (b1 - b0) * v), (u, v) => { const t = st.lg[Math.min(nv, Math.round(v * nv))][Math.min(nu, Math.round(u * nu))]; return `rgba(${60 + 150 * t | 0},${90 + 100 * t | 0},${200 - 40 * t | 0},${0.35 + 0.35 * t})`; }, { wire: '#0f172a' });
+      const n = st.ch.length, stp = Math.max(1, Math.floor(n / 1500)), inb = (a, b) => a >= a0 && a <= a1 && b >= b0 && b <= b1;
+      for (let i = 0; i < n; i += stp) { const q = st.ch[i]; if (inb(q[0], q[1])) S.dot(...M(q[0], post(q[0], q[1]) + 0.01, q[1]), 1.4, i < n * 0.1 ? '#fb7185aa' : '#22d3eecc'); }
+      if (n) { const q = st.ch[n - 1]; if (inb(q[0], q[1])) S.ball(...M(q[0], post(q[0], q[1]) + 0.02, q[1]), 0.03, '#ffffff'); }
+      S.ball(...M(-2.43, 0, -4.05), 0.03, C.amber); S.line([M(-2.43, 0, -4.05), M(-2.43, 1.05, -4.05)], C.amber, 1.2, [3, 3]); S.text(...M(-2.43, 1.05, -4.05), ' haqiqiy (a, b)', C.amber, 'left', 10);
+      if (S0) { const e = []; for (let k = 0; k <= 48; k++) { const t = TAU * k / 48; e.push(M(S0.m[0] + 2 * S0.sd[0] * Math.cos(t), 0, S0.m[1] + 2 * S0.sd[1] * Math.sin(t))); } S.line(e, C.green, 1.6); }
+      S.flush();
+      label(ctx, 'zanjir: qizil — burn-in, havorang — posterior; yashil — 2σ', 12, H - 12, C.text, 'left', 10);
+      // ma'lumotlar va moslangan chiziqlar (tekis oyna)
+      const iw = Math.min(W * 0.36, 260), ih = H * 0.42; inset(ctx, 0, 0, iw + 8, ih + 8);
+      const F = frame(ctx, W, H, { x0: 0.3, x1: 1.9, y0: -0.8, y1: -7.6, xl: 'log P', yl: 'M_V', pad: { l: 44, r: W - iw, t: 10, b: H - ih }, ntx: 3, nty: 4 });
       F.clip();
-      if (st.ch.length > 50) { const r = rng(3); for (let k = 0; k < 25; k++) { const q = st.ch[Math.floor(st.ch.length * (0.1 + 0.9 * r()))]; path(ctx, [[F.px(0.3), F.py(q[0] * (0.3 - 1) + q[1])], [F.px(1.9), F.py(q[0] * (1.9 - 1) + q[1])]], '#a78bfa33', 1); } }
-      path(ctx, [[F.px(0.3), F.py(-2.43 * (0.3 - 1) - 4.05)], [F.px(1.9), F.py(-2.43 * (1.9 - 1) - 4.05)]], C.amber, 1.6, [6, 4]);
-      st.x.forEach((x, i) => { path(ctx, [[F.px(x), F.py(st.y[i] - st.sig)], [F.px(x), F.py(st.y[i] + st.sig)]], '#22d3ee66', 1); dot(ctx, F.px(x), F.py(st.y[i]), 3, C.cyan); });
+      if (st.ch.length > 50) { const r = rng(3); for (let k = 0; k < 20; k++) { const q = st.ch[Math.floor(st.ch.length * (0.1 + 0.9 * r()))]; path(ctx, [[F.px(0.3), F.py(q[0] * (0.3 - 1) + q[1])], [F.px(1.9), F.py(q[0] * (1.9 - 1) + q[1])]], '#a78bfa33', 1); } }
+      path(ctx, [[F.px(0.3), F.py(-2.43 * (0.3 - 1) - 4.05)], [F.px(1.9), F.py(-2.43 * (1.9 - 1) - 4.05)]], C.amber, 1.4, [6, 4]);
+      st.x.forEach((x, i) => dot(ctx, F.px(x), F.py(st.y[i]), 2.4, C.cyan));
       F.unclip();
-      const G = frame(ctx, W, H, { x0: -3.2, x1: -1.6, y0: -4.5, y1: -3.6, xl: 'a', yl: 'b', pad: { l: lw + 46 } });
-      G.clip(); const n = st.ch.length, stp = Math.max(1, Math.floor(n / 3000));
-      for (let i = 0; i < n; i += stp) { const q = st.ch[i]; ctx.fillStyle = i < n * 0.1 ? '#fb718566' : '#22d3ee55'; ctx.fillRect(G.px(q[0]) - 1, G.py(q[1]) - 1, 2, 2); }
-      if (n) { const q = st.ch[n - 1]; dot(ctx, G.px(q[0]), G.py(q[1]), 4, '#fff'); }
-      dot(ctx, G.px(-2.43), G.py(-4.05), 5, C.amber, '#000');
-      if (S) { ctx.strokeStyle = C.green; ctx.beginPath(); ctx.ellipse(G.px(S.m[0]), G.py(S.m[1]), Math.abs(G.px(S.m[0] + 2 * S.sd[0]) - G.px(S.m[0])), Math.abs(G.py(S.m[1] + 2 * S.sd[1]) - G.py(S.m[1])), 0, 0, TAU); ctx.stroke(); }
-      G.unclip(); label(ctx, 'zanjir: qizil — burn-in, havorang — posterior', lw + 50, H - 46, C.text, 'left', 10);
     }
   };
 
@@ -339,14 +385,16 @@
       const rows = st.res.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${r[3]}</td><td>${fmt(r[4], 3)}</td><td>${fmt(r[5], 2)}</td><td>${r[6] === null ? '—' : fmt(r[6], 1)}</td><td>${r[7] === null ? '—' : r[7]}</td><td>${r[8]}</td><td>${fmt(r[9], 1)}</td></tr>`).join('');
       el.innerHTML = `<pre class="adql notranslate" translate="no">${esc(st.q)}</pre><div class="sim-table notranslate" translate="no"><table><thead><tr><th>pl_name</th><th>usul</th><th>yil</th><th>P, sut</th><th>R, R⊕</th><th>M, M⊕</th><th>T_eq, K</th><th>T*, K</th><th>d, pk</th></tr></thead><tbody>${rows || '<tr><td colspan="9">Natija yo‘q — shartlarni yumshating</td></tr>'}</tbody></table></div>`;
     },
-    draw(ctx, W, H, st) {
-      const F = frame(ctx, W, H, { x0: 0.2, x1: 2e4, y0: 0.3, y1: 30, logx: true, logy: true, xl: 'orbital davr P (sutka)', yl: 'radius (R⊕)' });
-      F.clip(); const top = new Set(st.res);
-      st.X.forEach(r => dot(ctx, F.px(Math.max(r[4], 0.21)), F.py(clamp(r[5], 0.31, 29)), 1.6, '#47556999'));
-      st.hit.forEach(r => dot(ctx, F.px(Math.max(r[4], 0.21)), F.py(clamp(r[5], 0.31, 29)), 2.4, C.cyan));
-      top.forEach(r => dot(ctx, F.px(Math.max(r[4], 0.21)), F.py(clamp(r[5], 0.31, 29)), 4, C.amber, '#000'));
-      [[1, 'Yer'], [3.9, 'Neptun'], [11.2, 'Yupiter']].forEach(([r, n]) => { path(ctx, [[F.P.l, F.py(r)], [F.P.l + F.iw, F.py(r)]], '#64748b66', 1, [3, 5]); label(ctx, n, F.P.l + F.iw - 4, F.py(r) - 4, C.dim, 'right', 10); });
-      F.unclip(); legend(ctx, [['barcha (namuna)', C.dim], ['WHERE shartiga mos', C.cyan], ['TOP N natija', C.amber]], F.P.l + 10, F.P.t + 18);
+    draw(ctx, W, H, st, p, cam) {
+      const S = scene(ctx, W, H, cam), top = new Set(st.res), hit = new Set(st.hit);
+      const M = plot3(S, { x: [0.2, 2e4, 'orbital davr P (sutka)', true], y: [1, 1e4, 'masofa d (pk)', true], z: [0.3, 30, 'radius (R⊕)', true] });
+      const at = r => M(clamp(r[4], 0.21, 1.9e4), clamp(r[9] || 1, 1.01, 9.9e3), clamp(r[5], 0.31, 29));
+      st.X.forEach(r => { if (!hit.has(r)) S.dot(...at(r), 1.4, '#47556988'); });
+      st.hit.forEach(r => { if (!top.has(r)) S.dot(...at(r), 2.3, C.cyan); });
+      top.forEach(r => { const q = at(r); S.ball(...q, 0.028, C.amber); S.line([q, [q[0], -0.8, q[2]]], hexA(C.amber, 0.35), 1, [2, 3]); });
+      const D1 = 10 ** p.ld; if (D1 < 1e4) { const y = M(1, D1, 1)[1]; S.poly([[-1.25, y, -0.85], [1.25, y, -0.85], [1.25, y, 0.85], [-1.25, y, 0.85]], 'rgba(167,139,250,0.08)', 'rgba(167,139,250,0.6)', 1); }
+      S.flush();
+      legend(ctx, [['barcha (namuna)', C.dim], ['WHERE shartiga mos', C.cyan], ['TOP N natija', C.amber], ['sy_dist chegarasi', C.violet]], 12, 18);
     }
   };
 
@@ -361,15 +409,18 @@
     note: 'Amdal: S = 1/[(1 − p) + p/N] (masala o‘lchami o‘zgarmas). Gustafson: S = (1 − p) + pN (masala N bilan o‘sadi). Aloqa xarajati: + c·log₂N.',
     compute(st, p) { const N = 2 ** p.lN; st.N = N; st.SA = 1 / ((1 - p.p) + p.p / N); st.SG = (1 - p.p) + p.p * N; st.SC = 1 / ((1 - p.p) + p.p / N + p.c * Math.log2(Math.max(N, 1))); st.Smax = 1 / (1 - p.p); st.Nh = (2 - p.p) / (1 - p.p); },
     readout: st => [['N', String(st.N)], ['Amdal tezlanishi S_A', fmt(st.SA, 2)], ['Samaradorlik E = S_A/N', `${fmt(100 * st.SA / st.N, 1)} %`], ['Aloqa bilan S_c', fmt(st.SC, 2)], ['Gustafson S_G', fmt(st.SG, 1)], ['Chegara S_max = 1/(1 − p)', fmt(st.Smax, 1)], ['E = 50 % bo‘ladigan N', fmt(st.Nh, 1)]],
-    draw(ctx, W, H, st, p) {
-      const F = frame(ctx, W, H, { x0: 1, x1: 16384, y0: 1, y1: 16384, logx: true, logy: true, xl: 'protsessorlar soni N', yl: 'tezlanish S' });
-      F.clip(); const cur = (f, col, w, dash) => { const pts = []; for (let i = 0; i <= 140; i++) { const N = 2 ** (14 * i / 140); pts.push([F.px(N), F.py(Math.max(f(N), 1))]); } path(ctx, pts, col, w, dash); };
-      cur(N => N, '#64748b', 1.2, [4, 4]); cur(N => (1 - p.p) + p.p * N, C.green, 2); cur(N => 1 / ((1 - p.p) + p.p / N), C.cyan, 2.4); cur(N => 1 / ((1 - p.p) + p.p / N + p.c * Math.log2(N)), C.pink, 2);
-      path(ctx, [[F.P.l, F.py(st.Smax)], [F.P.l + F.iw, F.py(st.Smax)]], '#22d3ee55', 1, [2, 4]);
-      path(ctx, [[F.px(st.N), F.P.t], [F.px(st.N), F.P.t + F.ih]], C.violet, 1.4);
-      dot(ctx, F.px(st.N), F.py(st.SA), 5, C.cyan, '#fff'); dot(ctx, F.px(st.N), F.py(st.SC), 5, C.pink, '#fff'); dot(ctx, F.px(st.N), F.py(st.SG), 5, C.green, '#fff');
-      F.unclip();
-      legend(ctx, [['ideal S = N', '#64748b', [4, 4]], ['Gustafson', C.green], ['Amdal', C.cyan], ['Amdal + aloqa xarajati', C.pink]], F.P.l + 12, F.P.t + 18);
+    draw(ctx, W, H, st, p, cam) {
+      const S = scene(ctx, W, H, cam);
+      const M = plot3(S, { x: [1, 16384, 'protsessorlar soni N', true], y: [1, 16384, 'tezlanish S', true], z: [0.5, 1, 'parallel ulush p'], fz: v => fmt(v, 1) });
+      const amd = (N, pp, c = 0) => 1 / ((1 - pp) + pp / N + c * Math.log2(Math.max(N, 1)));
+      S.surface(28, 20, (u, v) => { const N = 2 ** (14 * u), pp = 0.5 + 0.499 * v; return M(N, amd(N, pp), pp); }, (u, v) => { const t = Math.log2(amd(2 ** (14 * u), 0.5 + 0.499 * v)) / 14; return `rgba(${40 + 30 * t | 0},${120 + 120 * t | 0},${200 + 40 * t | 0},0.55)`; }, { wire: '#0f172a' });
+      const cur = (f, col, w, dash) => { const pts = []; for (let i = 0; i <= 70; i++) { const N = 2 ** (14 * i / 70); pts.push(M(N, clamp(f(N), 1, 16384), p.p)); } S.line(pts, col, w, dash); };
+      cur(N => N, '#94a3b8', 1.4, [4, 4]); cur(N => (1 - p.p) + p.p * N, C.green, 2.2); cur(N => amd(N, p.p), C.cyan, 2.8); cur(N => amd(N, p.p, p.c), C.pink, 2.2);
+      S.line([M(1, st.Smax, p.p), M(16384, st.Smax, p.p)], hexA(C.cyan, 0.5), 1, [2, 4]);
+      S.poly([M(st.N, 1, 0.5), M(st.N, 16384, 0.5), M(st.N, 16384, 1), M(st.N, 1, 1)], 'rgba(167,139,250,0.07)', 'rgba(167,139,250,0.6)', 1);
+      S.ball(...M(st.N, st.SA, p.p), 0.03, C.cyan, { stroke: '#fff' }); S.ball(...M(st.N, st.SC, p.p), 0.03, C.pink); S.ball(...M(st.N, clamp(st.SG, 1, 16384), p.p), 0.03, C.green);
+      S.flush();
+      legend(ctx, [['Amdal sirti S(N, p)', '#60a5fa'], ['ideal S = N', '#94a3b8', [4, 4]], ['Gustafson', C.green], ['Amdal (joriy p)', C.cyan], ['Amdal + aloqa xarajati', C.pink]], 12, 18);
     }
   };
 })();
@@ -378,7 +429,7 @@
 (() => {
   'use strict';
   const SIMS = window.AKU_SIMS, U = window.AKU_SIM_UTIL; if (!U) return;
-  const { fmt, path, dot, label, legend, C, TAU, D2R } = U;
+  const { fmt, dot, label, legend, C, TAU, D2R, scene } = U;
   const MUE = 398600.4418, RE = 6378.137, TSID = 86164.0905, WE = TAU / TSID, QLAT = 40.53 * D2R, QLON = 70.94 * D2R;
   const LAND = [
     [[-17, 15], [-5, 36], [10, 37], [32, 31], [43, 12], [51, 12], [40, -15], [35, -25], [20, -35], [12, -18], [9, 4], [-8, 4], [-17, 15]],
@@ -416,20 +467,28 @@
       const q = st.cur; const dl = 360 * st.T / TSID;
       return [['Orbita radiusi a', `${fmt(st.a, 0)} km`], ['Davr T', `${fmt(st.T / 60, 1)} daqiqa`], ['Orbital tezlik v', `${fmt(st.v, 2)} km/s`], ['Sutkada aylanishlar', fmt(TSID / st.T, 2)], ['Iz siljishi (har aylanishda)', `${fmt(dl, 1)}° g‘arbga`], ['Joriy kenglik; uzunlik', `${fmt(q.lat / D2R, 1)}°; ${fmt(q.lon / D2R, 1)}°`], ['Qo‘qondan balandlik burchagi', `${fmt(q.el / D2R, 1)}°`], ['Ko‘rinish vaqti (jami)', `${fmt(st.tvis / 60, 1)} daqiqa`]];
     },
-    draw(ctx, W, H, st, p) {
-      const X = lo => (lo / D2R + 180) / 360 * W, Y = la => (90 - la / D2R) / 180 * H, Xd = lo => (lo + 180) / 360 * W, Yd = la => (90 - la) / 180 * H;
-      ctx.fillStyle = '#071226'; ctx.fillRect(0, 0, W, H);
-      LAND.forEach(poly => { ctx.beginPath(); poly.forEach(([lo, la], k) => (k ? ctx.lineTo(Xd(lo), Yd(la)) : ctx.moveTo(Xd(lo), Yd(la)))); ctx.closePath(); ctx.fillStyle = '#16304d'; ctx.fill(); ctx.strokeStyle = '#1f4a73'; ctx.stroke(); });
-      ctx.fillStyle = '#16304d'; ctx.fillRect(0, Yd(-70), W, H - Yd(-70));
-      ctx.strokeStyle = '#1b2740'; for (let lo = -150; lo <= 150; lo += 30) { ctx.beginPath(); ctx.moveTo(Xd(lo), 0); ctx.lineTo(Xd(lo), H); ctx.stroke(); } for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); ctx.moveTo(0, Yd(la)); ctx.lineTo(W, Yd(la)); ctx.stroke(); }
+    draw(ctx, W, H, st, p, cam) {
+      const S = scene(ctx, W, H, cam, { scale: 1.1, cy: 0 }), Rw = 0.62, ar = st.a / RE * Rw;
+      const v3 = (lo, la, r = Rw) => [r * Math.cos(la) * Math.cos(lo), r * Math.sin(la), -r * Math.cos(la) * Math.sin(lo)];
+      const ey = S.eye, vis = q => q[0] * ey[0] + q[1] * ey[1] + q[2] * ey[2] > Rw * Rw * 0.98; // perspektivada sferaning ko'rinadigan qismi
+      S.ball(0, 0, 0, Rw, '#1d4ed8', { zb: -0.001 });
+      const surfLine = (pts, col, w, dash) => { for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (!a || !b || !vis(a) || !vis(b)) continue; const pa = S.P(...a), pb = S.P(...b); S.add(Math.max(pa[2], pb[2]) + 0.5, () => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); }); } };
+      for (let la = -60; la <= 60; la += 30) { const pts = []; for (let k = 0; k <= 72; k++) pts.push(v3(k / 72 * TAU, la * D2R)); surfLine(pts, 'rgba(148,163,184,0.25)', 1); }
+      for (let lo = -180; lo < 180; lo += 30) { const pts = []; for (let k = 0; k <= 36; k++) pts.push(v3(lo * D2R, (k / 36 - 0.5) * Math.PI)); surfLine(pts, 'rgba(148,163,184,0.25)', 1); }
+      LAND.forEach(poly => { const pts = []; for (let k = 1; k < poly.length; k++) { const [a0, b0] = poly[k - 1], [a1, b1] = poly[k]; if (Math.abs(a1 - a0) > 180) { pts.push(null); continue; } for (let s = 0; s < 4; s++) pts.push(v3((a0 + (a1 - a0) * s / 4) * D2R, (b0 + (b1 - b0) * s / 4) * D2R, Rw * 1.002)); } surfLine(pts, '#86efac', 1.4); });
       const eps = p.elmin * D2R, lam = Math.acos(Math.min(1, RE * Math.cos(eps) / st.a)) - eps, circ = [];
-      for (let k = 0; k <= 120; k++) { const th = TAU * k / 120, la2 = Math.asin(Math.sin(QLAT) * Math.cos(lam) + Math.cos(QLAT) * Math.sin(lam) * Math.cos(th)); let lo2 = QLON + Math.atan2(Math.sin(th) * Math.sin(lam) * Math.cos(QLAT), Math.cos(lam) - Math.sin(QLAT) * Math.sin(la2)); lo2 = ((lo2 + Math.PI) % TAU + TAU) % TAU - Math.PI; circ.push([X(lo2), Y(la2)]); }
-      const cpts = []; circ.forEach((c, k) => { if (k && Math.abs(c[0] - circ[k - 1][0]) > W / 2) cpts.push([NaN, NaN]); cpts.push(c); }); path(ctx, cpts, '#fbbf24aa', 1.4, [5, 4]);
-      let seg = [], vis = null; const flush = () => { if (seg.length > 1) path(ctx, seg, vis ? C.green : '#22d3eeaa', vis ? 2.4 : 1.4); seg = []; };
-      st.trail.forEach(([lo, la, v], k) => { const q = [X(lo), Y(la)]; if (k && (Math.abs(q[0] - X(st.trail[k - 1][0])) > W / 2 || v !== vis)) { if (v !== vis && seg.length) seg.push(q); flush(); } vis = v; seg.push(q); }); flush();
-      dot(ctx, X(QLON), Y(QLAT), 4.5, C.amber, '#000'); label(ctx, 'Qo‘qon', X(QLON) + 7, Y(QLAT) - 6, C.amber, 'left', 11);
-      if (st.cur) dot(ctx, X(st.cur.lon), Y(st.cur.lat), 6, '#fff', C.cyan);
-      legend(ctx, [['Qo‘qondan ko‘rinadigan qism', C.green], ['yer ustidagi iz', C.cyan], ['ko‘rinish chegarasi', C.amber, [5, 4]]], 12, H - 50);
+      for (let k = 0; k <= 90; k++) { const th = TAU * k / 90, la2 = Math.asin(Math.sin(QLAT) * Math.cos(lam) + Math.cos(QLAT) * Math.sin(lam) * Math.cos(th)), lo2 = QLON + Math.atan2(Math.sin(th) * Math.sin(lam) * Math.cos(QLAT), Math.cos(lam) - Math.sin(QLAT) * Math.sin(la2)); circ.push(v3(lo2, la2, Rw * 1.003)); }
+      surfLine(circ, '#fbbf24', 1.6, [5, 4]);
+      let prev = null; st.trail.forEach(([lo, la, v]) => { const q = v3(lo, la, Rw * 1.004); if (prev) surfLine([prev, q], v ? C.green : 'rgba(34,211,238,0.75)', v ? 2.6 : 1.4); prev = q; });
+      const kq = v3(QLON, QLAT, Rw * 1.005); if (vis(kq)) { const pk = S.P(...kq); S.add(pk[2] + 0.6, () => { dot(ctx, pk[0], pk[1], 4.5, C.amber, '#000'); label(ctx, 'Qo‘qon', pk[0] + 7, pk[1] - 6, C.amber, 'left', 11); }); }
+      if (st.cur) { // orbita tekisligi (Yer bilan aylanuvchi tizimda joriy holat) va yo'ldosh
+        const th = WE * st.t, i = p.inc * D2R, Om = p.raan * D2R, ring = [];
+        for (let k = 0; k <= 96; k++) { const u = TAU * k / 96, x = Math.cos(Om) * Math.cos(u) - Math.sin(Om) * Math.sin(u) * Math.cos(i), y = Math.sin(Om) * Math.cos(u) + Math.cos(Om) * Math.sin(u) * Math.cos(i), z = Math.sin(u) * Math.sin(i); const xe = x * Math.cos(th) + y * Math.sin(th), ye = -x * Math.sin(th) + y * Math.cos(th); ring.push([ar * xe, ar * z, -ar * ye]); }
+        S.line(ring, 'rgba(226,232,240,0.55)', 1.2, [3, 3], true);
+        const sq = v3(st.cur.lon, st.cur.lat, ar); S.ball(...sq, 0.03, '#ffffff', { glow: 2 }); S.line([sq, v3(st.cur.lon, st.cur.lat, Rw)], 'rgba(255,255,255,0.35)', 1, [2, 3], true);
+      }
+      S.flush();
+      legend(ctx, [['Qo‘qondan ko‘rinadigan qism', C.green], ['yer ustidagi iz', C.cyan], ['ko‘rinish chegarasi', C.amber, [5, 4]], ['orbita (Yer bilan aylanuvchi tizimda)', '#e2e8f0', [3, 3]]], 12, 18);
     }
   };
 })();

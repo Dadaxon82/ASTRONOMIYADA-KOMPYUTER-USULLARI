@@ -73,6 +73,10 @@ pre.out.live::before { content:"Brauzerdagi natija ▸"; color:#38bdf8; } pre.ou
 .sim-box { margin-top:.6rem; }
 .sim-box .sim-layout { grid-template-columns:270px 1fr; }
 .sim-box canvas { aspect-ratio:16/10; min-height:260px; }
+.sim-box canvas { cursor:grab; touch-action:pan-y; outline:none; }
+.sim-box canvas:active { cursor:grabbing; }
+.sim-box canvas:focus-visible { box-shadow:0 0 0 2px #a78bfa; }
+.sim-hint { font-size:.72rem; color:var(--muted); padding:.35rem .2rem 0; }
 .sim-box .btns { display:flex; flex-wrap:wrap; gap:.45rem; }
 .sim-box .btns button { padding:.45rem .65rem; font-size:.72rem; }
 .readout { display:grid; grid-template-columns:1fr auto; gap:.25rem .8rem; font:600 .74rem 'JetBrains Mono',monospace; color:#cbd5e1; padding:.7rem; border:1px solid var(--line); border-radius:10px; background:#081121; }

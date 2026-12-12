@@ -389,6 +389,7 @@ _r`;
     return out;
   }
   function normUz(t) {
+    t = t.replace(/(^|[^\w])2D\s*\/\s*3D(?=[^\w]|$)/g, '$1ikki va uch o‘lchamli').replace(/(^|[^\w])([23])D(?=[^\w]|$)/g, (m, p, d) => `${p}${d === '2' ? 'ikki' : 'uch'} o‘lchamli`).replace(/(^|[.!?]\s+)(ikki|uch) o‘lchamli/g, (m, p, w) => `${p}${w[0].toUpperCase()}${w.slice(1)} o‘lchamli`);
     UNIT2.forEach(([re, w]) => { t = t.replace(re, ' ' + w + ' '); });
     t = t.replace(/([A-Za-z‘’'ʻ]{2,})\s*\/\s*([A-Za-z‘’'ʻ]{2,})/g, '$1 yoki $2').replace(/([A-Za-z‘’])–([A-Za-z])/g, '$1-$2');
     t = t.replace(/[αβγδΔεηθκλμνπρσΣτφΦχψωΩ∞±∝√∑≠∈]/g, c => ' ' + UGR[c] + ' ');

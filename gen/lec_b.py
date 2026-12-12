@@ -77,7 +77,7 @@ RK4, n = 1000: |ΔE/E| = 2.05e-11, boshlang'ich nuqtagacha = 3.25e-09 a.b.
 RK4, n = 2000: |ΔE/E| = 6.39e-13, boshlang'ich nuqtagacha = 1.97e-10 a.b.
 DOP853: qadamlar = 38  |ΔE/E| = 2.5e-10'''),
     model_intro="Usul va qadamni tanlang: orbita va energiya xatosining vaqt bo'yicha o'zgarishi bir vaqtda ko'rsatiladi.",
-    tour=[({"m": "#2", "f": 1.15, "lh": -2, "sp": 1.2}, "Bu Quyosh atrofidagi sayyora orbitasi. Usul Runge–Kutta to'rtinchi tartibli, qadam yuzdan bir yil. Orbita yopiq, energiyaning nisbiy xatosi juda kichik."),
+    tour=[({"m": "#2", "f": 1.15, "lh": -2, "sp": 1.2}, "Bu Quyosh atrofidagi sayyora orbitasi uch o'lchamli fazoda. Pushti vektor impuls momenti: u o'zgarmas bo'lishi kerak. Usul Runge–Kutta to'rtinchi tartibli, qadam yuzdan bir yil. Orbita yopiq, energiyaning nisbiy xatosi juda kichik."),
           ({"m": "#0"}, "Eyler usuliga o'tamiz. Sayyora har aylanishda tashqariga siljiydi va orbita spiralga aylanadi: Eyler usuli energiyani sun'iy ravishda oshiradi."),
           ({"lh": -3}, "Qadamni o'n marta kamaytirsak ham, Eyler usulining xatosi faqat taxminan o'n marta kamayadi, chunki bu birinchi tartibli usul."),
           ({"m": "#3", "lh": -2}, "Leapfrog usuli simplektik: energiya xatosi o'smaydi, faqat tebranadi. Shuning uchun u uzoq muddatli orbital simulyatsiyalarda keng qo'llaniladi."),
@@ -181,7 +181,7 @@ Yer–Oy masofasi: 373,918 – 388,295 km'''),
           ({"sc": "#1", "rot": True}, "Quyosh, Yupiter va troyan asteroidlar. Yupiter bilan birga aylanuvchi sanoq tizimida asteroidlar L to'rt va L besh nuqtalari atrofida taqasimon orbitalarda tebranadi."),
           ({"sc": "#2", "rot": False}, "Uchta teng massali jismning «sakkizsimon» davriy yechimi. Bu maxsus boshlang'ich shartlar natijasi: ozgina o'zgarish harakatni xaotik qiladi."),
           ({"hm": 6}, "Qadamni olti marta oshiramiz. Energiya xatosi sezilarli ortdi: qadam tanlash doimo aniqlik va tezlik o'rtasidagi murosadir."),
-          ({"sc": "#3", "hm": 1}, "Qirq yulduzdan iborat to'da. Yaqin uchrashuvlar kuchni cheksiz oshirmasligi uchun tortishish yumshatilgan. Kuch hisobi juftliklar soniga, ya'ni N kvadratiga proporsional.")],
+          ({"sc": "#3", "hm": 1}, "Qirq yulduzdan iborat to'da, endi haqiqiy uch o'lchamli fazoda. Yaqin uchrashuvlar kuchni cheksiz oshirmasligi uchun tortishish yumshatilgan. Kuch hisobi juftliklar soniga, ya'ni N kvadratiga proporsional.")],
     model_tasks=["Quyosh–Yer–Oy ssenariysida qadam ko'paytuvchisini 0,25 dan 8 gacha o'zgartirib, |ΔE/E| ni yozing. Leapfrog uchun qadam kvadratiga proporsionallikni tekshiring.",
                  "Troyan ssenariysida aylanuvchi tizimni yoqib, asteroidlar L4 atrofida qancha (taxminan) burchak oralig'ida tebranishini baholang.",
                  "To'da ssenariysida N = 40 uchun juftliklar soni nechta? N = 10⁶ uchun-chi?"],
@@ -280,9 +280,9 @@ for e, M in [(0.5, 1.0), (0.967, np.radians(10))]:
           f"|E − Brent| = {abs(E - Ebr):.1e}, ν = {np.degrees(nu):.3f}°")
 ''', out='''e = 0.5: E = 1.498701133518 (Nyuton: 5 it., bisektsiya: 40 it.), |E − Brent| = 2.2e-16, ν = 116.357°
 e = 0.967: E = 0.974826476644 (Nyuton: 7 it., bisektsiya: 41 it.), |E − Brent| = 7.6e-14, ν = 152.537°'''),
-    model_intro="Usul va boshlang'ich yaqinlashishni tanlang: chap tomonda iteratsiyalar geometriyasi, o'ng tomonda orbitadagi o'rin va pastda iteratsiyalar jadvali ko'rsatiladi.",
-    tour=[({"e": 0.5, "M": 57, "meth": "#0", "e0": "#0"}, "Bu Kepler tenglamasi funksiyasining grafigi. Nyuton–Rafson usuli har qadamda urinma chiziq bo'ylab nolga tushadi. Ekssentrisitet nol butun besh, o'rtacha anomaliya ellik yetti gradus: bir necha iteratsiyada o'n ikki xonali aniqlikka erishildi."),
-          ({"meth": "#1"}, "Oddiy iteratsiya usuli. Har bir qadam zinapoya ko'rinishida bo'lib, yechimga chiziqli tezlikda yaqinlashadi."),
+    model_intro="Usul va boshlang'ich yaqinlashishni tanlang: uch o'lchamli sirt Kepler funksiyasini anomaliya va ekssentrisitet bo'yicha ko'rsatadi, o'ng yuqorida orbitadagi o'rin, pastda esa iteratsiyalar jadvali.",
+    tour=[({"e": 0.5, "M": 57, "meth": "#0", "e0": "#0"}, "Bu Kepler tenglamasi funksiyasining uch o'lchamli sirti: bir o'q ekssentrik anomaliya, ikkinchisi ekssentrisitet. Yashil chiziq yechimlar, havorang chiziq tanlangan ekssentrisitet kesimi. Nyuton–Rafson usuli har qadamda urinma chiziq bo'ylab nolga tushadi. Ekssentrisitet nol butun besh, o'rtacha anomaliya ellik yetti gradus: bir necha iteratsiyada o'n ikki xonali aniqlikka erishildi."),
+          ({"meth": "#1"}, "Oddiy iteratsiya usuli. Iteratsiyalar yechim atrofida ketma-ket nuqtalar bo'lib to'planadi va yechimga chiziqli tezlikda yaqinlashadi."),
           ({"e": 0.95}, "Ekssentrisitetni nol butun to'qson beshga oshiramiz. Oddiy iteratsiya ancha sekinlashdi, chunki yaqinlashish koeffitsiyenti ekssentrisitetga bog'liq."),
           ({"meth": "#2"}, "Bisektsiya usuli har qadamda oraliqni ikki marta qisqartiradi. U har doim yaqinlashadi, lekin qirqqa yaqin qadam talab qiladi."),
           ({"meth": "#0", "e0": "#2", "M": 10}, "Nyuton usuliga qaytamiz va boshlang'ich qiymat sifatida pi sonini olamiz. Katta ekssentrisitetda bu ishonchli tanlov: yechim yana bir necha qadamda topildi.")],
@@ -373,13 +373,13 @@ for name, f in [("Gauss", gauss), ("Lorens", lorentz)]:
     print(f"{name:6s}: λc = {p[0]:.4f} ± {err[0]:.4f} nm, v_r = {v:5.1f} ± {dv:.1f} km/s, χ²_ν = {chi2nu:.2f}")
 ''', out='''Gauss : λc = 656.3887 ± 0.0014 nm, v_r =  49.6 ± 0.6 km/s, χ²_ν = 1.16
 Lorens: λc = 656.3891 ± 0.0013 nm, v_r =  49.9 ± 0.6 km/s, χ²_ν = 2.55'''),
-    model_intro="Profil turini tanlang va parametrlarni qo'lda o'zgartiring yoki «Avtomatik moslash» tugmasini bosing. Pastki panel normallangan qoldiqlarni ko'rsatadi.",
-    tour=[({"prof": "#0", "c": 656.2, "d": 0.4, "w": 0.15, "snr": 60}, "Bu vodorod alfa chizig'i atrofidagi shovqinli spektr. Sariq egri chiziq bizning modelimiz: hozir u ma'lumotlarga yomon mos kelmoqda, buni pastdagi qoldiqlar va katta xi kvadrat ko'rsatadi."),
-          ({"_click": "fit"}, "Levenberg–Marquardt usuli bilan avtomatik moslaymiz. Model ma'lumotlarga yotdi, normallangan xi kvadrat birga yaqin, qoldiqlar esa tasodifiy."),
+    model_intro="Profil turini tanlang va parametrlarni qo'lda o'zgartiring yoki «Avtomatik moslash» tugmasini bosing. Yuqorida xi kvadrat landshafti uch o'lchamda, pastki panelda esa spektr va model ko'rsatiladi.",
+    tour=[({"prof": "#0", "c": 656.2, "d": 0.4, "w": 0.15, "snr": 60}, "Bu vodorod alfa chizig'i atrofidagi shovqinli spektr, u pastki panelda. Sariq egri chiziq bizning modelimiz: hozir u ma'lumotlarga yomon mos kelmoqda. Yuqoridagi uch o'lchamli sirt xi kvadratni chiziq markazi va kengligiga bog'liq ko'rsatadi: sariq shar vodiy tubidan uzoqda."),
+          ({"_click": "fit"}, "Levenberg–Marquardt usuli bilan avtomatik moslaymiz. Model ma'lumotlarga yotdi, yashil shar xi kvadrat vodiysining tubiga tushdi, normallangan xi kvadrat esa birga yaqin."),
           ({"prof": "#1", "_click": "fit"}, "Endi Lorens profilini moslab ko'ramiz. Chiziq qanotlari mos kelmaydi va xi kvadrat ortdi: demak, bu chiziq uchun Gauss modeli yaxshiroq."),
           ({"prof": "#0", "snr": 15, "_click": "fit"}, "Signal va shovqin nisbatini o'n beshgacha kamaytiramiz. Chiziq markazi va radial tezlik xatolari bir necha marta ortdi."),
           ({"snr": 200, "_click": "fit"}, "Yuqori sifatli spektrda radial tezlik bir kilometr sekund atrofidagi aniqlikda o'lchanadi. Endi yangi spektr yaratib, moslashni o'zingiz sinab ko'ring.")],
-    model2=('planck', [({"lt": 3.761, "sc": "#0", "ref": True}, "Bu qora jism nurlanish spektri. Quyosh haroratida maksimum besh yuz nanometr atrofida, ko'rinadigan diapazonning yashil qismida."),
+    model2=('planck', [({"lt": 3.761, "sc": "#0", "ref": True}, "Bu qora jism nurlanish spektrlarining uch o'lchamli sirti: to'lqin uzunligi va harorat bo'yicha. Oq chiziq tanlangan harorat, binafsha chiziq Vin qonuni. Quyosh haroratida maksimum besh yuz nanometr atrofida, ko'rinadigan diapazonning yashil qismida."),
                        ({"lt": 4.0}, "Haroratni o'n ming kelvingacha oshiramiz: maksimum ultrabinafsha tomonga siljidi, rang esa oq-havorangga aylandi. Bu Vin qonuni."),
                        ({"lt": 3.5}, "Uch ming ikki yuz kelvinli qizil mitti: nurlanishning asosiy qismi infraqizil sohada."),
                        ({"sc": "#1", "lt": 3.761}, "Logarifmik shkalada egri chiziqlar bir-birini kesmaydi: issiqroq jism har bir to'lqin uzunligida ko'proq nurlanadi.")],
@@ -464,7 +464,7 @@ k = np.sqrt(d)
 print(f"Rp/R* = {k:.3f}  ->  Rp ≈ {k * 109.08:.1f} R⊕ (R* = R☉ bo'lsa)")
 ''', out='''P = 3.4994 sut, t0 = 1.203 sut, chuqurlik = 10078 ppm
 Rp/R* = 0.100  ->  Rp ≈ 11.0 R⊕ (R* = R☉ bo'lsa)'''),
-    model_intro="Sayyora va orbita parametrlarini o'zgartiring: yuqorida yulduz diski, pastda yorug'lik egri chizig'i va shovqinli o'lchovlar ko'rsatiladi.",
+    model_intro="Sayyora va orbita parametrlarini o'zgartiring: yuqorida yulduz va sayyora orbitasining uch o'lchamli modeli, pastda yorug'lik egri chizig'i va shovqinli o'lchovlar ko'rsatiladi.",
     tour=[({"k": 0.1, "ar": 9.7, "b": 0.3, "u": 0.55, "P": 3.5, "ppm": 600}, "Bu issiq Yupiter tipidagi sayyora tranziti: radiuslar nisbati nol butun bir, orbita radiusi yulduz radiusidan to'qqiz butun yetti marta katta. Oqim taxminan bir foizga kamayadi."),
           ({"b": 0.95}, "Ta'sir parametrini nol butun to'qson beshga oshiramiz: sayyora yulduz chetidan o'tadi, tranzit qisqardi va V shakliga yaqinlashdi."),
           ({"b": 0.3, "u": 0}, "Chekka qorayishini o'chiramiz: tranzit tubi tekis bo'ldi. Haqiqiy yulduzlarda chekka qorayishi tubni yumaloqlashtiradi."),
