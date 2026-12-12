@@ -92,6 +92,84 @@
     setTimeout(() => { b.textContent = label; }, 1800);
   }));
 
+  /* ---------- Python kodini brauzerda ishga tushirish (Pyodide, birinchi bosishda yuklanadi) ---------- */
+  const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+  let pyReady = null;
+  const loadPy = () => pyReady || (pyReady = new Promise((ok, no) => {
+    if (window.loadPyodide) return ok();
+    const s = document.createElement('script'); s.src = PYO + 'pyodide.js';
+    s.onload = ok; s.onerror = () => no(new Error(A('Pyodide yuklanmadi: internet aloqasini tekshiring.')));
+    document.head.appendChild(s);
+  }).then(() => window.loadPyodide({ indexURL: PYO })).then(async py => {
+    await py.loadPackage(['micropip', 'pyodide-http'], { messageCallback: () => {} });
+    // Agg: grafiklar PNG qilib chiqariladi; pyodide_http: pd.read_csv("https://...") brauzerda ishlashi uchun
+    await py.runPythonAsync("import os; os.environ['MPLBACKEND'] = 'Agg'\nimport pyodide_http; pyodide_http.patch_all()");
+    return py;
+  }).catch(e => { pyReady = null; throw e; }));
+  const FIGS = `
+import sys, io, base64
+_r = []
+if 'matplotlib.pyplot' in sys.modules:
+    import matplotlib.pyplot as _plt
+    for _n in _plt.get_fignums():
+        _b = io.BytesIO(); _plt.figure(_n).savefig(_b, format='png', dpi=100, bbox_inches='tight')
+        _r.append(base64.b64encode(_b.getvalue()).decode())
+    _plt.close('all')
+_r`;
+  const pyErr = m => {  // Pyodide ichki qatorlarini olib tashlab, faqat foydalanuvchi kodiga oid izni qoldiradi
+    const L = String(m).split('\n'), i = L.findIndex(l => l.includes('File "<exec>"'));
+    return (i > 0 ? [L[0], ...L.slice(i)] : L).join('\n').trim();
+  };
+  $$('[data-run]').forEach(b => b.addEventListener('click', async () => {
+    const src = document.getElementById(b.dataset.run), wrap = b.closest('.code-wrap');
+    if (!src || b.disabled) return;
+    let box = $('.run-out', wrap);
+    if (!box) { box = document.createElement('div'); box.className = 'run-out'; box.setAttribute('aria-live', 'polite'); wrap.appendChild(box); }
+    box.textContent = '';
+    const pre = document.createElement('pre'); pre.className = 'out live notranslate'; box.appendChild(pre);
+    const say = t => { pre.textContent += t + '\n'; };
+    const label = b.textContent; b.disabled = true;
+    // Jupyter buyruqlari (!pip, %matplotlib) brauzerda kerak emas
+    const code = src.innerText.replace(/^(\s*)([!%].*)$/gm, '$1pass  # $2');
+    try {
+      b.textContent = A('Yuklanmoqda…'); say(A('Python muhiti yuklanmoqda (birinchi marta 10–40 soniya)…'));
+      const py = await loadPy();
+      await py.loadPackagesFromImports(code, { messageCallback: () => {} });
+      b.textContent = A('Bajarilmoqda…'); pre.textContent = '';
+      await new Promise(r => setTimeout(r, 30));
+      py.setStdout({ batched: say }); py.setStderr({ batched: say });
+      const ns = py.globals.get('dict')(); ns.set('__name__', '__main__');
+      const t0 = performance.now();
+      if (/astropy/.test(code)) await py.runPythonAsync('from astropy.utils import iers\niers.conf.auto_download = False\niers.conf.auto_max_age = None');
+      try {
+        for (let k = 0; ; k++) {
+          try { await py.runPythonAsync(code, { globals: ns }); break; } catch (e) {
+            const mod = /ModuleNotFoundError: No module named '([\w.]+)'/.exec(e.message || '');
+            if (!mod || k > 2) throw e;
+            // Pyodide'da yo'q kutubxonani PyPI'dan o'rnatib ko'ramiz (seaborn, emcee kabi sof Python paketlar)
+            b.textContent = A('O‘rnatilmoqda…'); pre.textContent = '';
+            try { await py.pyimport('micropip').install(mod[1].split('.')[0]); } catch (e2) { throw e; }
+            ns.clear(); ns.set('__name__', '__main__'); b.textContent = A('Bajarilmoqda…');
+          }
+        }
+      } catch (e) {
+        const m = pyErr(e.message || e);
+        say('\n' + m);
+        if (/ModuleNotFoundError|URLError|OSError|NotImplementedError|ConnectionError|NetworkError|HTTPSHandler/.test(m)) say(A('\nBu misol brauzerda mavjud bo‘lmagan kutubxona, tashqi arxivga ulanish yoki ko‘p jarayonli hisoblashni talab qiladi — uni Colab’da ishga tushiring.'));
+        pre.classList.add('err');
+      } finally { ns.destroy(); }
+      const figs = py.runPython(FIGS, { globals: py.globals.get('dict')() }).toJs();
+      figs.forEach((d, i) => { const im = new Image(); im.src = 'data:image/png;base64,' + d; im.alt = A(`Kod chizgan grafik ${i + 1}`); box.appendChild(im); });
+      if (!pre.textContent.trim()) pre.textContent = figs.length ? '' : A('(kod hech narsa chiqarmadi)');
+      if (!pre.textContent) pre.hidden = true;
+      const t = document.createElement('div'); t.className = 'run-note';
+      t.textContent = A(`Brauzerda bajarildi (Pyodide, ${((performance.now() - t0) / 1000).toFixed(1)} s). Versiyalar Colab’dagidan farq qilishi mumkin.`);
+      box.appendChild(t);
+    } catch (e) {
+      pre.textContent = A('Xato: ') + (e.message || e); pre.classList.add('err');
+    } finally { b.textContent = label; b.disabled = false; }
+  }));
+
   /* ---------- Testlar (natija brauzerda saqlanadi) ---------- */
   $$('.quiz').forEach(qz => {
     const key = `aku-q:${PAGE}:${qz.dataset.quiz || ''}`;
