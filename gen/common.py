@@ -117,7 +117,7 @@ X = {
     'lomb': 'VanderPlas J.T. Understanding the Lomb–Scargle Periodogram // ApJS, 2018, 236, 16.',
     'goodman': 'Goodman J., Weare J. Ensemble samplers with affine invariance // Comm. App. Math. Comp. Sci., 2010, 5, 65.',
     'wisdom': 'Wisdom J., Holman M. Symplectic maps for the N-body problem // AJ, 1991, 102, 1528.',
-    'carpentries': 'The Carpentries. Programming with Python / Plotting and Programming in Python (ochiq o’quv darslari), carpentries.org.',
+    'carpentries': 'The Carpentries. Programming with Python / Plotting and Programming in Python (ochiq o‘quv darslari), carpentries.org.',
 }
 
 # (raqam, qisqa nom, fan dasturidagi to'liq nom, kichik mavzular, model kaliti)
@@ -225,7 +225,7 @@ ICON = {
 PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('aku-theme')||'light';"
             "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
-V = '12'  # kesh versiyasi
+V = '13'  # kesh versiyasi
 
 
 def esc(s):
@@ -412,8 +412,9 @@ def code(src, lang='python', title=None, out=None, colab=None):
     cl = f'<a class="secondary" href="{SITE["colab"]}{colab}" target="_blank" rel="noopener">Colab’da ochish</a>' if colab else ''
     o = f'<pre class="out">{html.escape(out.strip(chr(10)), quote=False)}</pre>' if out else ''
     t = f' · {title}' if title else ''
+    run = f'<button type="button" class="primary run" data-run="{cid}" title="Kodni shu sahifada, brauzerda bajarish (Pyodide)">Ishga tushirish</button>' if lang == 'python' else ''
     return (f'<div class="code-wrap"><div class="code-h"><span>{name}{t}</span><span class="actions">{cl}'
-            f'<button type="button" class="secondary copy" data-copy="{cid}">Nusxa olish</button></span></div>'
+            f'<button type="button" class="secondary copy" data-copy="{cid}">Nusxa olish</button>{run}</span></div>'
             f'<pre class="code" id="{cid}"><code class="hl">{body}</code></pre>{o}</div>')
 
 

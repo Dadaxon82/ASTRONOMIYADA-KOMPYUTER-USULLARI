@@ -57,6 +57,10 @@ pre.code { margin:0; white-space:pre; overflow-x:auto; color:#dbeafe; font:.8rem
 pre.code .k { color:#c4b5fd; font-weight:600; } pre.code .s { color:#86efac; } pre.code .c { color:#64748b; font-style:italic; } pre.code .n { color:#fcd34d; } pre.code .b { color:#67e8f9; } pre.code .f { color:#93c5fd; } pre.code .d { color:#f9a8d4; }
 pre.out { margin:0; border-top:1px dashed #1e3a5f; white-space:pre-wrap; color:#a7f3d0; font:.76rem/1.55 'JetBrains Mono',monospace; background:#04121a; padding:.7rem 1.1rem; }
 pre.out::before { content:"Natija ▸"; display:block; color:#34d399; font-weight:700; margin-bottom:.25rem; font-size:.7rem; }
+pre.out.live::before { content:"Brauzerdagi natija ▸"; color:#38bdf8; } pre.out.err { color:#fecaca; } pre.out.err::before { color:#f87171; }
+.run-out { border-top:1px solid #1e3a5f; background:#04121a; } .run-out img { display:block; max-width:100%; height:auto; margin:.6rem auto; background:#fff; border-radius:6px; }
+.run-note { padding:.35rem 1.1rem .55rem; color:#64748b; font:.68rem/1.4 'JetBrains Mono',monospace; }
+.code-h .run:disabled { opacity:.7; cursor:progress; }
 .quiz .q { margin:1rem 0; padding:1rem; border:1px solid var(--line); border-radius:14px; background:#0a1427; }
 .quiz .q p { margin:0 0 .6rem; color:#f1f5f9; font-weight:600; }
 .quiz label { display:flex; gap:.55rem; align-items:flex-start; padding:.45rem .6rem; border-radius:9px; cursor:pointer; color:#cbd5e1; font-size:.9rem; }
@@ -102,7 +106,7 @@ pre.out::before { content:"Natija ▸"; display:block; color:#34d399; font-weigh
 .ann h3 { margin-top:1.1rem; }
 .done-badge { position:absolute; top:.9rem; right:.9rem; padding:.2rem .5rem; border-radius:999px; font:700 .65rem 'JetBrains Mono',monospace; color:#04121d; background:#34d399; }
 .card .meta { margin-top:.7rem; display:flex; flex-wrap:wrap; gap:.35rem; }
-.data-list li { margin:.4rem 0; }
+.data-list li { margin:.4rem 0; overflow-wrap:anywhere; }
 @media(max-width:1000px){ .doc-layout{ grid-template-columns:1fr; } .toc{ position:static; max-height:none; } }
 @media(max-width:700px){ .two{ grid-template-columns:1fr; } .doc-sec{ padding:1.1rem; } .sim-box .sim-layout{ grid-template-columns:1fr; } pre.code { font-size:.74rem; } }
 
