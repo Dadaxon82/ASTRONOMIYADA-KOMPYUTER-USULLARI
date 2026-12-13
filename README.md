@@ -64,4 +64,3 @@ Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folde
 Matn va kod: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (to‘liq matni — `LICENSE`). Iqtibos uchun: `CITATION.cff` (GitHub’dagi «Cite this repository» tugmasi). KaTeX — MIT (`vendor/katex/LICENSE`). Ma’lumotlar — manba litsenziyalari bo‘yicha (`data/README.md`).
 Bosh sahifadagi galaktika tasviri fotosurat emas: `tools/galaktika.py` sonli modeli bilan yaratilgan (`python tools/galaktika.py` → `img/galaktika.webp`).
 
-`english-academy/` papkasida avvalgi «AI English Academy» loyihasining manba kodi saqlangan (saytda ishlatilmaydi).
