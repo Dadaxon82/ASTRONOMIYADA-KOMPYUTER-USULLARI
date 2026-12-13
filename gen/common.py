@@ -226,7 +226,7 @@ PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.th
             "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
 UPDATED = '2026-12-13'  # sitemap lastmod: mazmun o'zgarganda yangilang
-V = '17'  # kesh versiyasi
+V = '18'  # kesh versiyasi
 
 
 def esc(s):
