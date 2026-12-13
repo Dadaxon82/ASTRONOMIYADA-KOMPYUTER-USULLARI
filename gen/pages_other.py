@@ -299,7 +299,7 @@ def build_mustaqil(write, LS):
 # ---------------- Baholash ----------------
 def build_baholash(write, LS):
     h = hero([("Bosh sahifa", 'index.html'), ("Baholash", None)], "Baholash", "Talaba bilimini baholash mezonlari",
-             chips([("JN 30 / saralash 18", 'c'), ("ON 20 / saralash 12", 'v'), ("YaN 50 / saralash 30", 'a'), ("Jami 100 ball", 'g')]))
+             chips([("JN 30 / saralash 18", 'c'), ("ON 20 / saralash 12", 'v'), ("YaN 50 / saralash 30", 'a'), ("Jami 100 ball", 'g')]), read="tartib,matritsa,jn,on,yn,baho")
     gen = ("<p>Fan bo'yicha talabalarning o'zlashtirish darajasini baholash 100 ballik tizimda amalga oshiriladi va uchta asosiy bosqichni qamrab oladi: joriy nazorat (maksimal 30 ball), oraliq nazorat (maksimal 20 ball) va yakuniy nazorat (maksimal 50 ball). "
            "Talaba har bir nazorat turidan muvaffaqiyatli o'tishi uchun ajratilgan maksimal ballning kamida 60 % ini, ya'ni tegishli saralash ballarini (JN uchun 18, ON uchun 12, YaN uchun 30 ball) to'plashi shart.</p>"
            "<p>Joriy nazoratda mustaqil ta'lim topshiriqlari (taqdimot himoyasi va keys-stadi tahlili) hamda darsdagi faollik (astronomik masalalarni algoritmik tahlil qilish va kompyuter modelini tuzish) baholanadi. Oraliq nazorat yozma ish yoki test shaklida, yakuniy nazorat esa yozma ish yoki loyiha himoyasi orqali o'tkaziladi.</p>"
@@ -368,7 +368,7 @@ def build_baholash(write, LS):
 
 # ---------------- O'qituvchi uchun ----------------
 def build_oqituvchi(write, LS):
-    h = hero([("Bosh sahifa", 'index.html'), ("O'qituvchi uchun", None)], "O'qituvchi uchun", "O'qituvchi uchun qo'llanma", chips([("15 hafta", 'c'), ("haftasiga 4 soat", ''), ("80 daqiqalik dars rejalari", 'a')]))
+    h = hero([("Bosh sahifa", 'index.html'), ("O'qituvchi uchun", None)], "O'qituvchi uchun", "O'qituvchi uchun qo'llanma", chips([("15 hafta", 'c'), ("haftasiga 4 soat", ''), ("80 daqiqalik dars rejalari", 'a')]), read="taqvim,shablon,model,si,baholash,moslash")
     rows = []
     for w, mt, ctl in O.CALENDAR:
         rows.append([str(w), f'<a href="lecture{w}.html">M{w}. {LECTURES[w - 1][1]}</a>', f'<a href="amaliy{w}.html">A{w}</a>',
@@ -414,7 +414,7 @@ def build_oqituvchi(write, LS):
 
 # ---------------- Lug'at ----------------
 def build_glossariy(write, LS):
-    h = hero([("Bosh sahifa", 'index.html'), ("Lug'at", None)], "1-ilova", "Atamalar lug'ati", chips([(f"{len(O.GLOSSARY)} ta atama", 'c'), ("o'zbekcha – inglizcha", 'v')]))
+    h = hero([("Bosh sahifa", 'index.html'), ("Lug'at", None)], "1-ilova", "Atamalar lug'ati", chips([(f"{len(O.GLOSSARY)} ta atama", 'c'), ("o'zbekcha – inglizcha", 'v')]), read="lugat")
     items = sorted(O.GLOSSARY, key=lambda g: g[0].lower().replace("'", ''))
     rows = ''.join(f'<tr class="g-row"><td><b>{a}</b></td><td><span lang="en">{b}</span></td><td>{c}</td><td><a href="lecture{m}.html">M{m}</a></td></tr>' for a, b, c, m in items)
     tbl = (f'<input class="search" type="search" placeholder="Atama bo\'yicha qidirish (o\'zbekcha yoki inglizcha)…" data-filter="tr.g-row" data-count="g-count" aria-label="Atamalarni qidirish">'
@@ -425,7 +425,7 @@ def build_glossariy(write, LS):
 
 # ---------------- Vositalar ----------------
 def build_vositalar(write, LS):
-    h = hero([("Bosh sahifa", 'index.html'), ("Vositalar", None)], "2-ilova", "Dasturiy vositalar va ma'lumotlar arxivlari", chips([("Python ekotizimi", 'c'), ("bepul va ochiq", 'g'), ("arxivlar", 'v')]))
+    h = hero([("Bosh sahifa", 'index.html'), ("Vositalar", None)], "2-ilova", "Dasturiy vositalar va ma'lumotlar arxivlari", chips([("Python ekotizimi", 'c'), ("bepul va ochiq", 'g'), ("arxivlar", 'v')]), read="t1,t2,t3,t4,t5")
     body_s, toc = '', []
     for i, (sid, name, items) in enumerate(O.TOOLS):
         rows = [[f'<b>{n}</b>', p, lic, f'<a href="{u}" rel="noopener">{u.replace("https://", "")[:40]}</a>' if u.startswith('http') else f'<a href="{u}">ichki sahifa</a>', f'<a href="lecture{m}.html">M{m}</a>'] for n, p, lic, u, m in items]

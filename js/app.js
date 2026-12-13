@@ -392,6 +392,7 @@ _r`;
     Keras: 'Keras', Numba: 'Numba', Dask: 'Dask', CUDA: 'Kuda', OpenMP: 'Open em pe', LSST: 'el-es-es-te', JWST: 'Jeyms Uebb teleskopi', Hubble: 'Xabbl', Hipparcos: 'Gipparkos', astropy: 'astropay', numpy: 'nampay', scipy: 'saypay', matplotlib: 'matplotlib',
     lightkurve: 'laytkerv', batman: 'betmen', REBOUND: 'ribaund', Manim: 'Manim', Stellarium: 'Stellarium', Linux: 'Linuks', Windows: 'Vindovs', Excel: 'Eksel', Copilot: 'Kopilot', ChatGPT: 'Chat-ji-pi-ti', Claude: 'Klod', Gemini: 'Jemini', VS: 've-es', Code: 'Kod', VOTable: 've-o jadval', TESS: 'Tess', Kepler: 'Kepler',
     SI: 'sun’iy intellekt', AT: 'axborot texnologiyalari', LLM: 'katta til modeli', SNR: 'signal-shovqin nisbati', HR: 'ha-er', 'RK4': 'er-ka to‘rt', RK2: 'er-ka ikki', RK45: 'er-ka to‘rt-besh', DS9: 'de-es to‘qqiz', NaN: 'nan', JSON: 'jeyson', HEMIS: 'Hemis', ECTS: 'e-se-te-es', sin: 'sinus', cos: 'kosinus', arcsin: 'arksinus', arctan: 'arktangens', max: 'maksimum', NASA: 'NASA', ESA: 'ESA', FITS: 'fits', SKA: 'es-ka-a', MAST: 'Mast', IRSA: 'Irsa', NED: 'Ned', HEALPix: 'xilpiks', Rubin: 'Rubin', Frontier: 'Frontir', Barnes: 'Barns', Hut: 'Xat', pk: 'parsek', kpk: 'kiloparsek', Mpk: 'megaparsek', mas: 'yoy millisekundi' };
+  Object.assign(PRON, { SELECT: 'selekt', FROM: 'from', WHERE: 'ver', ORDER: 'order', GROUP: 'grup', BY: 'bay', JOIN: 'joyn', COUNT: 'kaunt', TOP: 'top', AND: 'end', LIMIT: 'limit', HAVING: 'heving', UNION: 'yunion', AS: 'ez', ON: 'on', BETWEEN: 'bituin', CONTAINS: 'konteyns', POINT: 'poynt', CIRCLE: 'serkl' }); // SQL so'zlari harflab emas, so'z bo'lib
   const KEEP = new Set(['NASA', 'ESA', 'FITS', 'Gaia', 'Kepler', 'TESS', 'Plank', 'Kepler', 'Fermi']);
   function spell(w) {
     const parts = w.match(/Ya|Yu|Ch|Sh|\d+|[A-Za-z]/g) || [];
@@ -405,8 +406,9 @@ _r`;
       .replace(/([A-Za-zα-ωϖ])\*(?!\*)\s?(ni|ning|ga|da|dan|dagi)?(?![\wʻ‘’])/g, (m, a, sf) => `${a} yulduz${sf || ''} `); // R* → er yulduz
     t = t.replace(/(^|[^\w])2D\s*\/\s*3D(?=[^\w]|$)/g, '$1ikki va uch o‘lchamli').replace(/(^|[^\w])([23])D(?=[^\w]|$)/g, (m, p, d) => `${p}${d === '2' ? 'ikki' : 'uch'} o‘lchamli`).replace(/(^|[.!?]\s+)(ikki|uch) o‘lchamli/g, (m, p, w) => `${p}${w[0].toUpperCase()}${w.slice(1)} o‘lchamli`);
     UNIT2.forEach(([re, w]) => { t = t.replace(re, ' ' + w + ' '); });
-    t = t.replace(/([^\s_]) ?_([A-Za-z0-9α-ωΑ-Ω]{1,3})(?![A-Za-z0-9_])/g, '$1 $2'); // χ²_ν, M_G
-    t = t.replace(/([A-Za-z‘’'ʻ]{2,})\s*\/\s*([A-Za-z‘’'ʻ]{2,})/g, '$1 yoki $2').replace(/([A-Za-z‘’])–([A-Za-z])/g, '$1-$2');
+    t = t.replace(/\(\s*(?:\.\.\.|…)\s*,\s*/g, '(').replace(/([A-Za-z]{2,})_(?=[A-Za-z]{2,})/g, '$1 '); // train_test_split(..., x) → train test split(x)
+    t = t.replace(/([^\s_])\s*_([A-Za-z0-9α-ωΑ-Ω]{1,3})(?![A-Za-z0-9_])/g, '$1 $2'); // χ²_ν, M_G
+    t = t.replace(/([A-Za-z‘’'ʻ][A-Za-z0-9‘’'ʻ]+)\s*\/\s*(?=[A-Za-z‘’'ʻ][A-Za-z0-9‘’'ʻ]+)/g, '$1 yoki ').replace(/([A-Za-z‘’])–([A-Za-z])/g, '$1-$2');
     t = t.replace(/[αβγδΔεηθκλμνπρσΣτφΦχψωΩ∞±∝√∑≠∈]/g, c => ' ' + UGR[c] + ' ');
     let s = ' ' + t.replace(/^\s*\d+(\.\d+)+\.?\s+/, '') + ' ';
     s = s.replace(/scikit-learn|Scikit-Learn/g, 'saykit-lern').replace(/\b[A-Za-z][A-Za-z0-9]*\b/g, w => {
