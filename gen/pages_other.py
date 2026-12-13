@@ -186,7 +186,7 @@ def build_annotatsiya(write, LS):
                                          ["Litsenziya", 'Matn va kod: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.uz">CC BY-SA 4.0</a>; ma\'lumotlar — manba litsenziyalari bo\'yicha; KaTeX — MIT'],
                                          ["Versiya", "2.0 (2026-yil noyabr)"]])
     s1 = sec('bib', "Bibliografik ma'lumot", bib, 1)
-    s2 = sec('ann', "Annotatsiya", f'<div class="ann"><h3>O\'zbekcha</h3><p>{O.ANN_UZ}</p><h3>Русский</h3><p lang="ru" class="notranslate">{O.ANN_RU}</p><h3>English</h3><p lang="en" class="notranslate">{O.ANN_EN}</p></div>', 2)
+    s2 = sec('ann', "Annotatsiya", f'<div class="ann"><h3>O\'zbekcha</h3><p>{O.ANN_UZ}</p><h3 lang="ru" class="notranslate">Русский</h3><p lang="ru" class="notranslate">{O.ANN_RU}</p><h3 lang="en" class="notranslate">English</h3><p lang="en" class="notranslate">{O.ANN_EN}</p></div>', 2)
     foreword = ("<p>Zamonaviy astronomiya teleskop bilan bir qatorda kompyuterda «kuzatadi»: milliardlab yulduzlar katalogi, millionlab yorug'lik egri chiziqlari va galaktikalar evolyutsiyasining simulyatsiyalari faqat dasturlash, sonli usullar va statistika yordamida tahlil qilinadi. "
                 "Ushbu darslik bo'lajak astronomlarga aynan shu ko'nikmalarni — fizik masalani algoritmga aylantirish, kod yozish, natijani tekshirish va ilmiy asoslangan xulosa chiqarishni — bosqichma-bosqich o'rgatish maqsadida yaratildi.</p>"
                 "<p>Darslikning o'ziga xos jihatlari: har bir formula ishlaydigan Python kodi bilan qo'llab-quvvatlanadi va barcha kod misollari avtomatik sinovdan o'tkazilgan; amaliy mashg'ulotlar Gaia DR3 va NASA Exoplanet Archive kabi haqiqiy ochiq ma'lumotlarga tayanadi; "

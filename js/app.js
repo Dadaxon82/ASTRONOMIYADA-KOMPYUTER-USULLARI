@@ -273,7 +273,8 @@ _r`;
     ru: { alpha: 'альфа', beta: 'бета', gamma: 'гамма', Gamma: 'гамма', delta: 'дельта', Delta: 'дельта', epsilon: 'эпсилон', varepsilon: 'эпсилон', zeta: 'дзета', eta: 'эта', theta: 'тета', Theta: 'тета', vartheta: 'тета', kappa: 'каппа', lambda: 'лямбда', Lambda: 'лямбда', mu: 'мю', nu: 'ню', xi: 'кси', pi: 'пи', Pi: 'пи', varpi: 'параллакс', rho: 'ро', sigma: 'сигма', Sigma: 'сигма', tau: 'тау', phi: 'фи', varphi: 'фи', Phi: 'фи', chi: 'хи', psi: 'пси', Psi: 'пси', omega: 'омега', Omega: 'омега', ell: 'эль', hbar: 'аш с чертой' },
     en: { alpha: 'alpha', beta: 'beta', gamma: 'gamma', Gamma: 'gamma', delta: 'delta', Delta: 'delta', epsilon: 'epsilon', varepsilon: 'epsilon', zeta: 'zeta', eta: 'eta', theta: 'theta', Theta: 'theta', vartheta: 'theta', kappa: 'kappa', lambda: 'lambda', Lambda: 'lambda', mu: 'mu', nu: 'nu', xi: 'xi', pi: 'pi', Pi: 'pi', varpi: 'parallax', rho: 'rho', sigma: 'sigma', Sigma: 'sigma', tau: 'tau', phi: 'phi', varphi: 'phi', Phi: 'phi', chi: 'chi', psi: 'psi', Psi: 'psi', omega: 'omega', Omega: 'Omega', ell: 'ell', hbar: 'h-bar' }
   };
-  const TXT = { tr: 'tranzit', max: 'maksimum', min: 'minimum', kal: 'kalibrlangan', mash: 'mashina', opt: 'optimal', ayl: 'aylana', kuz: 'kuzatilgan', sin: 'sinodik', sid: 'siderik', eff: 'effektiv', bol: 'bolometrik', piks: 'piksel', pk: 'parsek', mas: 'yoy millisekundi', nm: 'nanometr', km: 'kilometr', K: 'kelvin', m: 'metr', s: 'sekund' };
+  const TXT = { cross: 'kesib o‘tish', relax: 'relaksatsiya', side: 'sayd', const: 'konstanta', tr: 'tranzit', max: 'maksimum', min: 'minimum', kal: 'kalibrlangan', mash: 'mashina', opt: 'optimal', ayl: 'aylana', kuz: 'kuzatilgan', sin: 'sinodik', sid: 'siderik', eff: 'effektiv', bol: 'bolometrik', piks: 'piksel', pk: 'parsek', mas: 'yoy millisekundi', nm: 'nanometr', km: 'kilometr', K: 'kelvin', m: 'metr', s: 'sekund' };
+  const HMS = { h: 'soat', m: 'daqiqa', s: 'sekund' };
   const spellVar = tok => (tok.match(/\d+(?:[.,]\d+)?|[A-Za-z]+/g) || [tok]).map(r => (/^[A-Za-z]{2,3}$/.test(r) ? r.split('').join(' ') : r)).join(' ');
   function tex2words(tex, lang, textMode) {
     const W = DICT[lang] || DICT.uz, G = GREEK[lang] || GREEK.uz;
@@ -284,9 +285,10 @@ _r`;
       if (s[i] === '\\') { let j = i + 1; while (/[a-zA-Z]/.test(s[j] || '')) j++; const g = s.slice(i, Math.max(j, i + 2)); i = Math.max(j, i + 2); return g; }
       return s[i++] || '';
     };
-    const out = [];
+    const out = []; let lim = 0; // ∑/∏/∫ chegaralari: «i teng 1 dan en gacha»
     while (i < s.length) {
       const c = s[i];
+      if (c !== '_' && c !== '^' && c !== ' ' && !s.startsWith('\\limits', i)) lim = 0;
       if (c === '\\') {
         let j = i + 1; while (/[a-zA-Z]/.test(s[j] || '')) j++;
         if (j === i + 1) { i = j + 1; continue; }
@@ -310,23 +312,32 @@ _r`;
         else if (name === 'sim' || name === 'simeq' || name === 'approx') out.push(W.approx);
         else if (name === 'rightarrow' || name === 'to' || name === 'longrightarrow') out.push(W.to);
         else if (/^(ldots|cdots|dots|vdots)$/.test(name)) out.push(W.dots);
-        else if (/^(langle|rangle|lfloor|rfloor|lceil|rceil|vert|Vert|lvert|rvert)$/.test(name)) out.push(' ');
+        else if (/^(langle|rangle|lfloor|rfloor|lceil|rceil|vert|Vert|lvert|rvert|lVert|rVert)$/.test(name)) out.push(' ');
         else if (W[name] !== undefined) out.push(W[name]);
         else if (G[name]) out.push(G[name]);
         else out.push(name);
+        if (lang === 'uz' && /^(sum|prod|int|oint|iint)$/.test(name)) lim = name;
         continue;
       }
       if (c === '^') {
         i++; const g = group();
-        if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube);
+        if (lim) { out.push(`${tex2words(g, lang)} gacha`); lim = 0; }
+        else if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube);
         else if (g === '\\circ') out.push(W.circ);
         else if (g === '\\prime' || g === "'") out.push(W.prime);
         else if (g === '\\star' || g === '*') out.push('');
+        else if (lang === 'uz' && HMS[g.replace(/\\(text|mathrm)\s*|[{}\s]/g, '')]) { const b = out.pop() || ''; out.push(`${b} ${HMS[g.replace(/\\(text|mathrm)\s*|[{}\s]/g, '')]}`); }
         else if (lang === 'uz') { const e = tex2words(g, lang); const simple = /^(minus )?[A-Za-z0-9]{1,3}$/.test(e); const b = out.pop() || ''; out.push(`${b} ning ${e}${simple ? '-darajasi' : ' darajasi,'}`); }
         else out.push(`${W.pow} ${tex2words(g, lang)}`);
         continue;
       }
-      if (c === '_') { i++; out.push(tex2words(group(), lang)); continue; }
+      if (c === '_' && lim) { i++; const g = group(); out.push(`${tex2words(g, lang)} ${/=/.test(g) || /int/.test(lim) ? 'dan' : 'bo‘yicha'}`); continue; }
+      if (c === '_') { i++; const g = group(); out.push(/^\d{2,}$/.test(g) ? g.split('').join(' ') : tex2words(g, lang)); continue; } // T_{14} → «te 1 4»
+      if (c === '(' && lang === 'uz') { // qavs ichidagi ifoda: «qavs ichida …,» — ko'paytma/daraja to'g'ri eshitilishi uchun
+        let d = 0, k = i; for (; k < s.length; k++) { if (s[k] === '(') d++; else if (s[k] === ')' && --d === 0) break; }
+        const inner = s.slice(i + 1, k), w = tex2words(inner, lang); i = k + 1;
+        out.push(/[+=<>−-]|\\(frac|cdot|times|pm|sqrt)|\//.test(inner) ? `qavs ichida ${w},` : w); continue;
+      }
       if (c === '{' || c === '}') { i++; continue; }
       if (c === '=') out.push(W.eq); else if (c === '+') out.push(W.plus); else if (c === '-' || c === '−') out.push(W.minus);
       else if (c === '<') out.push(W.lt); else if (c === '>') out.push(W.gt); else if (c === '/') out.push(W.over);
@@ -362,7 +373,7 @@ _r`;
   const UNIT2 = [ // murakkab birliklar (avval)
     [/km\/s\/Mpk/g, 'kilometr sekundiga megaparsekka'], [/km\/s/g, 'kilometr sekundiga'], [/m\/s²/g, 'metr sekund kvadratiga'], [/m\/s/g, 'metr sekundiga'],
     [/mas\/yil/g, 'yoy millisekundi yiliga'], [/e⁻\/piks/g, 'elektron pikselga'], [/e⁻\/s/g, 'elektron sekundiga'], [/e⁻/g, 'elektron'],
-    [/W\/m²/g, 'vatt kvadrat metrga'], [/a\.b\./g, 'astronomik birlik'], [/yo\.y\./g, 'yorug‘lik yili'],
+    [/W\/m²/g, 'vatt kvadrat metrga'], [/nm·K/g, 'nanometr-kelvin'], [/m·K/g, 'metr-kelvin'], [/a\.b\./g, 'astronomik birlik'], [/yo\.y\./g, 'yorug‘lik yili'],
     [/M☉/g, 'Quyosh massasi'], [/R☉/g, 'Quyosh radiusi'], [/L☉/g, 'Quyosh yorqinligi'], [/M⊕/g, 'Yer massasi'], [/R⊕/g, 'Yer radiusi'],
     [/M_J\b/g, 'Yupiter massasi'], [/R_J\b/g, 'Yupiter radiusi'], [/☉/g, ' Quyosh '], [/⊕/g, ' Yer '], [/°C/g, ' gradus Selsiy'],
     [/″/g, ' yoy sekundi'], [/′/g, ' yoy minuti'], [/°/g, ' gradus'], [/Å/g, ' angstrem'], [/ϖ/g, ' parallaks ']
@@ -380,7 +391,7 @@ _r`;
     'scikit-learn': 'saykit-lern', 'Scikit-Learn': 'saykit-lern', Google: 'Gugl', GitHub: 'Githab', Gaia: 'Gaya', SIMBAD: 'Simbad', VizieR: 'Vizier', emcee: 'emsi', TOPCAT: 'Topkat', Anaconda: 'Anakonda', Miniconda: 'Minikonda', conda: 'konda', PyTorch: 'Paytorch', TensorFlow: 'Tenzorflou',
     Keras: 'Keras', Numba: 'Numba', Dask: 'Dask', CUDA: 'Kuda', OpenMP: 'Open em pe', LSST: 'el-es-es-te', JWST: 'Jeyms Uebb teleskopi', Hubble: 'Xabbl', Hipparcos: 'Gipparkos', astropy: 'astropay', numpy: 'nampay', scipy: 'saypay', matplotlib: 'matplotlib',
     lightkurve: 'laytkerv', batman: 'betmen', REBOUND: 'ribaund', Manim: 'Manim', Stellarium: 'Stellarium', Linux: 'Linuks', Windows: 'Vindovs', Excel: 'Eksel', Copilot: 'Kopilot', ChatGPT: 'Chat-ji-pi-ti', Claude: 'Klod', Gemini: 'Jemini', VS: 've-es', Code: 'Kod', VOTable: 've-o jadval', TESS: 'Tess', Kepler: 'Kepler',
-    SI: 'sun’iy intellekt', AT: 'axborot texnologiyalari', LLM: 'katta til modeli', SNR: 'signal-shovqin nisbati', HR: 'ha-er', 'RK4': 'er-ka to‘rt', RK2: 'er-ka ikki', RK45: 'er-ka to‘rt-besh', DS9: 'de-es to‘qqiz', NaN: 'nan', JSON: 'jeyson', HEMIS: 'Hemis', ECTS: 'e-se-te-es', NASA: 'NASA', ESA: 'ESA', FITS: 'fits', SKA: 'es-ka-a', MAST: 'Mast', IRSA: 'Irsa', NED: 'Ned', HEALPix: 'xilpiks', Rubin: 'Rubin', Frontier: 'Frontir', Barnes: 'Barns', Hut: 'Xat', pk: 'parsek', kpk: 'kiloparsek', Mpk: 'megaparsek', mas: 'yoy millisekundi' };
+    SI: 'sun’iy intellekt', AT: 'axborot texnologiyalari', LLM: 'katta til modeli', SNR: 'signal-shovqin nisbati', HR: 'ha-er', 'RK4': 'er-ka to‘rt', RK2: 'er-ka ikki', RK45: 'er-ka to‘rt-besh', DS9: 'de-es to‘qqiz', NaN: 'nan', JSON: 'jeyson', HEMIS: 'Hemis', ECTS: 'e-se-te-es', sin: 'sinus', cos: 'kosinus', arcsin: 'arksinus', arctan: 'arktangens', max: 'maksimum', NASA: 'NASA', ESA: 'ESA', FITS: 'fits', SKA: 'es-ka-a', MAST: 'Mast', IRSA: 'Irsa', NED: 'Ned', HEALPix: 'xilpiks', Rubin: 'Rubin', Frontier: 'Frontir', Barnes: 'Barns', Hut: 'Xat', pk: 'parsek', kpk: 'kiloparsek', Mpk: 'megaparsek', mas: 'yoy millisekundi' };
   const KEEP = new Set(['NASA', 'ESA', 'FITS', 'Gaia', 'Kepler', 'TESS', 'Plank', 'Kepler', 'Fermi']);
   function spell(w) {
     const parts = w.match(/Ya|Yu|Ch|Sh|\d+|[A-Za-z]/g) || [];
@@ -389,8 +400,12 @@ _r`;
     return out;
   }
   function normUz(t) {
+    t = t.replace(/(\S)\u0304/g, ' o‘rtacha $1') // ϖ̄ → o'rtacha parallaks
+      .replace(/[₀-₉]+/g, m => ' ' + [...m].map(c => c.charCodeAt(0) - 0x2080).join(' ') + ' ') // T₁₄ → T 1 4
+      .replace(/([A-Za-zα-ωϖ])\*(?!\*)\s?(ni|ning|ga|da|dan|dagi)?(?![\wʻ‘’])/g, (m, a, sf) => `${a} yulduz${sf || ''} `); // R* → er yulduz
     t = t.replace(/(^|[^\w])2D\s*\/\s*3D(?=[^\w]|$)/g, '$1ikki va uch o‘lchamli').replace(/(^|[^\w])([23])D(?=[^\w]|$)/g, (m, p, d) => `${p}${d === '2' ? 'ikki' : 'uch'} o‘lchamli`).replace(/(^|[.!?]\s+)(ikki|uch) o‘lchamli/g, (m, p, w) => `${p}${w[0].toUpperCase()}${w.slice(1)} o‘lchamli`);
     UNIT2.forEach(([re, w]) => { t = t.replace(re, ' ' + w + ' '); });
+    t = t.replace(/([^\s_]) ?_([A-Za-z0-9α-ωΑ-Ω]{1,3})(?![A-Za-z0-9_])/g, '$1 $2'); // χ²_ν, M_G
     t = t.replace(/([A-Za-z‘’'ʻ]{2,})\s*\/\s*([A-Za-z‘’'ʻ]{2,})/g, '$1 yoki $2').replace(/([A-Za-z‘’])–([A-Za-z])/g, '$1-$2');
     t = t.replace(/[αβγδΔεηθκλμνπρσΣτφΦχψωΩ∞±∝√∑≠∈]/g, c => ' ' + UGR[c] + ' ');
     let s = ' ' + t.replace(/^\s*\d+(\.\d+)+\.?\s+/, '') + ' ';
@@ -404,16 +419,19 @@ _r`;
     s = s.replace(/(\d)\s*[·×]\s*10\^\{(-?)(\d+)\}/g, (m, d, mn, e) => `${d} ko‘paytirilgan 10 ning ${mn ? 'minus ' : ''}${e}-darajasi`);
     s = s.replace(/(^|[\s(])10\^\{(-?)(\d+)\}/g, (m, p, mn, e) => `${p}10 ning ${mn ? 'minus ' : ''}${e}-darajasi`);
     s = s.replace(/(\d|darajasi)(\s*)([A-Za-z]{1,6})(?=[\s.,;:)\/]|$)/g, (m, d, sp, u) => UNIT[u] && (u.length > 1 || (sp && (u === 'K' || u === 's'))) ? `${d} ${UNIT[u]}` : m);
-    s = s.replace(/(\S+)\^\{2\}/g, '$1 kvadrat').replace(/(\S+)\^\{3\}/g, '$1 kub');
-    s = s.replace(/(\S+)\^\{(-?)(\d+)\}/g, (m, b, mn, e) => `${b} ning ${mn ? 'minus ' : ''}${e}-darajasi`);
-    s = s.replace(/(\d)\s*[·×]\s*(\d)/g, '$1 ko‘paytirilgan $2');
+    s = s.replace(/([^\s·×]+)\^\{2\}/g, '$1 kvadrat').replace(/([^\s·×]+)\^\{3\}/g, '$1 kub');
+    s = s.replace(/([^\s·×]+)\^\{(-?)(\d+)\}/g, (m, b, mn, e) => `${b} ning ${mn ? 'minus ' : ''}${e}-darajasi`);
+    s = s.replace(/(\d)\s*[·×]\s*(\d)/g, '$1 ko‘paytirilgan $2').replace(/(\d)\s*×(?=\s|$)/g, '$1 marta').replace(/\s*[·×]\s*/g, ' ko‘paytirilgan ');
+    s = s.replace(/(^|[\s(=;,\/])\+(?=\d)/g, '$1plyus ').replace(/\s\+\s/g, ' plyus ').replace(/(\d)\s*…\s*(\d)/g, '$1 dan $2 gacha').replace(/…/g, ' ');
     s = s.replace(/(\d)\s*%/g, '$1 foiz');
-    s = s.replace(/(\d+),(\d+)/g, (m, a, b) => b.length < DEN.length ? `${a} butun ${DEN[b.length]} ${parseInt(b, 10)}` : m);
-    s = s.replace(/(\d+)\.(\d+)(?!\.)/g, (m, a, b) => b.length < DEN.length ? `${a} butun ${DEN[b.length]} ${parseInt(b, 10)}` : m);
-    s = s.replace(/(\d+)\s*[–—]\s*(\d+)/g, '$1 dan $2 gacha');
+    s = s.replace(/(\d+(?:[.,]\d+)?)\s*[–—]\s*(\d+(?:[.,]\d+)?)/g, '$1 dan $2 gacha');
+    const dec = (m, a, b) => (b.length < DEN.length ? `${a} butun ${DEN[b.length]} ${parseInt(b, 10)}` : /^0+$/.test(b) ? a : `${a} butun ${b.split('').join(' ')}`);
+    s = s.replace(/(\d+),(\d+)/g, dec);
+    s = s.replace(/(\d+)\.(\d+)(?!\.)/g, dec);
     s = s.replace(/\s*\/\s*/g, ' bo‘lingan ').replace(/\s*=\s*/g, ' teng ').replace(/\s*≈\s*/g, ' taxminan ').replace(/\s*~\s*(?=\d)/g, ' taxminan ').replace(/\s*[→⇒]\s*/g, ', keyin ').replace(/\s*≤\s*/g, ' kichik yoki teng ').replace(/\s*≥\s*/g, ' katta yoki teng ').replace(/\s*<\s*/g, ' kichik ').replace(/\s*>\s*/g, ' katta ');
-    s = s.replace(/(^|[\s(,–-])([A-Za-z][A-Za-z0-9]{0,6})(?=[\s),.;:–-]|$)/g, (m, p, w) => {
-      if (w.length === 1 && !/[uoUO]/.test(w)) return p + LET[w.toLowerCase()];
+    const low = new Set((s.match(/(?:^|[\s(,–-])[a-z](?=[\s),.;:–-]|$)/g) || []).map(x => x.slice(-1)));
+    s = s.replace(/(^|[\s(,–«“"-])([A-Za-z][A-Za-z0-9]{0,6})(?=[\s),.;:–-]|$)/g, (m, p, w) => {
+      if (w.length === 1 && !/[uoUO]/.test(w)) return p + (/[A-Z]/.test(w) && low.has(w.toLowerCase()) ? 'katta ' : '') + LET[w.toLowerCase()]; // M va m farqlanadi
       if (/^[a-zA-Z]\d$/.test(w)) return p + LET[w[0].toLowerCase()] + ' ' + w[1];
       if (KEEP.has(w)) return m;
       const sf = w.match(/^((?:[A-Z]|Ya|Yu|Ch|Sh){2,})(ning|ni|da|dan|dagi|ga|lar|larda|lari|larini|larni|lardan|i|idan|ining|ini|ida)$/);
@@ -422,7 +440,7 @@ _r`;
       if (/^(?:[A-Z]|Ya|Yu|Ch|Sh)(?:[A-Z]|Ya|Yu|Ch|Sh|\d)+$/.test(w)) return p + spell(w);
       return m;
     });
-    s = s.replace(/texnologiyalari ning/g, 'texnologiyalarining').replace(/\s*[—–]\s*/g, ', ').replace(/[«»“”"]/g, '').replace(/\s+([,.;:!?])/g, '$1').replace(/([,.;:])\1+/g, '$1').replace(/\.\s*\./g, '.').replace(/,\s*\./g, '.').replace(/\s{2,}/g, ' ');
+    s = s.replace(/texnologiyalari ning/g, 'texnologiyalarining').replace(/teleskopi teleskopi/g, 'teleskopi').replace(/(qavs ichida )+/g, 'qavs ichida ').replace(/,\s*([;:.!?])/g, '$1').replace(/\s*[—–]\s*/g, ', ').replace(/[«»“”"]/g, '').replace(/\s+([,.;:!?])/g, '$1').replace(/([,.;:])\1+/g, '$1').replace(/\.\s*\./g, '.').replace(/,\s*\./g, '.').replace(/\s{2,}/g, ' ');
     return s.trim();
   }
   function h32(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
@@ -447,13 +465,16 @@ _r`;
     });
   }
   function audioStop() { if (TTS.el) TTS.el.pause(); TTS.bi = -1; }
-  async function sayChunk(text, v, mode, sid) {
+  // Blokning o'z tili (masalan, ruscha annotatsiya: <p lang="ru">) — o'sha tildagi ovoz bilan o'qiladi
+  const blockLang = el => { const l = el.closest('[lang]'); return l && l !== document.documentElement ? l.getAttribute('lang').slice(0, 2).toLowerCase() : LANG; };
+  const speechOf = (t, l) => (l === 'uz' ? uzSpeech(t) : t.replace(/[«»“”"]/g, '').replace(/\s+/g, ' ').trim());
+  async function sayChunk(text, v, mode, sid, lang = LANG) {
     if (sid !== session) return;
     if (!synth || (!v && !(synth.getVoices() || []).length)) { await sleepR(Math.min(text.length * 60, 12000) / SPEED, sid); return; }
     await new Promise(res => {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = v ? v.lang : (mode === 'tr' ? 'tr-TR' : BCP[LANG]); if (v) u.voice = v;
-      u.rate = (LANG === 'uz' ? 0.95 : 1) * SPEED;
+      u.lang = v ? v.lang : (mode === 'tr' ? 'tr-TR' : BCP[lang] || BCP[LANG]); if (v) u.voice = v;
+      u.rate = (lang === 'uz' ? 0.95 : 1) * SPEED;
       const guard = setTimeout(res, 30000 + text.length * 120);
       u.onend = u.onerror = () => { clearTimeout(guard); res(); };
       synth.speak(u);
@@ -479,8 +500,8 @@ _r`;
     h32, normUz, tex2words,
     items() {
       const out = [], seen = new Set();
-      const add = t => { const s = uzSpeech(t); if (s.replace(/[^A-Za-z0-9‘’']/g, '').length > 1) { const h = h32(s); if (!seen.has(h)) { seen.add(h); out.push({ h, t: s }); } } };
-      if (RD.btn) collectBlocks().forEach(el => add(textOf(el)));
+      const add = (t, l = 'uz') => { const s = speechOf(t, l); if (s.replace(/[^A-Za-z0-9‘’'\u0400-\u04FF]/g, '').length > 1) { const h = h32(s); if (!seen.has(h)) { seen.add(h); out.push(l === 'uz' ? { h, t: s } : { h, t: s, l }); } } };
+      if (RD.btn) collectBlocks(true).forEach(el => add(textOf(el), blockLang(el)));
       $$('.tour-steps li').forEach(li => add(textOf(li)));
       if ($$('.tour-steps').length) add(FIN);
       return out;
@@ -496,16 +517,16 @@ _r`;
     stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'
   };
   const RD = { blocks: [], bi: 0, ci: 0, state: 'idle', btn: $('.voice-btn[data-read]'), bar: null, chip: null };
-  function collectBlocks() {
+  function collectBlocks(all) { // all: yopiq <details> (yechimlar) ichini ham — MP3 oldindan tayyor bo'lishi uchun
     const b = RD.btn; if (!b) return [];
     const secs = (b.dataset.read || '').split(',').map(id => document.getElementById(id.trim())).filter(Boolean);
     const title = $('.page-hero h1'); const out = title ? [title] : [];
     secs.forEach(sec => $$('h2, h3, h4, p, li, tr, .katex-display', sec).forEach(el => {
-      if (el.closest('.sim-box,.quiz,.prompt-box,.tour-bar,.tour-cap,.vh,.code-wrap,details:not([open]),.noread')) return;
+      if (el.closest('.sim-box,.quiz,.prompt-box,.tour-bar,.tour-cap,.vh,.code-wrap,.noread') || (!all && el.closest('details:not([open])'))) return;
       if (el.matches('.katex-display') && el.closest('p,li,td')) return;
       if (el.matches('p,li,h3,h4') && el.parentElement.closest('li,td')) return;
       if (el.matches('tr') && el.querySelector('th')) return;
-      if (!textOf(el).replace(/[^A-Za-z0-9ÖöĞğŞşÇç‘’']/g, '').length) return;
+      if (!textOf(el).replace(/[^A-Za-z0-9ÖöĞğŞşÇç‘’'\u0400-\u04FF]/g, '').length) return;
       out.push(el);
     }));
     return out;
@@ -553,19 +574,20 @@ _r`;
     while (RD.bi < RD.blocks.length) {
       if (sid !== session) return;
       const el = RD.blocks[RD.bi]; mark(el); updateBar();
-      const raw = textOf(el);
+      const raw = textOf(el), bl = blockLang(el), say = speechOf(raw, bl);
       if (LANG === 'uz') {
-        const url = await mp3For(uzSpeech(raw));
+        const url = await mp3For(say);
         if (sid !== session) return;
         if (url) {
-          const nx = RD.blocks[RD.bi + 1]; if (nx) mp3For(uzSpeech(textOf(nx))).then(prefetch);
+          const nx = RD.blocks[RD.bi + 1]; if (nx) mp3For(speechOf(textOf(nx), blockLang(nx))).then(prefetch);
           const r = await playMp3(url, sid, TTS.bi === RD.bi); TTS.bi = RD.bi;
           if (sid !== session) return;
           if (r !== 'err') { RD.ci = 0; RD.bi++; TTS.bi = -1; continue; }
         }
       }
-      const cs = chunks(LANG === 'uz' ? uzSpeech(raw) : raw);
-      for (; RD.ci < cs.length; RD.ci++) { if (sid !== session) return; await sayChunk(cs[RD.ci], v, mode, sid); }
+      const cs = chunks(bl === 'uz' ? say : raw);
+      const lv = bl === LANG ? { v, mode } : await pickVoice(bl);
+      for (; RD.ci < cs.length; RD.ci++) { if (sid !== session) return; await sayChunk(cs[RD.ci], lv.v, lv.mode, sid, bl); }
       if (sid !== session) return;
       RD.ci = 0; RD.bi++;
     }

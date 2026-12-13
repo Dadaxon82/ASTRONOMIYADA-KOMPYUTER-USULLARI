@@ -2,6 +2,7 @@
 
 Ishlatish:  python tools/tts_generate.py audio/uz
 Muhit o'zgaruvchilari: TTS_VOICE (standart uz-UZ-SardorNeural; ayol ovozi — uz-UZ-MadinaNeural), TTS_RATE (masalan "-4%").
+O'zbekcha bo'lmagan matnlar (texts.json "langs") o'sha tilning shu jinsdagi ovozi bilan o'qiladi (ruscha — Dmitry/Svetlana).
 Faqat yangi yoki o'zgargan matnlar yaratiladi; ishlatilmay qolgan MP3 lar o'chiriladi; manifest.json yangilanadi.
 """
 import asyncio
@@ -15,14 +16,16 @@ import edge_tts
 VOICE = os.environ.get('TTS_VOICE', 'uz-UZ-SardorNeural')
 RATE = os.environ.get('TTS_RATE', '-4%')
 PARALLEL = int(os.environ.get('TTS_PARALLEL', '6'))
+FEMALE = 'Madina' in VOICE
+OTHER = {'ru': 'ru-RU-SvetlanaNeural' if FEMALE else 'ru-RU-DmitryNeural', 'en': 'en-US-JennyNeural' if FEMALE else 'en-US-GuyNeural'}
 
 
-async def one(sem, h, text, path, stats):
+async def one(sem, h, text, path, stats, voice=VOICE):
     async with sem:
         for attempt in range(6):
             try:
                 tmp = path.with_suffix('.part')
-                await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(tmp))
+                await edge_tts.Communicate(text, voice, rate=RATE).save(str(tmp))
                 if tmp.stat().st_size < 1500:
                     raise RuntimeError('juda kichik fayl')
                 tmp.replace(path)
@@ -39,11 +42,12 @@ async def main(d: str) -> None:
     out = Path(d)
     data = json.loads((out / 'texts.json').read_text(encoding='utf-8'))
     texts = data['texts']
+    langs = data.get('langs', {})
     todo = [(h, t) for h, t in texts.items() if not (out / f'{h}.mp3').exists()]
     print(f'Ovoz: {VOICE}, tezlik {RATE}. Jami {len(texts)}, yangi {len(todo)}', flush=True)
     stats = {'ok': 0, 'fail': 0}
     sem = asyncio.Semaphore(PARALLEL)
-    tasks = [one(sem, h, t, out / f'{h}.mp3', stats) for h, t in todo]
+    tasks = [one(sem, h, t, out / f'{h}.mp3', stats, OTHER.get(langs.get(h), VOICE)) for h, t in todo]
     for i in range(0, len(tasks), 60):
         await asyncio.gather(*tasks[i:i + 60])
         print(f'  {min(i + 60, len(tasks))}/{len(tasks)}', flush=True)
