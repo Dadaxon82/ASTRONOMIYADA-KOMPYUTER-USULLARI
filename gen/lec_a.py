@@ -1,7 +1,7 @@
 """M1–M5 ma'ruzalari mazmuni."""
 
 L1 = dict(
-    n=1, tn=['TN1', 'TN2', 'TN7'], lit=[3, 4, 9, 10, 12, 13], extra=['vdp', 'numpy', 'carpentries'],
+    n=1, tn=['TN1', 'TN2', 'TN7'], lit=[2, 3, 8, 9, 11, 12], extra=['vdp', 'numpy', 'carpentries'],
     goal="Zamonaviy astronomiyada hisoblash usullari va axborot texnologiyalarining (shu jumladan sun'iy intellektning) o'rnini tushuntirish, Python ilmiy hisoblash muhitini o'rnatish va suzuvchi nuqtali arifmetikadagi xatolik manbalarini tahlil qilishni o'rgatish.",
     outcomes=[
         "astronomiyada nazariya, kuzatuv va kompyuter modellashtirish o'rtasidagi bog'liqlikni misollar bilan tushuntiradi;",
@@ -111,7 +111,7 @@ h=1e-11  oldinga: 1.17e-06  markaziy: 1.17e-06'''),
 )
 
 L2 = dict(
-    n=2, tn=['TN2', 'TN3', 'TN7'], lit=[1, 2, 10, 12], extra=['vdp', 'pandas', 'gaia23', 'bj'],
+    n=2, tn=['TN2', 'TN3', 'TN7'], lit=[1, 9, 11], extra=['vdp', 'pandas', 'gaia23', 'bj'],
     goal="Astrometrik (o'rin, parallaks, xususiy harakat) va fotometrik (yulduz kattaligi, rang) ma'lumotlarni NumPy massivlari va Pandas jadvallari yordamida o'qish, tozalash va statistik qayta ishlashni o'rgatish.",
     outcomes=["yulduz kattaliklari, masofa moduli va parallaks orasidagi bog'lanishlarni hisoblaydi;",
               "NumPy massivlarida vektorlashtirilgan amallar, broadcasting va mantiqiy maskalardan foydalanadi;",
@@ -205,7 +205,7 @@ masofa = 135.9 pk, masofa moduli = 5.67'''),
 )
 
 L3 = dict(
-    n=3, tn=['TN2', 'TN7'], lit=[1, 10, 12], extra=['mpl', 'sns', 'gcns', 'ballesteros'],
+    n=3, tn=['TN2', 'TN7'], lit=[1, 9, 11], extra=['mpl', 'sns', 'gcns', 'ballesteros'],
     goal="Astronomik ma'lumotlarni Matplotlib va Seaborn yordamida aniq, o'qiladigan va xalqaro nashr talablariga mos grafiklarda tasvirlash hamda Gersshprung–Rassel diagrammasi misolida natijalarni fizik talqin qilishni o'rgatish.",
     outcomes=["Matplotlib'ning Figure/Axes obyektli interfeysida chiziqli, nuqtali, gistogramma va xatolik chiziqli grafiklar quradi;",
               "Seaborn yordamida taqsimotlar, korrelyatsiyalar va guruhlar bo'yicha statistik grafiklar yaratadi;",
@@ -294,7 +294,7 @@ print(len(df), "ta yulduz; oq mittilar (wd_prob > 0,5):", (df.wd_prob > 0.5).sum
 )
 
 L4 = dict(
-    n=4, tn=['TN1', 'TN2', 'TN7'], lit=[1, 2, 9, 12], extra=['astropy22', 'meeus', 'expsupp'],
+    n=4, tn=['TN1', 'TN2', 'TN7'], lit=[1, 8, 11], extra=['astropy22', 'meeus', 'expsupp'],
     goal="Astropy kutubxonasi yordamida fizik birliklar, osmon koordinata tizimlari (gorizontal, ekvatorial, ekliptik, galaktik) va vaqt shkalalari (UTC, TAI, TT, TDB, JD) bilan ishlashni hamda ular orasidagi o'tkazishlarning matematik asosini o'rgatish.",
     outcomes=["astropy.units va astropy.constants bilan birlikli kattaliklar ustida hisob bajaradi;",
               "SkyCoord yordamida koordinatalarni bir tizimdan boshqasiga o'tkazadi va burchak masofasini hisoblaydi;",
@@ -384,7 +384,7 @@ Mahalliy yulduz vaqti: 0h05m58.68s
 )
 
 L5 = dict(
-    n=5, tn=['TN2', 'TN3', 'TN7'], lit=[1, 2, 9, 12], extra=['fits', 'howell', 'astropy22'],
+    n=5, tn=['TN2', 'TN3', 'TN7'], lit=[1, 8, 11], extra=['fits', 'howell', 'astropy22'],
     goal="FITS formatining tuzilishini, sarlavha (header) va ma'lumotlar qismlarini, CCD tasvirlarini kalibrlash (bias, dark, flat) va filtrlash usullarini hamda astronomik tasvirni to'g'ri vizuallashtirishni o'rgatish.",
     outcomes=["FITS faylning HDU tuzilishi, majburiy kalit so'zlar va WCS sarlavhasini tushuntiradi;",
               "astropy.io.fits bilan sarlavha va ma'lumotlarni o'qiydi, yozadi va tahrirlaydi;",
