@@ -140,7 +140,7 @@ LECTURES = [
 ]
 # (raqam, fan dasturidagi nom, bog'liq ma'ruza, model kaliti)
 AMALIY = [
-    (1, "Python muhiti (Jupyter/Colab) va NumPy, Matplotlib kutubxonalarini sozlash, birinchi astronomik hisoblashlar", 1, 'numderiv'),
+    (1, "Python muhiti (Jupyter/Colab) va NumPy, Matplotlib kutubxonalarini sozlash, birinchi astronomik hisoblashlar", 1, 'orbit'),
     (2, "NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma'lumotlarini o'qish, filtrlash, statistik qayta ishlash", 2, 'pleiades'),
     (3, "Matplotlib/Seaborn: Gersshprung–Rassel (HR) diagrammasini yaratish", 3, 'hr'),
     (4, "Astropy: ekvatorial, ekliptik, galaktik koordinata tizimlari o'rtasida o'tkazish dasturi", 4, 'sky'),
@@ -225,7 +225,8 @@ ICON = {
 PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('aku-theme')||'light';"
             "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
-V = '16'  # kesh versiyasi
+UPDATED = '2026-12-13'  # sitemap lastmod: mazmun o'zgarganda yangilang
+V = '18'  # kesh versiyasi
 
 
 def esc(s):
@@ -242,7 +243,7 @@ def header(active=None):
     return (f'<header class="site-header"><div class="container wide topbar"><a class="brand" href="index.html">{ICON["brand"]}'
             f'<span class="brand-text"><b>{SITE["title_up"]}</b><small>{SITE["tagline"]}</small></span></a>'
             f'<div class="hdr-tools notranslate" translate="no">'
-            f'<a class="portal-btn" href="{SITE["portal"]}" title="Darslikdan chiqish — kafedraning elektron darsliklar portaliga qaytish" aria-label="Darslikdan chiqish — elektron darsliklar portaliga qaytish">{ICON["back"]}<span>Portal</span></a>'
+            f'<a class="portal-btn" href="{SITE["portal"]}" title="Darslikdan chiqish — kafedraning elektron darsliklar portaliga qaytish" aria-label="Portal — darslikdan chiqish, elektron darsliklar portaliga qaytish">{ICON["back"]}<span>Portal</span></a>'
             f'<div class="lang-switch" role="group" aria-label="Til / Язык / Language"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div>'
             f'<button class="icon-btn alif-btn" type="button" data-noalif>O‘</button>'
             f'<button class="icon-btn theme-btn" type="button" aria-label="Kun va tun rejimini almashtirish" title="Kun / tun rejimi">{ICON["moon"]}{ICON["sun"]}</button></div></div></header>'
@@ -415,12 +416,12 @@ def code(src, lang='python', title=None, out=None, colab=None):
     run = f'<button type="button" class="primary run" data-run="{cid}" title="Kodni shu sahifada, brauzerda bajarish (Pyodide)">Ishga tushirish</button>' if lang == 'python' else ''
     return (f'<div class="code-wrap"><div class="code-h"><span>{name}{t}</span><span class="actions">{cl}'
             f'<button type="button" class="secondary copy" data-copy="{cid}">Nusxa olish</button>{run}</span></div>'
-            f'<pre class="code" id="{cid}"><code class="hl">{body}</code></pre>{o}</div>')
+            f'<pre class="code" id="{cid}" tabindex="0" role="region" aria-label="{html.escape(f"{name} kodi{t} (№{_code_n[0]})")}"><code class="hl">{body}</code></pre>{o}</div>')
 
 
 def quiz(key, items):
     """items: (savol, [to'g'ri, xato1, xato2, xato3], izoh). Javoblar deterministik aralashtiriladi."""
-    h = [f'<div class="quiz" data-quiz="{key}">']
+    h = [f'<div class="quiz" data-quiz="{key}"><p class="muted" style="font-size:.85rem">Bu — o\'z-o\'zini tekshirish testi (javoblar sahifa kodida bor). Rasmiy oraliq va yakuniy nazorat HEMIS tizimida o\'tkaziladi.</p>']
     for i, (q, opts, ex) in enumerate(items):
         seed = int(hashlib.md5((key + q).encode('utf-8')).hexdigest()[:8], 16)
         order = list(range(len(opts)))
@@ -471,3 +472,17 @@ def jsonld_lr(name, desc, url, kind='Lecture', minutes=80):
             "learningResourceType": kind, "educationalLevel": "Bakalavriat", "timeRequired": f"PT{minutes}M", "url": SITE['url'] + url,
             "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True,
             "isPartOf": {"@type": "Course", "name": SITE['title'], "courseCode": SITE['code']}, "author": {"@type": "Person", "name": SITE['author']}}
+
+
+def ai_html(ai, key):
+    pid = f'prompt-{key}'
+    checks = ai.get('check') or ["SI javobidagi har bir formula birliklari mos kelishini tekshiring.",
+                                 "Natija tartibini (order of magnitude) mustaqil baholang.",
+                                 "Kodni o'zingiz ishga tushirib, kamida bitta oddiy test (assert) yozing.",
+                                 "Manba yoki rasmiy hujjat (docs.astropy.org, numpy.org) bilan solishtiring.",
+                                 "SI dan foydalanganingizni hisobotda ochiq ko'rsating."]
+    li = ''.join(f'<li>{c}</li>' for c in checks)
+    return (callout('ai', "Topshiriq", f'<p>{ai["task"]}</p>')
+            + f'<div class="prompt-box"><button class="secondary copy" type="button" data-copy="{pid}">Nusxa olish</button><pre id="{pid}">{esc(ai["prompt"])}</pre></div>'
+            + f'<h3>Natijani tekshirish ro\'yxati</h3><ol>{li}</ol>'
+            + '<p class="muted" style="font-size:.85rem">Batafsil: <a href="mustaqil.html#halollik">akademik halollik va SI siyosati</a>. Baholanadigan topshiriqni SI ga yozdirish taqiqlanadi.</p>')

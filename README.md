@@ -17,7 +17,7 @@ Sayt: https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/
 | Annotatsiya (uz/ru/en), so‘z boshi, fan ma’lumotlari, TN1–TN10, xalqaro talablarga muvofiqlik, mundarija | `annotatsiya.html` |
 | O‘qituvchi uchun qo‘llanma, 15 haftalik taqvim | `oqituvchi.html` |
 | Atamalar lug‘ati (100+ atama), dasturiy vositalar va arxivlar | `glossariy.html`, `vositalar.html` |
-| 18 ta interaktiv model (brauzerda, ovozli namoyish bilan) | `js/sims.js`, `js/sims2.js` |
+| 19 ta 3D interaktiv model (brauzerda, ovozli namoyish bilan) | `js/sims.js`, `js/sims2.js` |
 | Haqiqiy ochiq ma’lumotlar: Gaia DR3 va NASA Exoplanet Archive namunalari | `data/` ([tavsif](data/README.md)) |
 
 Eski manzillar (`lab*.html`, `fan-dasturi.html`, `simulyatorlar.html`, `main_portal.html`) yangi sahifalarga avtomatik yo‘naltiriladi.
@@ -51,13 +51,16 @@ python tools/check_pages.py .    # sahifalarni brauzerda tekshirish (Playwright)
 
 GitHub’ga yuklangach `.github/workflows/ovoz.yml` faqat o‘zgargan xatboshilar uchun MP3 yaratadi. Ovozni almashtirish: Actions → «Ovoz (o‘zbekcha MP3)» → Run workflow → `uz-UZ-SardorNeural` (erkak) yoki `uz-UZ-MadinaNeural` (ayol). Lokal: `python tools/tts_extract.py . audio/uz/texts.json` va `python tools/tts_generate.py audio/uz`.
 
+## Takrorlanuvchanlik
+
+Sinovdan o‘tgan paket versiyalari `requirements.txt` da. `.github/workflows/kod-tekshiruv.yml` har push va PR da sahifalarni qayta yig‘ib, generator bilan farq yo‘qligini va barcha kod misollari (`tools/run_examples.py`) xatosiz ishlashini tekshiradi.
+
 ## GitHub Pages
 
 Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folder: **/ (root)** → Save. Sayt statik (HTML/CSS/JS); formulalar uchun KaTeX `vendor/` papkasida — internetsiz ham ishlaydi.
 
 ## Litsenziya va minnatdorchilik
 
-Matn va kod: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). KaTeX — MIT (`vendor/katex/LICENSE`). Ma’lumotlar — manba litsenziyalari bo‘yicha (`data/README.md`).
+Matn va kod: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (to‘liq matni — `LICENSE`). Iqtibos uchun: `CITATION.cff` (GitHub’dagi «Cite this repository» tugmasi). KaTeX — MIT (`vendor/katex/LICENSE`). Ma’lumotlar — manba litsenziyalari bo‘yicha (`data/README.md`).
 Bosh sahifadagi galaktika tasviri fotosurat emas: `tools/galaktika.py` sonli modeli bilan yaratilgan (`python tools/galaktika.py` → `img/galaktika.webp`).
 
-`english-academy/` papkasida avvalgi «AI English Academy» loyihasining manba kodi saqlangan (saytda ishlatilmaydi).

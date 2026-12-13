@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Ushbu darslikdan foydalansangiz, quyidagicha iqtibos keltiring."
+type: software
+title: "Astronomiyada kompyuter usullari: interaktiv elektron darslik"
+authors:
+  - family-names: "Meliqo'ziyev"
+    given-names: "Dadaqo'zi Jo'raqo'ziyevich"
+    affiliation: "Qo'qon davlat universiteti, Fizika va astronomiya kafedrasi"
+license: CC-BY-SA-4.0
+url: "https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/"
+repository-code: "https://github.com/Dadaxon82/ASTRONOMIYADA-KOMPYUTER-USULLARI"
+date-released: "2026-12-13"
+version: "2026.12"
+keywords:
+  - astronomy
+  - computational methods
+  - Python
+  - open educational resource
+  - Uzbek

@@ -13,8 +13,8 @@ A1 = dict(
              r"\(T=a^{3/2}\): 0,241; 0,615; 1,000; 1,881; 11,87; 29,45 yil. NumPy'da bitta ifoda: <code>T = a**1.5</code>."),
             (r"Yerning orbital tezligini km/s da toping (\(a=1{,}496\cdot10^{8}\) km, \(T=365{,}25\) sutka).",
              r"\(v=2\pi a/T=2\pi\cdot1{,}496\cdot10^{8}/(365{,}25\cdot86\,400)\approx29{,}79\) km/s."),
-            (r"Quyosh sirtidan qochish tezligini toping (\(GM_\odot=1{,}327\cdot10^{11}\) km³/s², \(R_\odot=696\,340\) km).",
-             r"\(v_q=\sqrt{2\cdot1{,}327\cdot10^{11}/696\,340}\approx617{,}4\) km/s.")],
+            (r"Quyosh sirtidan qochish tezligini toping (\(GM_\odot=1{,}3271\cdot10^{11}\) km³/s², \(R_\odot=695\,700\) km — IAU nominal qiymati, Astropy ham shuni ishlatadi).",
+             r"\(v_q=\sqrt{2\cdot1{,}3271\cdot10^{11}/695\,700}\approx617{,}7\) km/s — 2-qadamdagi kod natijasi bilan bir xil.")],
     tasks=[("Mars qarama-qarshi turishda Yerdan 0,52 a.b. uzoqlikda. Radio signal Marsga qancha vaqtda yetib boradi?", "≈ 259 s ≈ 4,3 daqiqa."),
            ("Yupiterning o'rtacha orbital tezligini toping (a = 5,203 a.b., T = 11,86 yil).", "≈ 13,1 km/s."),
            (r"Yer sirtidan qochish tezligini hisoblang (\(GM_\oplus=3{,}986\cdot10^{5}\) km³/s², R = 6371 km).", "≈ 11,19 km/s."),
@@ -429,7 +429,7 @@ print(f"afeliy: {r.max():.3f} a.b., |ΔE/E| = {abs(E(sol.y[:, -1]) / E(sol.y[:, 
 )
 
 A7 = dict(
-    n=7, tn=['TN1', 'TN8', 'TN6'], tools="NumPy, SciPy (optimize), Matplotlib",
+    n=7, tn=['TN1', 'TN8', 'TN6'], tools="NumPy, SciPy (optimize), Matplotlib, Numba (parallel JIT)",
     goal="Quyosh–Yer–Oy uch jism tizimini leapfrog usuli bilan simulyatsiya qilish, Oyning sinodik oyini simulyatsiyadan o'lchash, cheklangan uch jism masalasining effektiv potensialini kontur grafikda tasvirlash va Lagranj nuqtalarini sonli topish.",
     theory=r"""<p>N-jism kodining asosiy qismlari: tezlanishni hisoblash (vektorlashtirilgan juftliklar), KDK leapfrog qadami va saqlanish qonunlarini nazorat qilish (7-ma'ruza). Oyning Yer atrofidagi aylanish davri yulduzlarga nisbatan (siderik) 27,32 sutka, Quyoshga nisbatan (sinodik, fazalar davri) esa \(1/P_{\text{sin}}=1/P_{\text{sid}}-1/P_{\text{yil}}\Rightarrow P_{\text{sin}}\approx29{,}53\) sutka.</p>
 <p>Aylanuvchi tizimda effektiv potensial \(\Phi=-\frac{1-\mu}{r_1}-\frac{\mu}{r_2}-\frac{x^2+y^2}{2}\). L1, L2, L3 nuqtalari \(\partial\Phi/\partial x=0\) tenglamasining \(y=0\) dagi ildizlari bo'lib, <code>scipy.optimize.brentq</code> bilan topiladi; L4, L5 esa \((\tfrac12-\mu,\ \pm\tfrac{\sqrt3}{2})\). Kontur grafik <code>plt.contour</code> va <code>contourf</code> bilan quriladi.</p>""",
@@ -476,6 +476,55 @@ ax.contourf(x, y, np.clip(phi, -3, -1.4), 40, cmap="viridis"); ax.contour(x, y, 
 for n, (px, py) in {"L1": (L1, 0), "L2": (L2, 0), "L3": (L3, 0), "L4": (0.5 - mu, 3**0.5 / 2), "L5": (0.5 - mu, -3**0.5 / 2)}.items():
     ax.plot(px, py, "rx"); ax.annotate(n, (px, py), xytext=(4, 4), textcoords="offset points", color="w")
 ax.set_aspect("equal"); ax.set(xlabel="x", ylabel="y", title="Yer–Oy: effektiv potensial"); fig.savefig("lagranj.png", dpi=150)
+'''),
+           dict(title="Yuqori unumdorlik: tsikl, NumPy va Numba (parallel)", text="Bir xil N-jism tezlanishini uch usulda hisoblab, vaqt va natijani solishtiramiz (15-ma'ruza). Numba Colab'da o'rnatilgan; u bo'lmasa (masalan, brauzerda) shu qism o'tkazib yuboriladi.", code=r'''
+import time
+import numpy as np
+rng = np.random.default_rng(1)
+N, eps = 400, 1e-2
+r = rng.normal(size=(N, 3)); m = np.full(N, 1.0 / N)
+
+def acc_loop(r, m):                                      # sof Python: O(N²) ikki ichma-ich tsikl
+    a = np.zeros_like(r)
+    for i in range(len(m)):
+        for j in range(len(m)):
+            if i != j:
+                d = r[j] - r[i]; a[i] += m[j] * d / (d @ d + eps**2)**1.5
+    return a
+
+def acc_numpy(r, m):                                     # vektorlashtirilgan: (N, N, 3) massiv
+    d = r[None] - r[:, None]; r2 = (d**2).sum(-1) + eps**2
+    np.fill_diagonal(r2, np.inf)
+    return (m[None, :, None] * d / r2[..., None]**1.5).sum(1)
+
+def vaqt(f, *a, k=3):
+    t = time.perf_counter()
+    for _ in range(k): f(*a)
+    return (time.perf_counter() - t) / k
+
+t_loop = vaqt(acc_loop, r, m, k=1); t_np = vaqt(acc_numpy, r, m)
+print(f"Python tsikli: {t_loop * 1e3:8.1f} ms")
+print(f"NumPy        : {t_np * 1e3:8.1f} ms  (≈ {t_loop / t_np:.0f}× tez)")
+assert np.allclose(acc_loop(r[:50], m[:50]), acc_numpy(r[:50], m[:50]))
+
+try:
+    from numba import njit, prange
+    @njit(parallel=True, fastmath=True)
+    def acc_numba(r, m):                                 # har bir i alohida yadroda (prange)
+        n = r.shape[0]; a = np.zeros_like(r)
+        for i in prange(n):
+            for j in range(n):
+                if i != j:
+                    dx = r[j, 0] - r[i, 0]; dy = r[j, 1] - r[i, 1]; dz = r[j, 2] - r[i, 2]
+                    w = m[j] / (dx * dx + dy * dy + dz * dz + eps * eps)**1.5
+                    a[i, 0] += w * dx; a[i, 1] += w * dy; a[i, 2] += w * dz
+        return a
+    acc_numba(r, m)                                      # birinchi chaqiruv — JIT kompilyatsiya
+    t_nb = vaqt(acc_numba, r, m)
+    print(f"Numba (parallel): {t_nb * 1e3:5.1f} ms  (≈ {t_loop / t_nb:.0f}× tez)")
+    assert np.allclose(acc_numba(r, m), acc_numpy(r, m))
+except ImportError:
+    print("Numba o'rnatilmagan: bu qismni Colab'da bajaring (pip install numba).")
 ''')],
     questions=["Siderik va sinodik oy nima uchun farq qiladi?", "Leapfrog qadamini qanday tanlash kerak?", "Effektiv potensialdagi markazdan qochma had qayerdan kelib chiqadi?",
                "Yakobi doimiysi qanday fizik ma'noga ega?", "Nima uchun L1, L2, L3 beqaror?", "Kosmik apparatlar L2 nuqtasiga nima uchun joylashtiriladi?"],
@@ -562,7 +611,7 @@ for e in (0.1, 0.5, 0.9, 0.99):
 )
 
 A9 = dict(
-    n=9, tn=['TN4', 'TN8'], tools="SciPy (optimize, special, signal), NumPy, Matplotlib",
+    n=9, tn=['TN4', 'TN8'], tools="SciPy (optimize, special, signal), NumPy, Matplotlib; haqiqiy spektr: astroquery.sdss (SDSS DR17)",
     goal="SciPy curve_fit yordamida spektral chiziqlarga Gauss, Lorens va Foygt profillarini moslash, kontinuumni normallashtirish, qoldiqlarni tahlil qilish, modellarni χ² va AIC bilan taqqoslash hamda Doppler siljishidan radial tezlikni aniqlash.",
     theory=r"""<p>Ish tartibi: (1) kontinuumni chiziqsiz sohalarga past darajali polinom moslab normallashtirish; (2) model funksiyasini yozish; (3) boshlang'ich qiymatlar \(p_0\) va chegaralar (bounds); (4) <code>curve_fit(..., sigma, absolute_sigma=True)</code>; (5) qoldiqlar va \(\chi^2_\nu\); (6) modellarni taqqoslash: \(\text{AIC}=\chi^2+2k\) (k — parametrlar soni) — kichigi afzal.</p>
 <p>Foygt profili Gauss va Lorens profillarining o'ramasi: <code>scipy.special.voigt_profile(x, sigma, gamma)</code>. Ekvivalent kenglik: Gauss uchun \(W=d\sigma\sqrt{2\pi}\).</p>""",
@@ -606,6 +655,28 @@ fig, (a1, a2) = plt.subplots(2, 1, figsize=(7, 5), sharex=True, gridspec_kw={"he
 a1.errorbar(lam, flux, 0.01, fmt=".", ms=3, alpha=0.5); a1.plot(lam, V(lam, *p), "r")
 a2.plot(lam, (flux - V(lam, *p)) / 0.01, "."); a2.axhline(0, c="k"); a2.set(xlabel="λ (nm)", ylabel="qoldiq/σ")
 fig.savefig("voigt.png", dpi=150)
+'''),
+           dict(title="Haqiqiy SDSS spektri: Hα chizig'iga Gauss moslash (internet)", text="SDSS DR17 dan yorqin A sinfli yulduz spektri olinadi (to'lqin uzunligi vakuumda, loglam = lg λ [Å]). Kontinuum normallanib, Hα ga Gauss moslanadi va radial tezlik SDSS ning o'z qizil siljishi bilan solishtiriladi.", net=True, code=r'''
+# !pip install astroquery
+import numpy as np, matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+from astroquery.sdss import SDSS
+q = ("SELECT TOP 1 plate, mjd, fiberID, z, subClass FROM SpecObj "
+     "WHERE class = 'STAR' AND subClass LIKE 'A0%' AND snMedian > 30 ORDER BY snMedian DESC")
+m = SDSS.query_sql(q, data_release=17); print(m)
+sp = SDSS.get_spectra(matches=m, data_release=17)[0]
+d = sp[1].data; lam = 10**d["loglam"]; flux = d["flux"]; ivar = d["ivar"]
+L0 = 6564.61                                            # Hα, vakuumdagi to'lqin uzunligi (Å)
+w = (lam > L0 - 80) & (lam < L0 + 80) & (ivar > 0)
+x, y, s = lam[w], flux[w], 1 / np.sqrt(ivar[w])
+cont = np.abs(x - L0) > 40                              # chiziqsiz qanotlar — kontinuum
+c = np.polyval(np.polyfit(x[cont], y[cont], 1), x); y, s = y / c, s / c
+G = lambda x, lc, dd, sg: 1 - dd * np.exp(-(x - lc)**2 / (2 * sg**2))
+p, C = curve_fit(G, x, y, p0=[L0, 0.5, 10], sigma=s, absolute_sigma=True)
+v = 299792.458 * (p[0] - L0) / L0; dv = 299792.458 * np.sqrt(C[0, 0]) / L0
+print(f"Hα markazi = {p[0]:.2f} ± {np.sqrt(C[0, 0]):.2f} Å, v_r = {v:.1f} ± {dv:.1f} km/s; SDSS: cz = {299792.458 * m['z'][0]:.1f} km/s")
+plt.errorbar(x, y, s, fmt=".", ms=2, alpha=0.4); plt.plot(x, G(x, *p), "r"); plt.xlabel("λ, vakuum (Å)"); plt.ylabel("normallangan oqim")
+plt.savefig("sdss_halpha.png", dpi=150)
 ''')],
     questions=["Kontinuum nima uchun chiziqsiz sohalardan baholanadi?", "absolute_sigma=True nimani o'zgartiradi?", "AIC qanday ishlatiladi?",
                "Foygt profili qachon kerak?", "Qoldiqlardagi tizimli naqsh nimani bildiradi?", "Radial tezlik xatosi S/N ga qanday bog'liq?"],
@@ -848,7 +919,7 @@ p = pl.parallax[m].values; rng = np.random.default_rng(0)
 boot = np.array([rng.choice(p, p.size).mean() for _ in range(10_000)])
 print(f"N = {{p.size}}, o'rtacha = {{p.mean():.4f}}, bootstrap σ = {{boot.std():.4f}}, analitik σ/√N = {{p.std(ddof=1) / np.sqrt(p.size):.4f}} mas")
 '''),
-           dict(title="emcee: davr–yorqinlik bog'lanishi (ixtiyoriy)", text="!pip install emcee corner", net=True, code=r'''
+           dict(title="emcee: davr–yorqinlik bog'lanishi (ixtiyoriy)", text="emcee internet talab qilmaydi, faqat o'rnatish kerak: <code>pip install emcee corner</code> (Colab daftarida birinchi katakda bor).", code=r'''
 import numpy as np, emcee
 rng = np.random.default_rng(42)
 x = rng.uniform(0.4, 1.8, 24); s = 0.15; y = -2.43 * (x - 1) - 4.05 + rng.normal(0, s, x.size)
@@ -869,7 +940,7 @@ for nom, c in zip("ab", ch.T):
 )
 
 A14 = dict(
-    n=14, tn=['TN2', 'TN3', 'TN7'], tools="Pandas, urllib (TAP), Astroquery (SIMBAD, Gaia, NASA Exoplanet Archive)",
+    n=14, tn=['TN2', 'TN3', 'TN7'], tools="Pandas, urllib (TAP), Astroquery (SDSS SkyServer, SIMBAD, Gaia, NASA Exoplanet Archive)",
     goal="NASA Exoplanet Archive va SIMBAD bazalariga ADQL/SQL so'rovlarini yuborish, natijalarni Pandas'da filtrlash va guruhlash, lokal katalog bilan SQL so'rovlarining Pandas ekvivalentlarini yozish hamda so'rovlarni takrorlanuvchan saqlash.",
     theory=r"""<p>Har bir SQL amali Pandas'da ekvivalentga ega: <code>WHERE</code> → mantiqiy maska yoki <code>query()</code>; <code>ORDER BY</code> → <code>sort_values()</code>; <code>GROUP BY … COUNT(*)</code> → <code>groupby().size()</code>; <code>JOIN</code> → <code>merge()</code>; <code>TOP N</code> → <code>head(N)</code>. Arxivga so'rov TAP xizmati orqali yuboriladi; natija CSV yoki VOTable ko'rinishida olinadi.</p>
 <p>Ma'lumotlar bazasi bilan ishlash odobi: avval kichik so'rov (<code>TOP 10</code>), faqat kerakli ustunlar, katta so'rovlar asinxron; so'rov matni, sana va natija fayli birga saqlanadi.</p>""",
@@ -897,7 +968,7 @@ q = "SELECT discoverymethod, COUNT(*) AS n FROM pscomppars GROUP BY discoverymet
 url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?" + urllib.parse.urlencode({"query": q, "format": "csv"})
 df = pd.read_csv(url); print(df.head(8).to_string(index=False))
 df.to_csv("usullar.csv", index=False)
-json.dump({"query": q, "service": url.split("?")[0], "date": datetime.datetime.utcnow().isoformat()}, open("usullar.json", "w"))
+json.dump({"query": q, "service": url.split("?")[0], "date": datetime.datetime.now(datetime.timezone.utc).isoformat()}, open("usullar.json", "w"))
 '''),
            dict(title="Astroquery: SIMBAD va Gaia (internet)", text="pip install astroquery", net=True, code=r'''
 from astroquery.simbad import Simbad
@@ -907,6 +978,21 @@ print(s.query_region("M45", radius="1d")[:5])
 job = Gaia.launch_job("SELECT TOP 10 source_id, ra, dec, parallax, phot_g_mean_mag FROM gaiadr3.gaia_source "
                       "WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 56.75, 24.12, 0.2)) ORDER BY phot_g_mean_mag")
 print(job.get_results())
+'''),
+           dict(title="SDSS SkyServer: galaktikalar fotometriyasi va qizil siljishi (internet)", text="SDSS DR17 jadvallari: PhotoObj (ugriz fotometriya) va SpecObj (spektral qizil siljish) bestObjID bo'yicha JOIN qilinadi. u − r = 2,22 chegarasi (Strateva va boshq., 2001) galaktikalarni «qizil» va «ko'k» turlarga ajratadi (12-ma'ruza).", net=True, code=r'''
+# !pip install astroquery
+import numpy as np, matplotlib.pyplot as plt
+from astroquery.sdss import SDSS
+q = """SELECT TOP 5000 p.objID, p.ra, p.dec, p.modelMag_u AS u, p.modelMag_r AS r, s.z
+FROM PhotoObj AS p JOIN SpecObj AS s ON s.bestObjID = p.objID
+WHERE s.class = 'GALAXY' AND s.zWarning = 0 AND s.z BETWEEN 0.02 AND 0.1 AND p.modelMag_r < 17.7"""
+t = SDSS.query_sql(q, data_release=17).to_pandas()
+t["u_r"] = t.u - t.r
+qizil = (t.u_r > 2.22).mean()
+print(len(t), "ta galaktika; qizil (u − r > 2,22) ulushi:", round(qizil, 3))
+print(t.groupby(t.u_r > 2.22)["z"].describe()[["count", "mean", "50%"]])
+plt.hist(t.u_r, bins=60, range=(0.5, 3.5)); plt.axvline(2.22, c="r"); plt.xlabel("u − r"); plt.ylabel("soni")
+plt.savefig("sdss_rang.png", dpi=150)
 ''')],
     questions=["SQL amallarining Pandas ekvivalentlarini sanang.", "TAP va Astroquery orasidagi bog'liqlik qanday?", "Asinxron so'rov qachon kerak?",
                "So'rovni takrorlanuvchan saqlash uchun nimalar yoziladi?", "pscomppars va ps jadvallari qanday farqlanadi?", "Nima uchun RV sayyoralarining radiusi «baholangan» deyiladi?"],
@@ -918,7 +1004,7 @@ A15 = dict(
     theory=r"""<p>Loyiha bosqichlari: (1) masalani qo'yish va farazlar (ikki jism, Yer aylanishi, atmosfera hisobga olinmaydi); (2) model: aylana yoki elliptik orbita, \(T=2\pi\sqrt{a^3/\mu_\oplus}\), \(\mu_\oplus=398\,600{,}44\) km³/s²; (3) sonli integratsiya yoki analitik Kepler yechimi; (4) koordinatalar: inersial → Yer bilan aylanuvchi (yulduz vaqti) → kenglik/uzunlik; (5) kuzatuvchidan balandlik burchagi; (6) tekshiruv (energiya, davr); (7) avtomatik hisobot. Haqiqiy yo'ldoshlar uchun ikki qatorli elementlar (TLE) va SGP4 modeli, asteroidlar uchun JPL Horizons efemeridalari ishlatiladi.</p>
 <p>Hisobot avtomatlashtirish: <code>matplotlib.backends.backend_pdf.PdfPages</code> bilan ko'p sahifali PDF, yoki Jupyter daftarini <code>jupyter nbconvert --to html</code> bilan HTML ga o'tkazish; parametrlar fayl boshida beriladi — ularni o'zgartirib, butun hisobotni bir buyruq bilan qayta yaratish mumkin.</p>""",
     worked=[("XKS (ISS): h = 420 km. Orbita radiusi, davri, tezligi va sutkadagi aylanishlar soni?", "a = 6798 km, T ≈ 92,97 daqiqa, v ≈ 7,66 km/s, ~15,5 aylanish/sutka; iz har aylanishda ≈ 23,3° g'arbga siljiydi."),
-            ("Geostatsionar orbita (h = 35 786 km) uchun davr va izning siljishi?", "T ≈ 1436 daqiqa (yulduz sutkasi), siljish ≈ 360° — yo'ldosh osmonda «qotib» turadi."),
+            ("Geostatsionar orbita (h = 35 786 km) uchun davr va izning siljishi?", "T ≈ 1436 daqiqa (yulduz sutkasi), Yer bilan birga aylanadi, shuning uchun iz bir nuqtada qoladi (g'arbga siljish ≈ 0°) — yo'ldosh osmonda «qotib» turadi."),
             ("(1) Ceres: a = 2,77 a.b., e = 0,0785. Davr, perigeliy va afeliy?", "T ≈ 4,61 yil, q ≈ 2,55 a.b., Q ≈ 2,99 a.b.")],
     tasks=[("Loyiha variantini tanlang: (a) XKS ning Qo'qondan ko'rinishi; (b) Molniya orbitasi; (c) GPS sun'iy yo'ldoshi; (d) Ceres yoki Vesta orbitasi va qarama-qarshi turishi; (e) Apophis asteroidining 2029-yilgi yaqinlashuvi (JPL Horizons).", "Variant o'qituvchi bilan kelishiladi."),
            ("Modelni tekshiring: davr formulasi va sonli integratsiya natijasi 10⁻⁶ aniqlikda mos kelsin.", "Energiya saqlanishi ham tekshiriladi."),
@@ -960,7 +1046,7 @@ lat, lon = np.degrees(np.arcsin(z / a)), np.degrees(np.arctan2(ye, xe))
 with PdfPages("hisobot.pdf") as pdf:
     fig = plt.figure(figsize=(8.3, 5.8)); fig.text(0.1, 0.9, f"Yakuniy loyiha: {PARAM['nom']}", fontsize=16)
     rows = [("Balandlik h", f"{PARAM['h']:.0f} km"), ("Og'ish i", f"{PARAM['inc']:.1f}°"), ("Davr T", f"{T / 60:.2f} daqiqa"),
-            ("Tezlik v", f"{np.sqrt(MU / a):.3f} km/s"), ("Iz siljishi", f"{360 * T / TSID:.2f}°/aylanish"), ("Sana", datetime.date.today().isoformat())]
+            ("Tezlik v", f"{np.sqrt(MU / a):.3f} km/s"), ("Iz siljishi", f"{(360 * T / TSID + 180) % 360 - 180:.2f}°/aylanish"), ("Sana", datetime.date.today().isoformat())]
     for k, (a1, b1) in enumerate(rows): fig.text(0.1, 0.78 - 0.07 * k, f"{a1}: {b1}", fontsize=12)
     pdf.savefig(fig); plt.close(fig)
     fig, ax = plt.subplots(figsize=(8.3, 4.5))

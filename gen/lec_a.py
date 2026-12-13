@@ -33,7 +33,7 @@ L1 = dict(
 </ul>
 <p>Muhitni o'rnatishning ikki qulay yo'li bor. Birinchisi — <b>Miniconda</b> yoki Anaconda: alohida virtual muhit yaratiladi va kerakli paketlar o'rnatiladi. Ikkinchisi — <b>Google Colab</b>: brauzerda ishlaydigan bepul Jupyter muhiti, o'rnatish talab qilinmaydi. Ilmiy natija takrorlanuvchan bo'lishi uchun Python va paketlar versiyalari, ma'lumot manbasi va tasodifiy sonlar generatorining boshlang'ich qiymati (seed) albatta qayd etiladi.</p>
 <h3>1.4. Suzuvchi nuqtali sonlar va mashina epsiloni</h3>
-<p>Kompyuter haqiqiy sonlarni IEEE 754 standarti bo'yicha cheklangan ikkilik razryadlarda saqlaydi. Ikkilangan aniqlikdagi <code>float64</code> sonida 1 ta ishora, 11 ta tartib va 52 ta mantissa biti bor: bu 15–16 ta o'nli raqam aniqligini va taxminan \(10^{-308}\) dan \(10^{308}\) gacha diapazonni beradi. Birga qo'shilganda undan farq qiladigan eng kichik son mashina epsiloni deyiladi:</p>
+<p>Kompyuter haqiqiy sonlarni IEEE 754 standarti bo'yicha cheklangan ikkilik razryadlarda saqlaydi. Ikkilangan aniqlikdagi <code>float64</code> sonida 1 ta ishora, 11 ta tartib va 52 ta mantissa biti bor: bu 15–16 ta o'nli raqam aniqligini va taxminan \(10^{-308}\) dan \(10^{308}\) gacha diapazonni beradi. 1 va undan keyingi eng yaqin float soni orasidagi masofa mashina epsiloni deyiladi (1 ga qo'shilganda natijani o'zgartiradigan eng kichik son esa taxminan \(\varepsilon/2\)):</p>
 $$\varepsilon_{\text{mash}} = 2^{-52} \approx 2{,}22\cdot 10^{-16}\quad(\text{float64}),\qquad \varepsilon_{\text{mash}} = 2^{-23}\approx 1{,}19\cdot10^{-7}\quad(\text{float32}).$$
 <p>O'nli kasr 0,1 ikkilik sanoqda cheksiz davriy kasr bo'lgani uchun aniq saqlanmaydi, shu sababli Python'da <code>0.1 + 0.2 == 0.3</code> ifodasi yolg'on qiymat beradi. Haqiqiy sonlarni solishtirishda <code>np.isclose</code> kabi nisbiy xatoga asoslangan funksiyalardan foydalaniladi. Astronomiyada juda katta va juda kichik sonlar uchrashadi (Quyosh massasi \(1{,}989\cdot10^{30}\) kg, gravitatsiya doimiysi \(6{,}674\cdot10^{-11}\) m³·kg⁻¹·s⁻²), shuning uchun toshib ketish va yo'qolib ketishdan saqlanish uchun astronomik birliklar (a.b., yil, M☉), logarifmlar yoki <code>astropy.units</code> ishlatiladi.</p>
 <h3>1.5. Xatolik turlari va sonli hosila</h3>
@@ -97,11 +97,11 @@ h=1e-11  oldinga: 1.17e-06  markaziy: 1.17e-06'''),
           ("Oldinga ayirma formulasining kesish xatosi qadam h ga qanday bog'liq?", ["h ga proporsional", "h² ga proporsional", "1/h ga proporsional", "h ga bog'liq emas"], r"Teylor qatoridan \(E\approx\tfrac{h}{2}|f''|\)."),
           ("float64 da markaziy ayirma uchun optimal qadam taxminan qancha?", [r"\(\varepsilon^{1/3}\sim6\cdot10^{-6}\)", r"\(\varepsilon\sim10^{-16}\)", "0,1", "Qadam qancha kichik bo'lsa, shuncha yaxshi"], r"Kesish \(h^2\) va yaxlitlash \(\varepsilon/h\) hadlarini tenglashtirish \(h\sim\varepsilon^{1/3}\) beradi."),
           ("Qaysi kutubxona astronomik birliklar, koordinatalar va FITS fayllar bilan ishlash uchun mo'ljallangan?", ["Astropy", "Pandas", "Seaborn", "Requests"], "Astropy — astronomiya hamjamiyatining asosiy Python paketi."),
-          ("Virtual muhit (conda env) nima uchun kerak?", ["Loyiha paketlari versiyalarini ajratish va takrorlanuvchanlikni ta'minlash uchun", "Protsessor tezligini oshirish uchun", "Internet trafigini kamaytirish uchun", "Videokartani yoqish uchun"], "Har bir loyiha o'z versiyalari bilan ishlaydi va boshqa loyihalarni buzmaydi."),
-          ("Ikki yaqin sonni ayirishda qimmatli raqamlarning yo'qolishi qanday ataladi?", ["Katastrofik yo'qotish (cancellation)", "Toshib ketish (overflow)", "Kesish xatosi", "Sintaksis xatosi"], "Natijada faqat bir necha ishonchli raqam qoladi."),
-          ("Yorug'lik 1 a.b. masofani taxminan qancha vaqtda bosib o'tadi?", ["≈ 499 s (8 daqiqa 19 s)", "≈ 1,3 s", "≈ 1 soat", "≈ 1 sutka"], r"\(t=1\,\text{a.b.}/c=1{,}496\cdot10^{8}\,\text{km}/(3\cdot10^{5}\,\text{km/s})\approx499\) s."),
-          ("NumPy vektorlashtirishning asosiy afzalligi nimada?", ["Tsikllar kompilyatsiya qilingan C kodida bajariladi va tezlik ortadi", "Xotira cheksiz bo'lib qoladi", "Hamma hisoblar avtomatik float128 da bajariladi", "Grafiklar chiroyli chiqadi"], "Butun massiv ustidagi amallar bir chaqiruvda bajariladi."),
-          ("SI yozgan kodni ilmiy ishda ishlatishdan oldin eng to'g'ri harakat qaysi?", ["Kodni o'qib chiqish, birliklar va oddiy testlar bilan tekshirish", "Darhol topshiriq sifatida topshirish", "Faqat izohlarni o'chirish", "Boshqa SI dan so'rab, tekshirmasdan ishlatish"], "Natija uchun javobgarlik tadqiqotchida qoladi.")],
+          ("Virtual muhit (conda env) nima uchun kerak?", ['Paket versiyalarini ajratish va takrorlanuvchanlik uchun', 'Hisoblarni protsessorning barcha yadrolarida bajarish uchun', 'Paketlarni internetsiz avtomatik yangilab turish uchun', 'Videokarta (GPU) drayverlarini avtomatik yoqish uchun'], "Har bir loyiha o'z versiyalari bilan ishlaydi va boshqa loyihalarni buzmaydi."),
+          ("Ikki yaqin sonni ayirishda qimmatli raqamlarning yo'qolishi qanday ataladi?", ["Katastrofik yo'qotish", 'Toshib ketish', "Kesish xatosi", 'Sintaksis xatosi (SyntaxError)'], "Natijada faqat bir necha ishonchli raqam qoladi."),
+          ("Yorug'lik 1 a.b. masofani taxminan qancha vaqtda bosib o'tadi?", ['≈ 499 s', '≈ 1,3 s', '≈ 3600 s', '≈ 86 400 s'], r"\(t=1\,\text{a.b.}/c=1{,}496\cdot10^{8}\,\text{km}/(3\cdot10^{5}\,\text{km/s})\approx499\) s."),
+          ("NumPy vektorlashtirishning asosiy afzalligi nimada?", ['Tsikl C kodida bajariladi, tezlik ortadi', "Xotira cheksiz bo'lib qoladi", "Hamma hisoblar avtomatik float128 da bajariladi", 'Grafiklar avtomatik ravishda chiroyli chiqadi'], "Butun massiv ustidagi amallar bir chaqiruvda bajariladi."),
+          ("SI yozgan kodni ilmiy ishda ishlatishdan oldin eng to'g'ri harakat qaysi?", ["O'qib, birliklar va testlar bilan tekshirish", "Darhol topshiriq sifatida topshirish", "Faqat izohlarni o'chirish", "Boshqa SI dan so'rab, tekshirmasdan ishlatish"], "Natija uchun javobgarlik tadqiqotchida qoladi.")],
     blitz=["Nima uchun astronomiyada SI birliklari o'rniga ko'pincha a.b., parsek va Quyosh massasi ishlatiladi?",
            "Gaia katalogini «qo'lda» qayta ishlash nega amalda mumkin emas?",
            "Kodning takrorlanuvchanligi uchun qaysi uchta narsani saqlash kerak?",
@@ -189,13 +189,13 @@ masofa = 135.9 pk, masofa moduli = 5.67'''),
     quiz=[("Ikki yulduz kattaliklari farqi 5 ga teng. Ularning oqimlari nisbati qancha?", ["100", "5", "2,512", "10"], r"\(10^{0{,}4\cdot5}=100\) — Pogson shkalasining ta'rifi."),
           ("Gaia parallaksi ϖ = 20 mas bo'lsa, masofa qancha?", ["50 pk", "20 pk", "0,05 pk", "500 pk"], r"\(d=1000/20=50\) pk."),
           ("Masofa moduli formulasi qaysi?", [r"\(m-M=5\lg d-5\)", r"\(m-M=5\lg d+5\)", r"\(m-M=2{,}5\lg d\)", r"\(M-m=\lg d\)"], r"\(d\) parsekda; yutilish bo'lsa \(+A\) qo'shiladi."),
-          ("NumPy'da 'broadcasting' nima?", ["Turli shakldagi massivlarni amal bajarish uchun avtomatik moslashtirish", "Massivni diskka yozish", "Massivni tarmoq orqali yuborish", "Massiv elementlarini saralash"], "Masalan, (N,1) va (1,M) shakllardan (N,M) natija hosil bo'ladi."),
+          ("NumPy'da 'broadcasting' nima?", ['Turli shakldagi massivlarni moslashtirish', 'Massivni .npy formatida diskka yozish', 'Massivni tarmoq orqali boshqa jarayonga yuborish', "Massiv elementlarini o'sish tartibida saralash"], "Masalan, (N,1) va (1,M) shakllardan (N,M) natija hosil bo'ladi."),
           ("Pandas'da ikki katalogni umumiy source_id bo'yicha birlashtiruvchi funksiya qaysi?", ["merge()", "groupby()", "describe()", "dropna()"], "merge — SQL dagi JOIN ga o'xshaydi."),
           ("Gaia'da astrometrik yechim sifatini ko'rsatuvchi ko'rsatkich qaysi?", ["RUWE", "BP − RP", "phot_g_mean_mag", "source_id"], "RUWE ≈ 1 yaxshi yechim; > 1,4 ko'pincha qo'shaloq yulduz yoki muammoli yechimni bildiradi."),
           ("μ = 1″/yil, d = 10 pk bo'lsa, tangensial tezlik taxminan qancha?", ["47,4 km/s", "4,74 km/s", "474 km/s", "10 km/s"], r"\(v_t=4{,}74\cdot1\cdot10=47{,}4\) km/s."),
           ("np.nanmean([1, np.nan, 3]) natijasi qanday?", ["2,0", "nan", "1,33", "4,0"], "NaN e'tiborga olinmaydi: (1 + 3)/2 = 2."),
           ("Chetga chiqqan nuqtalarga eng chidamli markaziy baho qaysi?", ["Mediana", "O'rtacha arifmetik", "Maksimum", "Yig'indi"], "Mediana yagona katta xatoga deyarli sezgir emas."),
-          ("Nima uchun har bir filtr hisobotda qayd etiladi?", ["Natijani boshqalar takrorlay olishi uchun", "Fayl hajmini kamaytirish uchun", "Grafik chiroyli chiqishi uchun", "Bu majburiy emas"], "Takrorlanuvchanlik — ilmiy usulning asosi.")],
+          ("Nima uchun har bir filtr hisobotda qayd etiladi?", ["Natijani boshqalar takrorlay olishi uchun", "Fayl hajmini kamaytirish uchun", 'Grafiklar chiroyli va aniq chiqishi uchun', 'Bu majburiy emas, faqat odat'], "Takrorlanuvchanlik — ilmiy usulning asosi.")],
     blitz=["Parallaks qanday o'lchanadi va nima uchun yaqin yulduzlar uchun katta?",
            "Pogson shkalasida 1 kattalik farqi necha marta oqim farqiga teng?",
            "Mantiqiy maska nima va u qanday hosil qilinadi?",
@@ -234,7 +234,7 @@ $$T\approx4600\,\text{K}\left(\frac{1}{0{,}92\,(B-V)+1{,}7}+\frac{1}{0{,}92\,(B-
         title="Ishlangan misol: rangdan harorat va yorqinlik",
         cond=r"Quyoshning rang ko'rsatkichi \(B-V=0{,}65\). Ballesteros formulasi bilan haroratini baholang. Sirius A uchun \(R=1{,}711\,R_\odot\), \(T=9940\) K: yorqinligini va bolometrik kattaligini toping.",
         sol=r"""<p>\(T\approx4600\left(\frac{1}{0{,}598+1{,}7}+\frac{1}{0{,}598+0{,}62}\right)=4600\,(0{,}4352+0{,}8210)\approx5778\) K — haqiqiy 5772 K ga juda yaqin.</p>
-<p>\(L/L_\odot=1{,}711^{2}\,(9940/5772)^{4}=2{,}928\cdot8{,}795\approx25{,}7\); \(M_{\text{bol}}=4{,}74-2{,}5\lg25{,}7\approx1{,}23\).</p>""",
+<p>\(L/L_\odot=1{,}711^{2}\,(9940/5772)^{4}=2{,}928\cdot8{,}795\approx25{,}7\); \(M_{\text{bol}}=4{,}74-2{,}5\lg25{,}7\approx1{,}21\).</p>""",
         check="Vin qonuni: Quyosh uchun λ_max = 2,898·10⁶ nm·K / 5772 K ≈ 502 nm — ko'rinadigan diapazonning yashil qismi."),
     code=dict(title="Gaia DR3 asosida rang–kattalik diagrammasi", src=r'''
 import numpy as np, pandas as pd
@@ -275,7 +275,7 @@ print(len(df), "ta yulduz; oq mittilar (wd_prob > 0,5):", (df.wd_prob > 0.5).sum
               ("«HR diagrammada yulduz o'z hayoti davomida chiziq bo'ylab siljiydi.»", "Bosh ketma-ketlik — evolyutsiya yo'li emas, turli massali yulduzlar ketma-ketligi; yulduz uzoq vaqt bir nuqtada turadi."),
               ("«Ko'rinma kattalik bilan HR diagramma chizish mumkin.»", "Turli masofadagi yulduzlar uchun mutlaq kattalik (yoki yorqinlik) kerak; aks holda diagramma yoyilib ketadi."),
               ("«Rasmni ekrandagi ko'rinishda saqlash yetarli.»", "Nashr uchun vektor format yoki 300 dpi va o'qiladigan shrift kerak.")],
-    quiz=[("Yulduz kattaligi o'qi grafikda odatda qanday chiziladi?", ["Teskari (yorqin yulduzlar yuqorida)", "Logarifmik", "Gorizontal", "Faqat musbat qiymatlar bilan"], "Kattalik kamaygan sari yulduz yorqinlashadi."),
+    quiz=[("Yulduz kattaligi o'qi grafikda odatda qanday chiziladi?", ['Teskari (yorqinlar yuqorida)', "Logarifmik", "Gorizontal", "Faqat musbat qiymatlar bilan"], "Kattalik kamaygan sari yulduz yorqinlashadi."),
           ("Stefan–Bolsman qonuni bo'yicha radius 2 marta, harorat 2 marta ortsa, yorqinlik necha marta ortadi?", ["64", "16", "8", "4"], r"\(2^{2}\cdot2^{4}=64\)."),
           ("HR diagrammaning pastki chap qismida qaysi yulduzlar joylashadi?", ["Oq mittilar", "Qizil gigantlar", "Qizil o'ta gigantlar", "Jigarrang mittilar"], "Issiq, ammo kichik va xira."),
           ("Matplotlib'da tavsiya etiladigan obyektli uslubning boshlanishi qaysi?", ["fig, ax = plt.subplots()", "plt.magic()", "ax = plt.figure().show()", "sns.figure()"], "Figure va Axes obyektlari aniq boshqariladi."),
@@ -283,8 +283,8 @@ print(len(df), "ta yulduz; oq mittilar (wd_prob > 0,5):", (df.wd_prob > 0.5).sum
           ("Seaborn'da ikki o'zgaruvchining birgalikdagi va alohida taqsimotlarini bir rasmda ko'rsatuvchi funksiya qaysi?", ["jointplot", "lineplot", "barplot", "countplot"], "jointplot markazda nuqtali grafik, chetlarda gistogrammalar beradi."),
           ("Gaia uchun mutlaq kattalik formulasi qaysi (ϖ mas da)?", [r"\(M_G=G+5\lg\varpi-10\)", r"\(M_G=G-5\lg\varpi+10\)", r"\(M_G=G+\varpi\)", r"\(M_G=G-2{,}5\lg\varpi\)"], r"\(d=1000/\varpi\) ni masofa moduliga qo'yish orqali olinadi."),
           ("Quyosh uchun Vin qonuni bo'yicha nurlanish maksimumi qayerda?", ["≈ 500 nm", "≈ 100 nm", "≈ 1 mkm", "≈ 2 mm"], r"\(\lambda_{\max}=2{,}898\cdot10^{6}/5772\approx502\) nm."),
-          ("HR diagrammada izoradius chiziqlari nega to'g'ri chiziq?", [r"\(\lg L=2\lg R+4\lg T+\text{const}\) — logarifmda chiziqli bog'lanish", "Yulduzlar shunday joylashgan", "Bu tasodif", "Chunki harorat o'zgarmas"], "Logarifmik koordinatalar darajali qonunni to'g'ri chiziqqa aylantiradi."),
-          ("Nashr uchun grafikni saqlashning eng yaxshi usuli qaysi?", ["Vektor format (PDF/SVG) yoki ≥ 300 dpi", "Ekrandan skrinshot", "72 dpi JPEG", "Faqat Jupyter ichida qoldirish"], "Sifat yo'qolmaydi va masshtablanadi.")],
+          ("HR diagrammada izoradius chiziqlari nega to'g'ri chiziq?", [r"\(\lg L=2\lg R+4\lg T+\text{const}\) — logarifmda chiziqli bog'lanish", "Yulduzlar radiusi haroratga teskari bog'liq", 'Bu kuzatuv tanlanmasining tasodifiy natijasi', "Bir chiziqda harorat o'zgarmas bo'lgani uchun"], "Logarifmik koordinatalar darajali qonunni to'g'ri chiziqqa aylantiradi."),
+          ("Nashr uchun grafikni saqlashning eng yaxshi usuli qaysi?", ['PDF/SVG yoki ≥ 300 dpi', "Ekrandan skrinshot", "72 dpi JPEG", "Faqat Jupyter ichida qoldirish"], "Sifat yo'qolmaydi va masshtablanadi.")],
     blitz=["Nima uchun bosh ketma-ketlik HR diagrammaning eng zich qismi?",
            "Rang ko'rsatkichi nima uchun harorat o'rnini bosa oladi?",
            "Logarifmik shkala qaysi hollarda ishlatiladi?",
@@ -341,13 +341,13 @@ t = Time("2026-11-26 15:00:00", scale="utc")          # 20:00 Toshkent vaqti (UT
 aa = vega.transform_to(AltAz(obstime=t, location=qoqon))
 print(f"h = {aa.alt.deg:.1f}°, A = {aa.az.deg:.1f}°")
 print("JD =", t.jd, "| MJD =", t.mjd, "| TT − UTC =", round((t.tt.mjd - t.mjd) * 86400, 3), "s")
-print("Mahalliy yulduz vaqti:", t.sidereal_time("mean", longitude=qoqon.lon))
+print("Mahalliy yulduz vaqti:", t.sidereal_time("mean", longitude=qoqon.lon).to_string(precision=2))
 print("1 pk =", (1 * u.pc).to(u.lyr).round(3), "=", (1 * u.pc).to(u.au).round(0))
 ''', out='''l = 67.448°, b = 19.237°
 λ = 285.316°, β = 61.733°
 h = 29.3°, A = 297.8°
 JD = 2461371.125 | MJD = 61370.625 | TT − UTC = 69.184 s
-Mahalliy yulduz vaqti: 0h05m58.68070068s
+Mahalliy yulduz vaqti: 0h05m58.68s
 1 pk = 3.262 lyr = 206265.0 AU'''),
     model_intro="Yulduz tanlang yoki koordinatalarni o'zgartiring: barcha tizimlardagi qiymatlar va Qo'qondagi balandlik darhol hisoblanadi.",
     tour=[({"star": "#4", "lst": 18.6, "proj": "#0"}, "Bu osmon sferasining uch o'lchamli modeli ekvatorial koordinatalarda: olam qutbi yuqorida. Tanlangan yulduz Vega. Sariq uzuq chiziq ekliptika, binafsha chiziq galaktik tekislik, yashil aylana esa Qo'qon ufqi."),
@@ -373,8 +373,8 @@ Mahalliy yulduz vaqti: 0h05m58.68070068s
           ("φ = 40,5° kenglikdagi kuzatuvchi uchun Qutb yulduzining balandligi taxminan qancha?", ["≈ 40,5°", "≈ 90°", "≈ 0°", "≈ 49,5°"], "Olam qutbining balandligi geografik kenglikka teng."),
           ("Ekliptikaning ekvatorga og'ishi (J2000) qancha?", ["23,44°", "66,56°", "40,53°", "62,87°"], "ε = 23,4392911°."),
           ("1 parsek taxminan necha yorug'lik yiliga teng?", ["3,26", "1", "206 265", "9,46"], "206 265 — 1 parsekdagi astronomik birliklar soni."),
-          ("Soat burchagi qanday ta'riflanadi?", ["H = S − α (mahalliy yulduz vaqti minus to'g'ri chiqish)", "H = α − δ", "H = h + A", "H = 90° − φ"], "H = 0 bo'lganda yulduz meridianda."),
-          ("Ekzoplaneta tranzitlarini aniq vaqtlashda nima uchun BJD_TDB ishlatiladi?", ["Yerning orbitadagi o'rni tufayli 8,3 daqiqagacha kechikishni yo'qotish uchun", "Kabisa yillarini hisobga olmaslik uchun", "Kuzatuvchi vaqt mintaqasini kiritish uchun", "Teleskop soatini sozlash uchun"], "Baritsentrik vaqt Quyosh tizimi massa markaziga keltiriladi.")],
+          ("Soat burchagi qanday ta'riflanadi?", ["H = S − α (mahalliy yulduz vaqti minus to'g'ri chiqish)", "H = α − S (to'g'ri chiqish minus yulduz vaqti)", "H = A − h (azimut minus balandlik)", "H = 90° − φ (kenglikka qo'shimcha burchak)"], "H = 0 bo'lganda yulduz meridianda."),
+          ("Ekzoplaneta tranzitlarini aniq vaqtlashda nima uchun BJD_TDB ishlatiladi?", ["Yer orbitasi tufayli ≤ 8,3 daqiqalik kechikishni yo'qotish", 'Kabisa yillari va sekundlarini hisobga olmaslik uchun', 'Kuzatuvchining vaqt mintaqasini avtomatik kiritish uchun', 'Teleskop soatini atom soatiga moslab sozlash uchun'], "Baritsentrik vaqt Quyosh tizimi massa markaziga keltiriladi.")],
     blitz=["Nima uchun yulduzlar katalogi gorizontal koordinatalarda berilmaydi?",
            "Ekliptik koordinatalar qaysi jismlar uchun qulay?",
            "Kabisa sekundi nima uchun kiritiladi?",
@@ -459,15 +459,15 @@ print(fits.getheader("kalibrlangan.fits")["EXPTIME"], fits.getdata("kalibrlangan
               ("«Asinh yoki log stretch qilingan tasvirda fotometriya qilish mumkin.»", "Stretch faqat ko'rsatish uchun; o'lchashlar chiziqli, kalibrlangan ma'lumotda bajariladi."),
               ("«Median filtr har doim foydali.»", "U yulduz profillarini buzadi va oqimni o'zgartiradi; aniq fotometriyada ehtiyotkorlik bilan qo'llaniladi.")],
     quiz=[("FITS fayldagi bloklar hajmi qancha?", ["2880 bayt", "1024 bayt", "4096 bayt", "80 bayt"], "80 belgili 36 ta karta = 2880 bayt."),
-          ("BITPIX = −32 nimani bildiradi?", ["32 bitli haqiqiy (float) piksellar", "32 bitli butun sonlar", "Signed 8 bit", "Siqilgan ma'lumot"], "Manfiy qiymat — IEEE suzuvchi nuqtali son."),
+          ("BITPIX = −32 nimani bildiradi?", ["32 bitli haqiqiy (float) piksellar", "32 bitli butun sonlar", '8 bitli ishorali butun sonlar', "Siqilgan (compressed) ma'lumot"], "Manfiy qiymat — IEEE suzuvchi nuqtali son."),
           ("Kalibrlash formulasida flat qanday qo'llaniladi?", ["Normallangan flat'ga bo'linadi", "Flat ayiriladi", "Flat qo'shiladi", "Flat kvadratga ko'tariladi"], "Flat ko'paytuvchi sezgirlik farqini tuzatadi."),
-          ("Master bias nima uchun ko'p kadrlarning medianasi sifatida olinadi?", ["O'qish shovqinini kamaytirish va kosmik nurlarni yo'qotish uchun", "Fayl hajmini kamaytirish uchun", "Rasm chiroyli chiqishi uchun", "WCS ni hisoblash uchun"], "Mediana chetga chiqqan qiymatlarga chidamli."),
+          ("Master bias nima uchun ko'p kadrlarning medianasi sifatida olinadi?", ["Shovqinni kamaytirib, kosmik nurlarni yo'qotish", 'Master kadr fayl hajmini kichraytirish uchun', "Tasvir kontrastini yaxshilab ko'rsatish uchun", 'Kadrning WCS koordinatalarini hisoblash uchun'], "Mediana chetga chiqqan qiymatlarga chidamli."),
           ("Yorqin yulduz uchun S/N qanday yaqinlashadi?", [r"\(\sqrt{N_*}\)", r"\(N_*\)", r"\(N_*^2\)", r"\(1/N_*\)"], "Puasson shovqini ustun keladi."),
           ("Gauss profili uchun FWHM va σ orasidagi bog'lanish?", ["FWHM ≈ 2,355σ", "FWHM = σ", "FWHM = 2σ", "FWHM ≈ 0,4σ"], r"\(2\sqrt{2\ln2}\approx2{,}355\)."),
           ("Kosmik nur izlarini yo'qotishga eng mos filtr qaysi?", ["Median filtr", "Chiziqli kontrast", "Fure filtri bilan kuchaytirish", "Gamma tuzatish"], "Median filtr impulsli shovqinni yaxshi yo'qotadi."),
-          ("WCS kalit so'zlari nima uchun kerak?", ["Piksel koordinatalarini osmon koordinatalariga bog'lash uchun", "Fayl o'lchamini ko'rsatish uchun", "Kuzatuvchi ismini saqlash uchun", "Siqish turini belgilash uchun"], "CTYPE, CRVAL, CRPIX, CD matritsasi."),
+          ("WCS kalit so'zlari nima uchun kerak?", ["Pikselni osmon koordinatalariga bog'lash", "Fayldagi massiv o'lchamlarini ko'rsatish uchun", 'Kuzatuvchi va teleskop nomini saqlash uchun', "Ma'lumot siqish turini belgilash uchun"], "CTYPE, CRVAL, CRPIX, CD matritsasi."),
           ("Astropy'da FITS faylni ochish uchun qaysi funksiya ishlatiladi?", ["fits.open()", "pd.read_fits()", "np.loadfits()", "plt.imread()"], "Kontekst menejeri bilan: with fits.open(fn) as hdul."),
-          ("Fizik qiymat saqlangan butun sondan qanday olinadi?", ["BZERO + BSCALE × saqlangan", "BSCALE − BZERO", "saqlangan / NAXIS", "BITPIX × saqlangan"], "Butun sonli siqilgan ma'lumotlar uchun.")],
+          ("Fizik qiymat saqlangan butun sondan qanday olinadi?", ["BZERO + BSCALE × saqlangan", 'BSCALE × BZERO × saqlangan', "saqlangan / NAXIS", "BITPIX × saqlangan"], "Butun sonli siqilgan ma'lumotlar uchun.")],
     blitz=["Nima uchun astronomiyada JPEG emas, FITS formatidan foydalaniladi?",
            "Dark kadrni qanday sharoitda olish kerak?",
            "Flat kadr qanday olinadi (gumbaz, osmon shafag'i)?",

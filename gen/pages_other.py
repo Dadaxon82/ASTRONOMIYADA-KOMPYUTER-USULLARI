@@ -6,9 +6,12 @@ import html as H
 from pathlib import Path
 
 import common as C
-from common import (SITE, TN, TN_MATRIX, LECTURES, AMALIY, MUSTAQIL, MODEL_NAMES, MODEL_PAGE, MODEL_DATA, LIT, ICON, esc, page, hero, sec, doc,
+from common import (ai_html, quiz, SITE, TN, TN_MATRIX, LECTURES, AMALIY, MUSTAQIL, MODEL_NAMES, MODEL_PAGE, MODEL_DATA, LIT, ICON, esc, page, hero, sec, doc,
                     pager, chips, tn_chips, chip, callout, example, code, quiz, model, table, lit_list, jsonld_course, jsonld_lr, strip_tags)
 import amaliy_data
+from amaliy_extra import AMALIY_EXTRA
+_OUTS_F = Path(__file__).resolve().parent / 'outputs.json'
+OUTS = json.loads(_OUTS_F.read_text(encoding='utf-8')) if _OUTS_F.exists() else {}  # tools/run_examples.py --save
 import other_data as O
 from alifbo import norm_apos, to_new
 
@@ -68,16 +71,26 @@ def amaliy_page(A, LS, prev_, next_):
     steps = ''
     for i, st in enumerate(A['steps']):
         tag = ' <span class="badge a">internet kerak</span>' if st.get('net') else (' <span class="badge v">Manim kerak</span>' if st.get('norun') else '')
-        steps += f'<h3>{i + 1}-qadam. {st["title"]}{tag}</h3><p>{st["text"]}</p>' + code(st['code'], 'python', out=st.get('out'), colab=f'A{n:02d}.ipynb')
+        steps += f'<h3>{i + 1}-qadam. {st["title"]}{tag}</h3><p>{st["text"]}</p>' + code(st['code'], 'python', out=st.get('out') or OUTS.get(f'A{n}.{i + 1}'), colab=f'A{n:02d}.ipynb')
     s6 = sec('kod', "Kompyuterda modellashtirish (Jupyter / Colab)", f'<p class="btn-row"><a class="primary" href="{SITE["colab"]}A{n:02d}.ipynb" target="_blank" rel="noopener">Google Colab’da ochish</a>'
              f'<a class="secondary" href="notebooks/A{n:02d}.ipynb" download>.ipynb faylini yuklab olish</a></p>' + steps, 6)
     q = ''.join(f'<li>{x}</li>' for x in A['questions'])
     s7 = sec('savollar', "Nazorat savollari", f'<ol>{q}</ol>', 7)
     s8 = sec('baho', "Darsdagi faollikni baholash (JN tarkibida)", '<p>Amaliy mashg\'ulotdagi ish joriy nazoratning «Astronomik masalalarni tahlil qilish va yechish modelini tuzish» mezoni (20 ball) bo\'yicha baholanadi. Har bir mashg\'ulot 20 ballik shkala bo\'yicha baholanib, semestr oxirida o\'rtachasi olinadi.</p>'
              + table(["Mezon", "Talab", "Ball"], [list(r) for r in RUBRIC_DF], center=(2,)) + '<p class="muted" style="font-size:.85rem">Batafsil rubrika: <a href="baholash.html#jn">baholash sahifasi</a>. Rasmiy baholar HEMIS tizimida qayd etiladi.</p>', 8)
+    X = AMALIY_EXTRA[n]
+    s9 = sec('si', "Sun'iy intellekt bilan ishlash topshirig'i", ai_html(X['ai'], f'a{n}'), 9)
+    s10 = sec('test', "Nazorat testi (5 savol, o'z-o'zini tekshirish)", quiz(f'a{n}', X['quiz']), 10)
+    tp = [("0–10", "Kirish", f"Nazorat savoli: «{strip_tags(A['questions'][0])}»; M{lec} bilan bog'lash, maqsad va natija shakli"),
+          ("10–25", "Ishlangan masalalar", f"3-bo'lim, doskada: «{strip_tags(A['worked'][0][0])[:110]}» va boshqalar"),
+          ("25–50", "Kompyuterda", f"6-bo'lim, Colab: {'; '.join(strip_tags(st['title']) for st in A['steps'][:3])}"),
+          ("50–62", "Mustaqil yechish", f"4-bo'lim: talabalar juftlikda masalalarni yechadi, javob «Javob» tugmasi bilan tekshiriladi"),
+          ("62–70", "Model va SI", f"5-bo'lim: «{MODEL_NAMES[mkey]}» modelida natijani tekshirish; 9-bo'lim: SI promptini tekshirish ro'yxati bo'yicha baholash"),
+          ("70–80", "Yakun", "Nazorat testi (10-bo'lim), daftarni «Restart & Run All» bilan tekshirib topshirish, rubrika bo'yicha baholash (8-bo'lim)")]
+    s11 = sec('oqituvchi', "O'qituvchi uchun: 80 daqiqalik dars rejasi", table(["Vaqt (daq.)", "Bosqich", "Faoliyat"], tp) + '<p class="muted">Batafsil: <a href="oqituvchi.html">o\'qituvchi qo\'llanmasi</a>.</p>', None, 'teacher-note')
     toc = [('maqsad', "Maqsad"), ('nazariy', "Nazariy asos"), ('ishlangan', "Ishlangan masalalar"), ('mustaqil', "Mustaqil masalalar"), ('model', "3D interaktiv model"),
-           ('kod', "Jupyter / Colab"), ('savollar', "Nazorat savollari"), ('baho', "Baholash")]
-    body = h + tnrow + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8, pager(prev_, next_))
+           ('kod', "Jupyter / Colab"), ('savollar', "Nazorat savollari"), ('baho', "Baholash"), ('si', "SI bilan ishlash"), ('test', "Nazorat testi"), ('oqituvchi', "O'qituvchi uchun")]
+    body = h + tnrow + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9 + s10 + s11, pager(prev_, next_))
     return page(f"A{n}: {title} — {SITE['title']}", A['goal'], body, active='index.html#amaliy', sims=True, data=data_for([mkey]),
                 jsonld=jsonld_lr(f"A{n}: {title}", strip_tags(A['goal']), f'amaliy{n}.html', kind='Practice'))
 
@@ -108,7 +121,7 @@ def build_index(write, LS):
                  f'<div class="btn-row"><a class="primary" href="lecture1.html">1-ma\'ruzadan boshlash</a><a class="secondary" href="annotatsiya.html">Darslik haqida</a><a class="secondary" href="baholash.html">Baholash tizimi</a></div></div></div>'
                  '<div class="hero-cards">'
                  + ''.join(f'<a class="hero-card" href="{h}"><div class="k">{k}</div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{ico[i]}</svg>'
-                           f'<h3>{t}</h3><p>{d}</p></a>' for k, t, d, h, i in [
+                           f'<h2>{t}</h2><p>{d}</p></a>' for k, t, d, h, i in [
                      ("01", "15 ta ma'ruza", "30 soat: nazariya, ishlangan misol, Python kodi, ovozli o'qish va 10 savolli test.", "#maruzalar", 'book'),
                      ("02", "15 ta amaliy", "30 soat: masalalar, javoblar va har biri uchun Google Colab daftari.", "#amaliy", 'laptop'),
                      ("03", "30 ta mustaqil ish", "90 soat: topshiriqlar, taqdimot talablari va 8 ta keys-stadi.", "mustaqil.html", 'task'),
@@ -208,7 +221,13 @@ def build_annotatsiya(write, LS):
         for t in A['tn']:
             where[t].append(f'<a href="amaliy{A["n"]}.html">A{A["n"]}</a>')
     tn_rows = [[f'<span class="tn">{t}</span>', ("Bilim: " if int(t[2:]) <= 6 else "Ko'nikma: ") + TN[t] + ";", ', '.join(where[t])] for t in TN]
-    s5 = sec('tn', "Ta'lim natijalari (TN1–TN10)", table(["Kod", "Ta'lim natijasi", "Qaysi mavzularda shakllanadi"], tn_rows), 5)
+    komp = ("<h3>Umumiy kompetensiyalar (QF-EHEA, Dublin deskriptorlari)</h3>"
+            "<p>TN1–TN10 fan dasturidagi bilim va ko'nikmalardir. Ular bilan birga darslik quyidagi kompetensiyalarni shakllantiradi va baholaydi:</p>"
+            + table(["Kod", "Kompetensiya", "Qayerda shakllanadi va baholanadi"], [
+                ["K1", "Mustaqil ilmiy xulosa: hisoblash natijasining ishonchliligini (xato, noaniqlik, model cheklovi) baholab, asoslangan xulosa chiqara olish", "Ishlangan misollar, «tipik xatolar», A13 (Monte-Karlo), YaN keysi"],
+                ["K2", "Kommunikatsiya: natijalarni grafik, jadval va qisqa hisobot ko'rinishida mutaxassis va nomutaxassisga tushuntira olish", "1-MT taqdimoti va himoyasi, A15 avtomatik hisobot"],
+                ["K3", "O'rganish ko'nikmasi va akademik halollik: hujjatlar va SI vositalaridan mas'uliyat bilan foydalanib, yangi kutubxonani mustaqil o'zlashtira olish", "Har mavzudagi SI topshirig'i, 2-MT keys-stadi, <a href=\"mustaqil.html#halollik\">halollik qoidalari</a>"]]))
+    s5 = sec('tn', "Ta'lim natijalari (TN1–TN10)", table(["Kod", "Ta'lim natijasi", "Qaysi mavzularda shakllanadi"], tn_rows) + komp, 5)
     s6 = sec('std', "Xalqaro ta'lim talablariga muvofiqlik", '<p>Darslik quyidagi xalqaro hujjatlar va amaliyotlar talablarini hisobga olgan holda tuzilgan:</p>'
              + table(["Standart / hujjat", "Darslikda qanday aks etgan", "Qayerda"], [list(r) for r in O.STANDARDS]), 6)
     lec_li = ''.join(f'<li><a href="lecture{n}.html">{n}-ma\'ruza. {full}</a></li>' for n, _, full, *_ in LECTURES)
@@ -224,8 +243,14 @@ def build_annotatsiya(write, LS):
            "<li><b>Til va alifbo.</b> Yuqoridagi UZ/RU/EN tugmalari sahifani tarjima qiladi (Google Translate); «O‘» tugmasi lotin alifbosining 1995-yilgi va yangi shakllari orasida almashtiradi.</li>"
            "<li><b>Kun/tun rejimi</b> va chop etish uchun maxsus uslub mavjud; sayt internetsiz ham ochiladi (formulalar mahalliy KaTeX bilan).</li></ul>")
     s8 = sec('foyd', "Foydalanish tavsiyalari", use, 8)
-    toc = [('bib', "Bibliografik ma'lumot"), ('ann', "Annotatsiya"), ('soz', "So'z boshi"), ('fan', "Fan ma'lumotlari"), ('tn', "Ta'lim natijalari"), ('std', "Xalqaro talablar"), ('mund', "Mundarija"), ('foyd', "Foydalanish")]
-    body = h + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8, pager(('index.html', "Bosh sahifa", "Darslik tuzilishi"), ('lecture1.html', "1-ma'ruza", LECTURES[0][1])))
+    acc = ("<p>Darslik <b>WCAG 2.1 AA</b> darajasiga moslab tuzilgan va axe-core bilan avtomatik tekshirilgan: matn kontrasti kamida 4,5:1, barcha boshqaruvlar klaviatura bilan ishlaydi, kod bloklariga Tab bilan o'tish mumkin, "
+           "harakatni kamaytirish (<code>prefers-reduced-motion</code>) sozlamasi hisobga olinadi, matnni o'zbekcha ovozli tinglash mumkin.</p>"
+           "<p><b>Ma'lum cheklovlar.</b> 3D interaktiv modellar (canvas) ekran o'qish dasturlari uchun to'liq ochiq emas — ularning mazmuni sahifa matnida va ovozli namoyishda bayon qilingan; "
+           "RU/EN tarjimasi Google Translate orqali avtomatik bajariladi; ovozli o'qish sun'iy ovoz bilan tayyorlangan.</p>"
+           "<p><b>Fikr-mulohaza.</b> Foydalanishda qiyinchilik bo'lsa, <a href=\"index.html#muallif\">muallifga</a> yoki kafedraga murojaat qiling — muammo keyingi tahrirda tuzatiladi. Bayonot sanasi: 2026-yil dekabr.</p>")
+    s9 = sec('imkon', "Foydalanish imkoniyati bayonoti", acc, 9)
+    toc = [('bib', "Bibliografik ma'lumot"), ('ann', "Annotatsiya"), ('soz', "So'z boshi"), ('fan', "Fan ma'lumotlari"), ('tn', "Ta'lim natijalari"), ('std', "Xalqaro talablar"), ('mund', "Mundarija"), ('foyd', "Foydalanish"), ('imkon', "Foydalanish imkoniyati")]
+    body = h + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9, pager(('index.html', "Bosh sahifa", "Darslik tuzilishi"), ('lecture1.html', "1-ma'ruza", LECTURES[0][1])))
     write('annotatsiya.html', page(f"Annotatsiya va mundarija — {SITE['title']}", O.ANN_UZ, body, active='annotatsiya.html'))
 
 
@@ -286,7 +311,7 @@ def build_mustaqil(write, LS):
 # ---------------- Baholash ----------------
 def build_baholash(write, LS):
     h = hero([("Bosh sahifa", 'index.html'), ("Baholash", None)], "Baholash", "Talaba bilimini baholash mezonlari",
-             chips([("JN 30 / saralash 18", 'c'), ("ON 20 / saralash 12", 'v'), ("YaN 50 / saralash 30", 'a'), ("Jami 100 ball", 'g')]))
+             chips([("JN 30 / saralash 18", 'c'), ("ON 20 / saralash 12", 'v'), ("YaN 50 / saralash 30", 'a'), ("Jami 100 ball", 'g')]), read="tartib,matritsa,jn,on,yn,baho,ects,apel")
     gen = ("<p>Fan bo'yicha talabalarning o'zlashtirish darajasini baholash 100 ballik tizimda amalga oshiriladi va uchta asosiy bosqichni qamrab oladi: joriy nazorat (maksimal 30 ball), oraliq nazorat (maksimal 20 ball) va yakuniy nazorat (maksimal 50 ball). "
            "Talaba har bir nazorat turidan muvaffaqiyatli o'tishi uchun ajratilgan maksimal ballning kamida 60 % ini, ya'ni tegishli saralash ballarini (JN uchun 18, ON uchun 12, YaN uchun 30 ball) to'plashi shart.</p>"
            "<p>Joriy nazoratda mustaqil ta'lim topshiriqlari (taqdimot himoyasi va keys-stadi tahlili) hamda darsdagi faollik (astronomik masalalarni algoritmik tahlil qilish va kompyuter modelini tuzish) baholanadi. Oraliq nazorat yozma ish yoki test shaklida, yakuniy nazorat esa yozma ish yoki loyiha himoyasi orqali o'tkaziladi.</p>"
@@ -303,7 +328,8 @@ def build_baholash(write, LS):
         rows.append([f'<span class="tn">{t}</span>', f'{TN[t]}<br><span class="muted" style="font-size:.82rem">Vosita: {vos}.</span>']
                     + [f'<span class="{"plus" if c == "+" else "minus"}">{"+" if c == "+" else "—"}</span>' for c in m])
     s2 = sec('matritsa', "Ta'lim natijasi — baholash vositasi muvofiqligi", "<p>Har bir ta'lim natijasi qaysi nazorat turida baholanishi quyidagi matritsada ko'rsatilgan (fan dasturi, 9-bo'lim).</p>"
-             + table(["TN", "Baholanadigan bilim / ko'nikma", "JN", "ON", "YaN"], rows, center=(2, 3, 4)), 2)
+             + table(["TN", "Baholanadigan bilim / ko'nikma", "JN", "ON", "YaN"], rows, center=(2, 3, 4))
+             + "<p class=\"muted\" style=\"font-size:.85rem\">Izoh: YaN dagi 20 ballik amaliy keys (4-savol: FITS tozalash, Runge–Kutta, N-jism yoki ML tasniflash) amalda TN7, TN8 va TN10 ko'nikmalarini ham tekshiradi. Fan dasturi qayta ko'rib chiqilganda buni matritsada «+» bilan aks ettirish tavsiya etiladi.</p>", 2)
     jn = table(["Baholash mezoni", "Ball", "Yuqori daraja", "Yetarli daraja", "Minimal daraja", "Erishilmagan"], [
         ["Mustaqil ta'lim taqdimoti va himoyasi (1-MT: Python kutubxonalari va algoritmlarni mustaqil o'rganish)", "5",
          "Zamonaviy adabiyotlar asosida mukammal taqdimot; kodlar va algoritmlar izchil bayon qilingan, erkin fikr bildiradi", "Mavzu yoritilgan, lekin darsliklar bilan cheklangan; kodni tushuntirishda noaniqliklar",
@@ -347,15 +373,23 @@ def build_baholash(write, LS):
                       for t, i, mx, v in [("1-MT (taqdimot)", 'jn-mt1', 5, 4), ("DF (amaliy ishlar)", 'jn-df', 20, 15), ("2-MT (keys-stadi)", 'jn-mt2', 5, 4), ("Oraliq nazorat", 'on', 20, 15), ("Yakuniy nazorat", 'yn', 50, 38)])
             + '</div><div class="grid grid-2" style="margin-top:1rem"><div class="kpi"><div class="v" id="calc-total">—</div><div class="l">jami ball</div></div><div class="kpi"><div class="v" id="calc-grade" style="font-size:1.3rem">—</div><div class="l">baho</div></div></div>'
             + '<p class="muted" id="calc-detail" style="text-align:center"></p></div>')
-    s7 = sec('kalk', "Baho kalkulyatori", "<p>Slayderlar yordamida ballarni kiriting: kalkulyator saralash shartlarini tekshirib, yakuniy bahoni hisoblaydi.</p>" + calc, 7)
-    toc = [('tartib', "Umumiy tartib"), ('matritsa', "TN matritsasi"), ('jn', "JN rubrikasi"), ('on', "ON rubrikasi"), ('yn', "YaN rubrikasi"), ('baho', "Bahoni aniqlash"), ('kalk', "Kalkulyator")]
-    body = h + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7, pager(('mustaqil.html', "Mustaqil ta'lim", "30 mavzu"), ('oqituvchi.html', "O'qituvchi uchun", "Taqvim va tavsiyalar")))
+    ects = ("<p>Akademik mobillik (kredit ko'chirish) uchun 100 ballik natija ECTS harfli shkalasiga quyidagicha taxminiy muvofiqlashtiriladi. Rasmiy transkriptda OTM tasdiqlagan ECTS baholar taqsimoti jadvali (<span lang=\"en\">grading table</span>, ECTS foydalanuvchi qo'llanmasi, 2015) qo'llaniladi.</p>"
+            + table(["Jami ball", "Milliy baho", "ECTS", "Tavsif"], [["90–100", "5", "A", "A'lo"], ["80–89,9", "4", "B", "Juda yaxshi"], ["70–79,9", "4", "C", "Yaxshi"],
+                                                               ["65–69,9", "3", "D", "Qoniqarli"], ["60–64,9", "3", "E", "Yetarli"], ["0–59,9", "2", "F (FX)", "Qoniqarsiz: qayta topshirish kerak"]], center=(0, 1, 2)))
+    s7a = sec('ects', "ECTS baholash shkalasi", ects, 7)
+    apel = ("<ul><li><b>Apellyatsiya.</b> Talaba nazorat natijasiga rozi bo'lmasa, natija e'lon qilingandan keyin OTM nizomida belgilangan muddatda fakultet apellyatsiya komissiyasiga yozma ariza beradi; komissiya ishni qayta ko'rib, qarorini talabaga ma'lum qiladi.</li>"
+            "<li><b>Qayta topshirish.</b> Saralash balini to'plamagan nazorat turi (JN, ON yoki YaN) OTM nizomiga muvofiq belgilangan muddatda qayta topshiriladi; boshqa nazorat turlarining ballari saqlanadi.</li>"
+            "<li><b>SI va plagiat.</b> SI vositalaridan foydalanish ruxsat etiladi, lekin hisobotda ochiq ko'rsatilishi shart; boshqa birovning kodi yoki matnini manbasiz berish, tekshirilmagan SI natijasini ilmiy xulosa sifatida keltirish topshiriq bahosini bekor qiladi. Batafsil: <a href=\"mustaqil.html#halollik\">akademik halollik va SI qoidalari</a>.</li></ul>")
+    s7b = sec('apel', "Apellyatsiya, qayta topshirish va akademik halollik", apel, 8)
+    s7 = sec('kalk', "Baho kalkulyatori", "<p>Slayderlar yordamida ballarni kiriting: kalkulyator saralash shartlarini tekshirib, yakuniy bahoni hisoblaydi.</p>" + calc, 9)
+    toc = [('tartib', "Umumiy tartib"), ('matritsa', "TN matritsasi"), ('jn', "JN rubrikasi"), ('on', "ON rubrikasi"), ('yn', "YaN rubrikasi"), ('baho', "Bahoni aniqlash"), ('ects', "ECTS shkalasi"), ('apel', "Apellyatsiya"), ('kalk', "Kalkulyator")]
+    body = h + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7a + s7b + s7, pager(('mustaqil.html', "Mustaqil ta'lim", "30 mavzu"), ('oqituvchi.html', "O'qituvchi uchun", "Taqvim va tavsiyalar")))
     write('baholash.html', page(f"Baholash mezonlari — {SITE['title']}", "JN 30, ON 20, YaN 50 ball: rubrikalar, TN–nazorat matritsasi, tayyorgarlik testi va baho kalkulyatori.", body, active='baholash.html'))
 
 
 # ---------------- O'qituvchi uchun ----------------
 def build_oqituvchi(write, LS):
-    h = hero([("Bosh sahifa", 'index.html'), ("O'qituvchi uchun", None)], "O'qituvchi uchun", "O'qituvchi uchun qo'llanma", chips([("15 hafta", 'c'), ("haftasiga 4 soat", ''), ("80 daqiqalik dars rejalari", 'a')]))
+    h = hero([("Bosh sahifa", 'index.html'), ("O'qituvchi uchun", None)], "O'qituvchi uchun", "O'qituvchi uchun qo'llanma", chips([("15 hafta", 'c'), ("haftasiga 4 soat", ''), ("80 daqiqalik dars rejalari", 'a')]), read="taqvim,shablon,model,si,baholash,moslash")
     rows = []
     for w, mt, ctl in O.CALENDAR:
         rows.append([str(w), f'<a href="lecture{w}.html">M{w}. {LECTURES[w - 1][1]}</a>', f'<a href="amaliy{w}.html">A{w}</a>',
@@ -401,7 +435,7 @@ def build_oqituvchi(write, LS):
 
 # ---------------- Lug'at ----------------
 def build_glossariy(write, LS):
-    h = hero([("Bosh sahifa", 'index.html'), ("Lug'at", None)], "1-ilova", "Atamalar lug'ati", chips([(f"{len(O.GLOSSARY)} ta atama", 'c'), ("o'zbekcha – inglizcha", 'v')]))
+    h = hero([("Bosh sahifa", 'index.html'), ("Lug'at", None)], "1-ilova", "Atamalar lug'ati", chips([(f"{len(O.GLOSSARY)} ta atama", 'c'), ("o'zbekcha – inglizcha", 'v')]), read="lugat")
     items = sorted(O.GLOSSARY, key=lambda g: g[0].lower().replace("'", ''))
     rows = ''.join(f'<tr class="g-row"><td><b>{a}</b></td><td><span lang="en">{b}</span></td><td>{c}</td><td><a href="lecture{m}.html">M{m}</a></td></tr>' for a, b, c, m in items)
     tbl = (f'<input class="search" type="search" placeholder="Atama bo\'yicha qidirish (o\'zbekcha yoki inglizcha)…" data-filter="tr.g-row" data-count="g-count" aria-label="Atamalarni qidirish">'
@@ -412,7 +446,7 @@ def build_glossariy(write, LS):
 
 # ---------------- Vositalar ----------------
 def build_vositalar(write, LS):
-    h = hero([("Bosh sahifa", 'index.html'), ("Vositalar", None)], "2-ilova", "Dasturiy vositalar va ma'lumotlar arxivlari", chips([("Python ekotizimi", 'c'), ("bepul va ochiq", 'g'), ("arxivlar", 'v')]))
+    h = hero([("Bosh sahifa", 'index.html'), ("Vositalar", None)], "2-ilova", "Dasturiy vositalar va ma'lumotlar arxivlari", chips([("Python ekotizimi", 'c'), ("bepul va ochiq", 'g'), ("arxivlar", 'v')]), read="t1,t2,t3,t4,t5")
     body_s, toc = '', []
     for i, (sid, name, items) in enumerate(O.TOOLS):
         rows = [[f'<b>{n}</b>', p, lic, f'<a href="{u}" rel="noopener">{u.replace("https://", "")[:40]}</a>' if u.startswith('http') else f'<a href="{u}">ichki sahifa</a>', f'<a href="lecture{m}.html">M{m}</a>'] for n, p, lic, u, m in items]
@@ -438,7 +472,7 @@ def build_misc(write):
 
 def build_seo(root):
     pages = ['index.html', 'annotatsiya.html'] + [f'lecture{n}.html' for n in range(1, 16)] + [f'amaliy{n}.html' for n in range(1, 16)] + ['mustaqil.html', 'baholash.html', 'oqituvchi.html', 'glossariy.html', 'vositalar.html']
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE["url"]}{p}</loc><lastmod>2026-11-26</lastmod></url>\n' for p in pages) + '</urlset>\n'
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE["url"]}{p}</loc><lastmod>{C.UPDATED}</lastmod></url>\n' for p in pages) + '</urlset>\n'
     (root / 'sitemap.xml').write_text(sm, encoding='utf-8')
     (root / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE["url"]}sitemap.xml\n', encoding='utf-8')
 
@@ -470,29 +504,37 @@ def nb(cells):
             "nbformat": 4, "nbformat_minor": 5}
 
 
+def manim_cell(src):
+    """Colab/Jupyter'da Manim sahnasini render qilish: %%manim katak sehrli buyrug'i (birinchi qatorda bo'lishi shart)."""
+    scene = re.search(r'class (\w+)\(', src).group(1)
+    return f"%%manim -qm -v WARNING {scene}\n" + src.strip('\n')
+
+
 def build_notebooks(root, LS):
     d = root / 'notebooks'
     d.mkdir(exist_ok=True)
-    head = md(f"*{SITE['title']}* — interaktiv elektron darslik ({SITE['univ']}). Litsenziya: CC BY-SA 4.0. Onlayn: {SITE['url']}")
+    head = md(f"*{SITE['title']}* — interaktiv elektron darslik ({SITE['univ']}). Litsenziya: CC BY-SA 4.0. Onlayn: {SITE['url']}\n\n*Sinovdan o'tgan versiyalar:* Python 3.13, NumPy 2.5, SciPy 1.18, pandas 3.0, Matplotlib 3.11, Astropy 8.0, scikit-learn 1.10 ([requirements.txt]({SITE['repo']}/blob/main/requirements.txt)). Natija farq qilsa, versiyalarni `import numpy; print(numpy.__version__)` bilan tekshiring.")
     for A in amaliy_data.AMALIY_LIST:
         n = A['n']
         cells = [('markdown', f"# A{n}. {md(AMALIY[n - 1][1])}\n\n{head}\n\n**Maqsad.** {md(A['goal'])}\n\nSahifa: {SITE['url']}amaliy{n}.html")]
         setup = []
+        if n == 9:
+            setup.append("!pip install -q astroquery   # 3-qadam (SDSS spektri) uchun")
         if n == 13:
             setup.append("!pip install -q emcee corner")
         if n == 14:
             setup.append("!pip install -q astroquery")
         if n == 10:
-            setup.append("# !pip install -q lightkurve   # 4-qadam uchun (ixtiyoriy)")
+            setup.append("!pip install -q lightkurve   # 4-qadam uchun")
         if n == 11:
-            setup.append("# Manim o'rnatish: https://docs.manim.community (Colab bo'limi) — 2- va 3-qadamlar uchun")
+            setup.append("# Manim (2- va 3-qadamlar uchun), qo'llanma: https://docs.manim.community\n!sudo apt-get -qq install -y libcairo2-dev libpango1.0-dev ffmpeg > /dev/null\n!pip install -q manim   # Colab: bir marta, ≈ 1–2 daqiqa\nfrom manim import *   # %%manim sehrli buyrug'ini yoqadi")
         if setup:
             cells.append(('code', '\n'.join(setup)))
         cells.append(('markdown', "## Qisqacha nazariya\n\n" + md(A['theory'])))
         for i, st in enumerate(A['steps']):
             note = " *(internet talab qilinadi)*" if st.get('net') else (" *(Manim o'rnatilgan muhitda: `%%manim -qm SahnaNomi` yoki terminalda `manim -pql`)*" if st.get('norun') else '')
             cells.append(('markdown', f"## {i + 1}-qadam. {md(st['title'])}{note}\n\n{md(st['text'])}"))
-            cells.append(('code', st['code'].strip('\n')))
+            cells.append(('code', manim_cell(st['code']) if st.get('norun') else st['code'].strip('\n')))
         q = '\n'.join(f"{k + 1}. {md(x)}" for k, x in enumerate(A['questions']))
         cells.append(('markdown', f"## Nazorat savollari\n\n{q}\n\n## Xulosa\n\n*(Natijalaringizni shu yerda izohlang: nima topildi, qanday tekshirildi, qanday cheklovlar bor.)*"))
         (d / f'A{n:02d}.ipynb').write_text(json.dumps(nb(cells), ensure_ascii=False, indent=1), encoding='utf-8')
@@ -500,10 +542,13 @@ def build_notebooks(root, LS):
         cells = [('markdown', f"# M{n}. {md(LECTURES[n - 1][2])}\n\n{head}\n\n**Maqsad.** {md(L['goal'])}\n\nSahifa: {SITE['url']}lecture{n}.html"),
                  ('markdown', f"## Ishlangan misol\n\n{md(L['example']['cond'])}")]
         if L['code'].get('norun'):
-            cells.append(('markdown', "*Bu kod Manim o'rnatilgan muhitda ishlaydi (terminalda `manim -pql kepler2.py TengYuzalar`).*"))
+            cells.append(('markdown', "*Manim sahnasi: avval quyidagi katakda Manim o'rnatiladi (Colab), so'ng `%%manim` katagi videoni shu yerda ko'rsatadi. Manim'siz variant — keyingi bo'limda.*"))
+            cells.append(('code', "!sudo apt-get -qq install -y libcairo2-dev libpango1.0-dev ffmpeg > /dev/null\n!pip install -q manim   # Colab: bir marta, ≈ 1–2 daqiqa\nfrom manim import *   # %%manim sehrli buyrug'ini yoqadi"))
         if L['code'].get('net'):
             cells.append(('markdown', "*Internet talab qilinadi; astroquery kerak bo'lsa: `!pip install astroquery`.*"))
-        cells.append(('code', L['code']['src'].strip('\n')))
+        cells.append(('code', manim_cell(L['code']['src']) if L['code'].get('norun') else L['code']['src'].strip('\n')))
+        if L.get('code_alt'):
+            cells += [('markdown', f"## {md(L['code_alt']['title'])}"), ('code', L['code_alt']['src'].strip('\n'))]
         tasks = '\n'.join(f"{k + 1}. {md(t)}" for k, t in enumerate(L['model_tasks']))
         cells.append(('markdown', f"## Mustaqil topshiriqlar\n\n{tasks}"))
         (d / f'M{n:02d}.ipynb').write_text(json.dumps(nb(cells), ensure_ascii=False, indent=1), encoding='utf-8')

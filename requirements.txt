@@ -1,0 +1,13 @@
+# Darslik kodlari sinovdan o'tgan versiyalar (Python 3.13). Colab: !pip install -r requirements.txt
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.2
+astropy==8.0.3
+scikit-learn==1.10.0
+seaborn==0.13.2
+emcee==3.1.6
+numba==0.68.1
+reportlab==5.0.1
+# Tarmoq kerak bo'lgan qadamlar uchun (CI da o'tkazib yuboriladi): astroquery, lightkurve
+# Animatsiya (A11, M11): manim==0.22.1 (tizim kutubxonalari: libcairo2-dev, libpango1.0-dev, ffmpeg)
