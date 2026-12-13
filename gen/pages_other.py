@@ -23,15 +23,16 @@ def data_for(keys):
 
 
 # ---------------- Ekstra ovozli namoyishlar (ma'ruzalarda bo'lmagan modellar) ----------------
-TOUR_LAGRANGE = [({"lm": -3, "cj": 3.04, "zoom": "#0"}, "Bu cheklangan uch jism masalasi effektiv potensialining uch o'lchamli sirti. Ikkinchi jism massasi birinchisining mingdan bir qismi. Oq sharlar beshta Lagranj nuqtasini ko'rsatadi."),
-                 ({"cj": 3.2}, "Yakobi doimiysini oshiramiz: sariq taqiqlangan soha kengaydi va jism faqat ikki massa atrofidagi kichik sohalarda harakatlana oladi."),
-                 ({"cj": 2.98}, "Yakobi doimiysi kichik bo'lsa, taqiqlangan soha faqat L to'rt va L besh atrofida qoladi: jism deyarli butun tekislik bo'ylab harakatlanishi mumkin."),
-                 ({"zoom": "#1", "cj": 3.04}, "Ikkinchi jism atrofini kattalashtiramiz. L bir va L ikki nuqtalari taxminan Hill radiusi masofasida joylashgan."),
-                 ({"lm": -1.4, "zoom": "#0"}, "Massalar nisbatini oshirsak, Lagranj nuqtalari siljiydi. Nisbat nol butun nol uch sakkiz beshdan oshganda L to'rt va L besh beqaror bo'ladi.")]
-TOUR_SPUTNIK = [({"lh": 2.623, "inc": 51.5, "raan": 30, "sp": 20, "elmin": 10}, "Bu aylanuvchi Yer shari atrofidagi, Xalqaro kosmik stansiyaga o'xshash yo'ldosh: balandligi to'rt yuz yigirma kilometr, orbita og'ishi ellik bir butun besh gradus. Iz har aylanishda Yer aylanishi hisobiga g'arbga siljiydi."),
-                ({"inc": 98}, "Og'ishni to'qson sakkiz gradusga oshiramiz. Bu qutbiy, Quyosh bilan sinxron orbita: yo'ldosh deyarli butun Yer sirti ustidan o'tadi."),
-                ({"lh": 4.3}, "Balandlikni yigirma ming kilometrga oshiramiz. GPS yo'ldoshlari shunday orbitada: davr o'n ikki soatga yaqin, ko'rinish sohasi esa juda keng."),
-                ({"lh": 4.555, "inc": 0}, "Geostatsionar orbita: o'ttiz besh ming yetti yuz kilometr balandlikda yo'ldosh Yer bilan birga aylanadi va osmonda qotib turgandek ko'rinadi.")]
+TOUR_LAGRANGE = [({'s': 'tizim', 'lm': -3, 'cj': 3.04}, "Bu cheklangan uch jism masalasi effektiv potensialining uch o'lchamli sirti. Ikkinchi jism massasi birinchisining mingdan bir qismi. Beshta Lagranj nuqtasi alohida belgilangan."),
+                 ({'cj': 3.2}, "Yakobi doimiysini oshiramiz: nol tezlik chizig'i bilan chegaralangan taqiqlangan soha kengaydi va jism faqat ikki massa atrofidagi kichik sohalarda harakatlana oladi."),
+                 ({'cj': 2.98}, "Yakobi doimiysi kichik bo'lsa, taqiqlangan soha faqat L to'rt va L besh atrofida qoladi: jism deyarli butun tekislik bo'ylab harakatlanishi mumkin."),
+                 ({'s': 'yaqin', 'cj': 3.04}, 'Ikkinchi jism atrofini kattalashtiramiz. L bir va L ikki nuqtalari taxminan Hill radiusi masofasida joylashgan.'),
+                 ({'s': 'tajriba', '_click': 'launch'}, "Uchinchi sahnada sinov zarrasi L to'rt nuqtasi yaqinidan uchiriladi. Massalar nisbati kichik bo'lganda zarra nuqta atrofida tebranib qoladi: L to'rt barqaror. Nisbat nol butun nol uch sakkiz beshdan oshganda L to'rt va L besh beqaror bo'ladi.")]
+TOUR_SPUTNIK = [({'s': 'orbita', 'lh': 2.623, 'inc': 51.5, 'raan': 30, 'sp': 20, 'elmin': 10}, "Bu aylanuvchi Yer shari atrofidagi, Xalqaro kosmik stansiyaga o'xshash yo'ldosh: balandligi to'rt yuz yigirma kilometr, orbita og'ishi ellik bir butun besh gradus."),
+                ({'s': 'iz'}, "Ikkinchi sahnada yo'ldoshning Yer ustidagi izi. Iz har aylanishda Yer aylanishi hisobiga g'arbga siljiydi."),
+                ({'inc': 98}, "Og'ishni to'qson sakkiz gradusga oshiramiz. Bu qutbiy, Quyosh bilan sinxron orbita: yo'ldosh deyarli butun Yer sirti ustidan o'tadi."),
+                ({'s': 'kuzatuv', 'lh': 4.3, 'inc': 55}, "Uchinchi sahnada Qo'qondagi kuzatuvchining osmoni. Balandlikni yigirma ming kilometrga oshiramiz: GPS yo'ldoshlari shunday orbitada, davr o'n ikki soatga yaqin, ko'rinish sohasi esa juda keng."),
+                ({'s': 'orbita', 'lh': 4.555, 'inc': 0}, "Geostatsionar orbita: o'ttiz besh ming yetti yuz kilometr balandlikda yo'ldosh Yer bilan birga aylanadi va osmonda qotib turgandek ko'rinadi.")]
 
 
 def tour_for(key, LS):

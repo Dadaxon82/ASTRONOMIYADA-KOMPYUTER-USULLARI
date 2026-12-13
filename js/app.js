@@ -607,7 +607,7 @@ _r`;
     session++; synth?.cancel(); audioStop();
     if (RD.state !== 'idle') { RD.state = 'idle'; RD.bi = 0; RD.ci = 0; if (RD.bar) RD.bar.hidden = true; document.body.classList.remove('has-player'); heroLabel(); }
     $$('.reading').forEach(e => e.classList.remove('reading'));
-    $$('[data-tour].on').forEach(b => { b.classList.remove('on'); const s = $('span', b); if (s && b.dataset.label) s.textContent = b.dataset.label; });
+    $$('[data-tour].on,[data-tour3d].on').forEach(b => { b.classList.remove('on'); const s = $('span', b); if (s && b.dataset.label) s.textContent = b.dataset.label; });
     $$('.sim-box.touring').forEach(b => b.classList.remove('touring'));
   }
 
@@ -695,6 +695,51 @@ _r`;
         const need = t.length * 55 / SPEED - (performance.now() - t0);
         if (how !== 'mp3' && need > 0 && sid === session && !synth?.speaking) await sleep(Math.min(need, 9000));
         ro?.classList.remove('reading'); await sleep(450);
+      }
+      if (sid === session) { const fin = A(FIN); cap.textContent = fin; await speak(fin, sid); if (sid === session) { stopAll(); cap.textContent = fin; } }
+    });
+  });
+  /* ---- 3D modellar (model-*.html, iframe) ovozli namoyishi: har bir qadam (li[data-cmd]) iframe'ga buyruq yuboradi
+     (sahna, parametrlar, tugma), so'ng izoh ovoz bilan o'qiladi. Model faqat shu sayt manbasidan buyruq qabul qiladi. */
+  const ORIGIN = location.origin === 'null' ? '*' : location.origin;
+  function ready3d(frame, sid) {
+    return new Promise(res => {
+      let fin = false; const t0 = Date.now();
+      const on = e => { if (e.source === frame.contentWindow && e.data && e.data.k3d === 'ready') done(true); };
+      const done = v => { if (fin) return; fin = true; clearInterval(h); window.removeEventListener('message', on); res(v); };
+      window.addEventListener('message', on);
+      const h = setInterval(() => {
+        if (sid !== session) return done(false);
+        if (Date.now() - t0 > 25000) return done(false);
+        try { frame.contentWindow?.postMessage({ k3d: 'ping' }, ORIGIN); } catch (e) { /* hali yuklanmagan */ }
+      }, 400);
+    });
+  }
+  $$('[data-tour3d]').forEach(b => {
+    b.dataset.label = $('span', b)?.textContent || '';
+    b.addEventListener('click', async () => {
+      if (b.classList.contains('on')) { stopAll(); return; }
+      stopAll(); const sid = session;
+      const box = b.closest('.sim3d'), frame = box && $('iframe', box), cap = box && $('.tour-cap', box), list = document.getElementById(b.dataset.tour3d);
+      if (!frame || !cap || !list) return;
+      b.classList.add('on'); const sp = $('span', b); if (sp) sp.textContent = A('To‘xtatish');
+      frame.loading = 'eager';
+      ($('.sim3d-stage', box) || frame).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cap.textContent = A('3D model yuklanmoqda…');
+      const ok = await ready3d(frame, sid);
+      if (sid !== session) return;
+      if (!ok) { stopAll(); cap.textContent = A('3D model yuklanmadi. Sahifani yangilang yoki brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring.'); return; }
+      for (const li of $$('li', list)) {
+        if (sid !== session) return;
+        let cmd = {}; try { cmd = JSON.parse(li.dataset.cmd || '{}'); } catch (e) { /* noto'g'ri qadam */ }
+        try { frame.contentWindow.postMessage(Object.assign({ k3d: 1 }, cmd), ORIGIN); } catch (e) { /* iframe yopilgan */ }
+        cap.textContent = li.textContent.trim();
+        await sleep(1300);
+        if (sid !== session) return;
+        const t = textOf(li), t0 = performance.now(), how = await speak(t, sid);
+        const need = t.length * 55 / SPEED - (performance.now() - t0);
+        if (how !== 'mp3' && need > 0 && sid === session && !synth?.speaking) await sleep(Math.min(need, 9000));
+        await sleep(450);
       }
       if (sid === session) { const fin = A(FIN); cap.textContent = fin; await speak(fin, sid); if (sid === session) { stopAll(); cap.textContent = fin; } }
     });

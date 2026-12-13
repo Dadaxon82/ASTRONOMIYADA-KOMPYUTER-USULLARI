@@ -1,7 +1,7 @@
 """Barcha sahifalarni haqiqiy brauzerda (Playwright Chromium) ochib tekshiradi.
 
 Ishlatish:  python tools/check_pages.py [sayt_ildizi]
-Tekshiriladi: JavaScript xatolari, KaTeX formula xatolari, modellar o'rnatilgani, ovozli matnlar soni, buzilgan ichki havolalar.
+Tekshiriladi: JavaScript xatolari, KaTeX formula xatolari, modellar (model-*.html: 3D sahna qurilgani) o'rnatilgani, ovozli matnlar soni, buzilgan ichki havolalar.
 """
 import functools
 import http.server
@@ -28,7 +28,7 @@ def main(root):
     total_tts = 0
     links = set()
     with sync_playwright() as pw:
-        br = pw.chromium.launch()
+        br = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])  # model-*.html uchun WebGL
         ctx = br.new_context(viewport={'width': 1366, 'height': 900})
         ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(f'http://127.0.0.1:{port}') else r.abort())
         for name in pages:
@@ -37,17 +37,17 @@ def main(root):
             pg.on('pageerror', lambda e: errs.append(f'pageerror: {e}'))
             pg.on('console', lambda m: errs.append(f'console.{m.type}: {m.text}') if m.type == 'error' and 'manifest.json' not in m.text and 'Failed to load resource' not in m.text else None)
             pg.goto(f'http://127.0.0.1:{port}/{name}', wait_until='load')
-            pg.wait_for_timeout(700)
+            pg.wait_for_timeout(2500 if name.startswith('model-') else 700)
             info = pg.evaluate("""() => ({
-                sims: document.querySelectorAll('.sim-box[data-sim]').length,
-                ready: document.querySelectorAll('.sim-box[data-ready]').length,
+                sims: document.querySelectorAll('.sim-box[data-sim]').length + (/model-/.test(location.pathname) ? 1 : 0),
+                ready: document.querySelectorAll('.sim-box[data-ready]').length + (document.documentElement.dataset.m3d === 'ready' ? 1 : 0),
                 katexErr: document.querySelectorAll('.katex-error').length,
                 rawMath: (document.querySelector('main')?.innerText.match(/\\\\\\(|\\$\\$/g) || []).length,
                 tts: window.AKU_TTS ? window.AKU_TTS.items().length : -1,
-                links: [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => !/^(https?:|mailto:|#)/.test(h))
+                links: [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).concat([...document.querySelectorAll('iframe[src]')].map(f => f.getAttribute('src'))).filter(h => !/^(https?:|mailto:|#)/.test(h))
             })""")
             for h in info['links']:
-                links.add(h.split('#')[0])
+                links.add(h.split('#')[0].split('?')[0])
             ok = not errs and info['sims'] == info['ready'] and info['katexErr'] == 0 and info['rawMath'] == 0
             total_tts += max(info['tts'], 0)
             if not ok:

@@ -160,6 +160,12 @@ body { top:0!important; position:static!important; }
 .aku-toast { position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%); max-width:min(40rem,92vw); z-index:60; padding:.8rem 1rem; border-radius:14px; background:#0b1a33; color:#e2e8f0; border:1px solid #22d3ee66; box-shadow:0 12px 40px #0008; font-size:.85rem; }
 .aku-toast[hidden] { display:none; }
 .vh { position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.sim3d { margin:.8rem 0 1.2rem; }
+.sim3d-stage { position:relative; aspect-ratio:16/10; min-height:460px; border-radius:14px; overflow:hidden; background:#02040b; border:1px solid #1e293b; }
+.sim3d-stage iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+.sim3d-open { margin-left:auto; font-size:.84rem; font-weight:600; }
+.sim3d-help { font-size:.82rem; margin-top:.5rem; }
+@media(max-width:700px){ .sim3d-stage { aspect-ratio:9/14; } }
 .tour-bar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:.6rem 0 0; }
 .tour-cap { margin-top:.6rem; padding:.75rem .9rem; border-radius:12px; border:1px solid #7c3aed66; background:#7c3aed14; color:#e9d5ff; font-size:.88rem; min-height:1.2rem; }
 .tour-cap:empty { display:none; }
@@ -243,7 +249,7 @@ body.has-player .footer { padding-bottom:6rem; }
 
 /* ===== Chop etish ===== */
 @media print {
-  .site-header,.site-nav,.toc,.footer,.pager,.sim-box,.copy,.hdr-tools,.hero-tools,.tour-bar,.tour-cap,.aku-player,.aku-here,.voice-dock,.code-h .actions,.hero-art { display:none!important; }
+  .site-header,.site-nav,.toc,.footer,.pager,.sim-box,.copy,.hdr-tools,.hero-tools,.tour-bar,.tour-cap,.sim3d-stage,.sim3d-help,.aku-player,.aku-here,.voice-dock,.code-h .actions,.hero-art { display:none!important; }
   body { background:#fff; color:#000; } body::before { display:none; }
   .doc-sec { border:1px solid #999; background:#fff; break-inside:avoid; } .doc-sec p,.doc-sec li,table.t td { color:#000; }
   .doc-layout { grid-template-columns:1fr; } pre.code { white-space:pre-wrap; color:#000; background:#f6f6f6; }
