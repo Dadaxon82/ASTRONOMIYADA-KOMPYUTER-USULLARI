@@ -481,6 +481,12 @@ def nb(cells):
             "nbformat": 4, "nbformat_minor": 5}
 
 
+def manim_cell(src):
+    """Colab/Jupyter'da Manim sahnasini render qilish: %%manim katak sehrli buyrug'i (birinchi qatorda bo'lishi shart)."""
+    scene = re.search(r'class (\w+)\(', src).group(1)
+    return f"%%manim -qm -v WARNING {scene}\n" + src.strip('\n')
+
+
 def build_notebooks(root, LS):
     d = root / 'notebooks'
     d.mkdir(exist_ok=True)
@@ -489,21 +495,23 @@ def build_notebooks(root, LS):
         n = A['n']
         cells = [('markdown', f"# A{n}. {md(AMALIY[n - 1][1])}\n\n{head}\n\n**Maqsad.** {md(A['goal'])}\n\nSahifa: {SITE['url']}amaliy{n}.html")]
         setup = []
+        if n == 9:
+            setup.append("!pip install -q astroquery   # 3-qadam (SDSS spektri) uchun")
         if n == 13:
             setup.append("!pip install -q emcee corner")
         if n == 14:
             setup.append("!pip install -q astroquery")
         if n == 10:
-            setup.append("# !pip install -q lightkurve   # 4-qadam uchun (ixtiyoriy)")
+            setup.append("!pip install -q lightkurve   # 4-qadam uchun")
         if n == 11:
-            setup.append("# Manim o'rnatish: https://docs.manim.community (Colab bo'limi) — 2- va 3-qadamlar uchun")
+            setup.append("# Manim (2- va 3-qadamlar uchun), qo'llanma: https://docs.manim.community\n!sudo apt-get -qq install -y libcairo2-dev libpango1.0-dev ffmpeg > /dev/null\n!pip install -q manim   # Colab: bir marta, ≈ 1–2 daqiqa\nfrom manim import *   # %%manim sehrli buyrug'ini yoqadi")
         if setup:
             cells.append(('code', '\n'.join(setup)))
         cells.append(('markdown', "## Qisqacha nazariya\n\n" + md(A['theory'])))
         for i, st in enumerate(A['steps']):
             note = " *(internet talab qilinadi)*" if st.get('net') else (" *(Manim o'rnatilgan muhitda: `%%manim -qm SahnaNomi` yoki terminalda `manim -pql`)*" if st.get('norun') else '')
             cells.append(('markdown', f"## {i + 1}-qadam. {md(st['title'])}{note}\n\n{md(st['text'])}"))
-            cells.append(('code', st['code'].strip('\n')))
+            cells.append(('code', manim_cell(st['code']) if st.get('norun') else st['code'].strip('\n')))
         q = '\n'.join(f"{k + 1}. {md(x)}" for k, x in enumerate(A['questions']))
         cells.append(('markdown', f"## Nazorat savollari\n\n{q}\n\n## Xulosa\n\n*(Natijalaringizni shu yerda izohlang: nima topildi, qanday tekshirildi, qanday cheklovlar bor.)*"))
         (d / f'A{n:02d}.ipynb').write_text(json.dumps(nb(cells), ensure_ascii=False, indent=1), encoding='utf-8')
@@ -511,10 +519,13 @@ def build_notebooks(root, LS):
         cells = [('markdown', f"# M{n}. {md(LECTURES[n - 1][2])}\n\n{head}\n\n**Maqsad.** {md(L['goal'])}\n\nSahifa: {SITE['url']}lecture{n}.html"),
                  ('markdown', f"## Ishlangan misol\n\n{md(L['example']['cond'])}")]
         if L['code'].get('norun'):
-            cells.append(('markdown', "*Bu kod Manim o'rnatilgan muhitda ishlaydi (terminalda `manim -pql kepler2.py TengYuzalar`).*"))
+            cells.append(('markdown', "*Manim sahnasi: avval quyidagi katakda Manim o'rnatiladi (Colab), so'ng `%%manim` katagi videoni shu yerda ko'rsatadi. Manim'siz variant — keyingi bo'limda.*"))
+            cells.append(('code', "!sudo apt-get -qq install -y libcairo2-dev libpango1.0-dev ffmpeg > /dev/null\n!pip install -q manim   # Colab: bir marta, ≈ 1–2 daqiqa\nfrom manim import *   # %%manim sehrli buyrug'ini yoqadi"))
         if L['code'].get('net'):
             cells.append(('markdown', "*Internet talab qilinadi; astroquery kerak bo'lsa: `!pip install astroquery`.*"))
-        cells.append(('code', L['code']['src'].strip('\n')))
+        cells.append(('code', manim_cell(L['code']['src']) if L['code'].get('norun') else L['code']['src'].strip('\n')))
+        if L.get('code_alt'):
+            cells += [('markdown', f"## {md(L['code_alt']['title'])}"), ('code', L['code_alt']['src'].strip('\n'))]
         tasks = '\n'.join(f"{k + 1}. {md(t)}" for k, t in enumerate(L['model_tasks']))
         cells.append(('markdown', f"## Mustaqil topshiriqlar\n\n{tasks}"))
         (d / f'M{n:02d}.ipynb').write_text(json.dumps(nb(cells), ensure_ascii=False, indent=1), encoding='utf-8')

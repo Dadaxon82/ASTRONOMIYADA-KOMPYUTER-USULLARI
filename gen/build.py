@@ -77,6 +77,7 @@ def lecture_page(L, prev_, next_):
     s4 = sec('misol', "Ishlangan misol va Python kodi",
              example(ex['title'], ex['cond'], ex['sol'], ex.get('check')) + f'<h3>Python: {cd.get("title", "kod")}</h3>'
              + code(cd['src'], 'python', out=cd.get('out'), colab=f'M{n:02d}.ipynb')
+             + (f'<h3>{L["code_alt"]["title"]}</h3>' + code(L['code_alt']['src'], 'python', colab=f'M{n:02d}.ipynb') if L.get('code_alt') else '')
              + f'<p class="muted" style="font-size:.86rem">Kodni «Ishga tushirish» tugmasi bilan shu sahifada (brauzerda) bajarish yoki Google Colab, Jupyter\'da ishga tushirish mumkin. Ushbu mavzu <a href="amaliy{n}.html">A{n} amaliy mashg\'ulotida</a> chuqurlashtiriladi.</p>', 4)
     mt = ''.join(f'<li>{t}</li>' for t in L['model_tasks'])
     m2 = ''

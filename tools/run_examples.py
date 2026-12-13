@@ -24,6 +24,8 @@ def collect():
         m = __import__(mod)
         for L in getattr(m, 'LECTURES_' + mod[-1].upper()):
             items.append((f"M{L['n']}", L['code']))
+            if L.get('code_alt'):
+                items.append((f"M{L['n']}b", L['code_alt']))
     try:
         import amaliy_data
         for A in amaliy_data.AMALIY_LIST:

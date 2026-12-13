@@ -70,6 +70,54 @@ class TengYuzalar(Scene):
             self.play(Create(sector), MoveAlongPath(planet, path), run_time=1.0, rate_func=linear)
         self.wait()
 '''),
+    code_alt=dict(title="Manim'siz variant: matplotlib FuncAnimation (brauzerda va Colab'da ishlaydi)", src=r'''
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
+
+a, e, n = 1.0, 0.6, 8                                  # katta yarim o'q, ekssentrisitet, sektorlar soni
+b = a * np.sqrt(1 - e**2)
+
+def kepler_E(M, e):
+    E = M if e < 0.8 else np.pi
+    for _ in range(30):
+        E -= (E - e * np.sin(E) - M) / (1 - e * np.cos(E))
+    return E
+
+def pos(M):                                            # Quyosh fokusda (0, 0)
+    E = kepler_E(M, e)
+    return a * (np.cos(E) - e), b * np.sin(E)
+
+# Har bir sektor teng vaqt (teng ΔM) oralig'iga mos; yuzani ko'pburchak formulasi bilan hisoblaymiz
+yuzalar = []
+for k in range(n):
+    xy = np.array([pos(M) for M in np.linspace(2 * np.pi * k / n, 2 * np.pi * (k + 1) / n, 200)])
+    x, y = np.r_[0, xy[:, 0]], np.r_[0, xy[:, 1]]
+    yuzalar.append(0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
+print("sektor yuzalari:", np.round(yuzalar, 5), "| πab/n =", round(np.pi * a * b / n, 5))
+assert np.allclose(yuzalar, np.pi * a * b / n, rtol=1e-3)
+
+fig, ax = plt.subplots(figsize=(5, 4))
+t = np.linspace(0, 2 * np.pi, 400)
+ax.plot(a * (np.cos(t) - e), b * np.sin(t), color="grey", lw=1)
+ax.plot(0, 0, "*", color="orange", ms=14)
+ax.set_aspect("equal"); ax.set_title("Keplerning 2-qonuni: teng vaqtda teng yuzalar")
+nuqta, = ax.plot([], [], "o", color="tab:blue")
+kadr = 12                                              # har bir sektorga 12 kadr
+
+def yangila(i):
+    k, j = divmod(i, kadr)
+    M = 2 * np.pi * (k + (j + 1) / kadr) / n
+    nuqta.set_data([pos(M)[0]], [pos(M)[1]])
+    if j == kadr - 1:                                  # sektor tugadi — uni bo'yaymiz
+        xy = np.array([pos(m) for m in np.linspace(2 * np.pi * k / n, 2 * np.pi * (k + 1) / n, 40)])
+        ax.fill(np.r_[0, xy[:, 0]], np.r_[0, xy[:, 1]], alpha=0.35)
+    return nuqta,
+
+anim = FuncAnimation(fig, yangila, frames=n * kadr, interval=33)
+anim.save("kepler2.gif", writer=PillowWriter(fps=12))  # Jupyter'da: from IPython.display import Image; Image("kepler2.gif")
+print("kepler2.gif saqlandi")
+'''),
     model_intro="Bu model Manim'da yaratiladigan animatsiyaning brauzerdagi uch o'lchamli soddalashtirilgan ko'rinishi: sektorlar teng vaqt oraliqlarida chiziladi.",
     tour=[({"e": 0.6, "n": 8, "sp": 1}, "Bu Keplerning ikkinchi qonuni modeli. Orbita sakkizta teng vaqt oralig'iga bo'lingan. Perigeliy yaqinidagi sektorlar qisqa va keng, afeliydagilari esa uzun va tor, lekin ularning yuzalari bir xil. Pushti vektor impuls momenti, u o'zgarmaydi."),
           ({"e": 0.9}, "Ekssentrisitetni nol butun to'qqizga oshiramiz. Perigeliy va afeliydagi tezliklar nisbati o'n to'qqizga yetdi, ammo sektorlar yuzasi baribir teng."),

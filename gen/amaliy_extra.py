@@ -59,7 +59,7 @@ AMALIY_EXTRA = {
               ("L4 va L5 qayerda?", ['Teng tomonli uchburchak uchlarida', 'Jismlar orasidagi chiziqda', 'Massa markazida', 'Kichik jism ortida'], "60° oldinda va orqada."),
               ("Leapfrog qadami 2 marta oshsa energiya xatosi?", ['≈ 4 marta ortadi', '≈ 2 marta ortadi', '≈ 16 marta ortadi', "O'zgarmaydi"], "2-tartibli usul."),
               ("Quyosh–Yer L2 Yerdan qancha uzoqda?", ['≈ 1,5 mln km', '≈ 384 ming km', '≈ 15 mln km', '≈ 150 mln km'], "Hill radiusi atrofida."),
-              ("Juftlik kuchlarini parallel hisoblash qaysi vosita bilan tezlashadi?", ['Numba (@njit, prange)', 'Pandas groupby', 'Matplotlib', 'astropy.units'], "HPC qadami (4-qadam).")]),
+              ("Juftlik kuchlarini parallel hisoblash qaysi vosita bilan tezlashadi?", ['Numba (@njit, prange)', 'Pandas groupby', 'Matplotlib', 'astropy.units'], "HPC qadami (3-qadam).")]),
     8: dict(
         ai=dict(task="SI ga vektorlashtirilgan Kepler yechuvchisini yozdiring va uni skalyar Nyuton usuli bilan 10⁵ nuqtada solishtiring.",
                 prompt="NumPy bilan solve_kepler(M, e, tol=1e-12) yoz: M massiv bo'lsin, Nyuton–Rafson iteratsiyasi butun massivga qo'llansin, e > 0,8 da boshlang'ich E = π. Natijani skalyar tsikl bilan solishtir, vaqtni %timeit bilan o'lcha va qoldiq |E − e sin E − M| ning maksimumini chiqar."),
@@ -75,7 +75,7 @@ AMALIY_EXTRA = {
               ("AIC qaysi formula?", ['χ² + 2k', 'χ² − 2k', 'χ²/k', 'k/χ²'], "Kichigi afzal."),
               ("Sof Gauss ma'lumotda Foygt γ qanday chiqadi?", ['≈ 0 ga intiladi', 'Juda katta', 'σ ga teng', 'Manfiy'], "Lorens hissasi yo'q."),
               ("Radial tezlik xatosi S/N ga qanday bog'liq?", ['\\(\\propto(S/N)^{-1}\\)', '\\(\\propto S/N\\)', '\\(\\propto(S/N)^{2}\\)', "Bog'liq emas"], "Log–log qiyalik ≈ −1."),
-              ("SDSS spektrida to'lqin uzunligi qanday saqlanadi?", ['loglam = lg λ (Å)', 'λ nm da', 'Chastota GHz da', 'Piksel raqami'], "λ = 10**loglam (5-qadam).")]),
+              ("SDSS spektrida to'lqin uzunligi qanday saqlanadi?", ['loglam = lg λ (Å)', 'λ nm da', 'Chastota GHz da', 'Piksel raqami'], "λ = 10**loglam (3-qadam).")]),
     10: dict(
         ai=dict(task="SI bilan BLS tahlilini yozdiring va topilgan davr garmonika emasligini o'zingiz tekshiring.",
                 prompt="Sintetik tranzit egri chizig'ini (P = 3,5 sut, δ = 1 %, shovqin 3·10⁻³) yarat, astropy.timeseries.BoxLeastSquares bilan davrni top, P/2 va 2P dagi cho'qqilarni ham ko'rsat. Faza bo'yicha yig'ib, chuqurlikdan k = Rp/R* va T₁₄ dan a/R* ni hisobla."),
