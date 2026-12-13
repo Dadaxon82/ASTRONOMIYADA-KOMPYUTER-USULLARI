@@ -471,3 +471,17 @@ def jsonld_lr(name, desc, url, kind='Lecture', minutes=80):
             "learningResourceType": kind, "educationalLevel": "Bakalavriat", "timeRequired": f"PT{minutes}M", "url": SITE['url'] + url,
             "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True,
             "isPartOf": {"@type": "Course", "name": SITE['title'], "courseCode": SITE['code']}, "author": {"@type": "Person", "name": SITE['author']}}
+
+
+def ai_html(ai, key):
+    pid = f'prompt-{key}'
+    checks = ai.get('check') or ["SI javobidagi har bir formula birliklari mos kelishini tekshiring.",
+                                 "Natija tartibini (order of magnitude) mustaqil baholang.",
+                                 "Kodni o'zingiz ishga tushirib, kamida bitta oddiy test (assert) yozing.",
+                                 "Manba yoki rasmiy hujjat (docs.astropy.org, numpy.org) bilan solishtiring.",
+                                 "SI dan foydalanganingizni hisobotda ochiq ko'rsating."]
+    li = ''.join(f'<li>{c}</li>' for c in checks)
+    return (callout('ai', "Topshiriq", f'<p>{ai["task"]}</p>')
+            + f'<div class="prompt-box"><button class="secondary copy" type="button" data-copy="{pid}">Nusxa olish</button><pre id="{pid}">{esc(ai["prompt"])}</pre></div>'
+            + f'<h3>Natijani tekshirish ro\'yxati</h3><ol>{li}</ol>'
+            + '<p class="muted" style="font-size:.85rem">Batafsil: <a href="mustaqil.html#halollik">akademik halollik va SI siyosati</a>. Baholanadigan topshiriqni SI ga yozdirish taqiqlanadi.</p>')

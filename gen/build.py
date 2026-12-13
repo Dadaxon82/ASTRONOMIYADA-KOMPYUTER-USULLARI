@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 from common import (SITE, TN, LECTURES, AMALIY, MODEL_NAMES, MODEL_PAGE, MODEL_DATA, LIT, esc, page, hero, sec, doc, pager,  # noqa: E402
-                    chips, tn_chips, chip, callout, example, code, quiz, model, table, lit_list, jsonld_lr, strip_tags)
+                    chips, tn_chips, chip, callout, example, code, quiz, model, table, lit_list, jsonld_lr, strip_tags, ai_html)
 from alifbo import convert_html  # noqa: E402
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
@@ -40,30 +40,21 @@ def data_for(keys):
     return [MODEL_DATA[k] for k in keys if k in MODEL_DATA]
 
 
-TEACHER_DEFAULT = [("0–10", "Kirish", "Blits-so'rov (9-bo'lim), oldingi mavzu bilan bog'lash, motivatsion misol"),
-                   ("10–40", "Nazariya", "3-bo'lim: asosiy tushunchalar va formulalarni doskada keltirib chiqarish"),
-                   ("40–55", "Jonli kod", "4-bo'lim: Colab/Jupyter'da kodni birga ishga tushirish, natijani muhokama qilish"),
-                   ("55–70", "Model", "5-bo'lim: interaktiv modelni proyektorda namoyish qilish — talabalar bashorati → tekshiruv"),
-                   ("70–80", "Yakun", "Nazorat testi (8-bo'lim), tipik xatolar muhokamasi, mustaqil ish topshirig'i")]
+def teacher_plan(L, mname):
+    """Mavzuga xos 80 daqiqalik reja: bosqichlar ma'ruzaning o'z mazmunidan olinadi."""
+    plan = '; '.join(strip_tags(p) for p in L['plan'][:3])
+    return [("0–8", "Kirish", f"Blits-so'rov (9-bo'lim): «{strip_tags(L['blitz'][0])}» — talabalarning dastlabki tasavvurini aniqlash"),
+            ("8–33", "Nazariya", f"3-bo'lim, doskada: {plan}"),
+            ("33–43", "Ishlangan misol", f"4-bo'lim: «{strip_tags(L['example']['title']).split(': ', 1)[-1]}» — talabalar avval natijani taxmin qiladi, so'ng birga yechiladi"),
+            ("43–53", "Jonli kod", f"4-bo'lim: «{strip_tags(L['code'].get('title', 'kod'))}» — «Ishga tushirish» yoki Colab, natijani misol javobi bilan solishtirish"),
+            ("53–63", "Model", f"5-bo'lim: «{mname}» — {strip_tags(L['model_tasks'][0])}"),
+            ("63–70", "SI topshirig'i", "6-bo'lim: promptni proyektorda ko'rsatish, SI javobini tekshirish ro'yxati bo'yicha birga baholash"),
+            ("70–80", "Yakun", f"Nazorat testi (8-bo'lim, 10 savol), tipik xato: «{strip_tags(L['mistakes'][0][0]).strip('«»')}», A{L['n']} amaliyotiga topshiriq")]
 
 
 def mistakes_html(ms):
     rows = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in ms)
     return f'<div class="tw"><table class="t"><thead><tr><th>Noto\'g\'ri tasavvur</th><th>To\'g\'ri tushuncha</th></tr></thead><tbody>{rows}</tbody></table></div>'
-
-
-def ai_html(ai, key):
-    pid = f'prompt-{key}'
-    checks = ai.get('check') or ["SI javobidagi har bir formula birliklari mos kelishini tekshiring.",
-                                 "Natija tartibini (order of magnitude) mustaqil baholang.",
-                                 "Kodni o'zingiz ishga tushirib, kamida bitta oddiy test (assert) yozing.",
-                                 "Manba yoki rasmiy hujjat (docs.astropy.org, numpy.org) bilan solishtiring.",
-                                 "SI dan foydalanganingizni hisobotda ochiq ko'rsating."]
-    li = ''.join(f'<li>{c}</li>' for c in checks)
-    return (callout('ai', "Topshiriq", f'<p>{ai["task"]}</p>')
-            + f'<div class="prompt-box"><button class="secondary copy" type="button" data-copy="{pid}">Nusxa olish</button><pre id="{pid}">{esc(ai["prompt"])}</pre></div>'
-            + f'<h3>Natijani tekshirish ro\'yxati</h3><ol>{li}</ol>'
-            + '<p class="muted" style="font-size:.85rem">Batafsil: <a href="mustaqil.html#halollik">akademik halollik va SI siyosati</a>. Baholanadigan topshiriqni SI ga yozdirish taqiqlanadi.</p>')
 
 
 def lecture_page(L, prev_, next_):
@@ -99,7 +90,7 @@ def lecture_page(L, prev_, next_):
     s8 = sec('test', "Nazorat testi (10 savol, o'z-o'zini tekshirish)", quiz(f'm{n}', L['quiz']), 8)
     s9 = sec('blits', "Blits-so'rov va muhokama savollari", f'<ol>{"".join(f"<li>{b}</li>" for b in L["blitz"])}</ol>', 9)
     s10 = sec('adabiyot', "Adabiyotlar", lit_list(L['lit'], L.get('extra', ())) + '<p class="muted" style="font-size:.85rem">[1]–[3] — asosiy, [4]–[8] — qo\'shimcha adabiyotlar, [9]–[13] — axborot manbalari (fan dasturi raqamlanishi). Xalqaro manbalar mustaqil chuqurlashtirish uchun tavsiya etiladi.</p>', 10)
-    tp = L.get('teacher') or TEACHER_DEFAULT
+    tp = L.get('teacher') or teacher_plan(L, MODEL_NAMES[mkey])
     s11 = sec('oqituvchi', "O'qituvchi uchun: 80 daqiqalik dars rejasi", table(["Vaqt (daq.)", "Bosqich", "Faoliyat"], tp) + '<p class="muted">Batafsil: <a href="oqituvchi.html">o\'qituvchi qo\'llanmasi</a>.</p>', None, 'teacher-note')
     toc = [('maqsad', "Maqsad va natijalar"), ('reja', "Reja va tushunchalar"), ('nazariya', "Nazariy qism"), ('misol', "Ishlangan misol va kod"), ('model', "3D interaktiv model"),
            ('si', "SI bilan ishlash"), ('xatolar', "Tipik xatolar"), ('test', "Nazorat testi"), ('blits', "Blits-so'rov"), ('adabiyot', "Adabiyotlar"), ('oqituvchi', "O'qituvchi uchun")]

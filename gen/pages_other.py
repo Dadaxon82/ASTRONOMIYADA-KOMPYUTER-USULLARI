@@ -6,9 +6,10 @@ import html as H
 from pathlib import Path
 
 import common as C
-from common import (SITE, TN, TN_MATRIX, LECTURES, AMALIY, MUSTAQIL, MODEL_NAMES, MODEL_PAGE, MODEL_DATA, LIT, ICON, esc, page, hero, sec, doc,
+from common import (ai_html, quiz, SITE, TN, TN_MATRIX, LECTURES, AMALIY, MUSTAQIL, MODEL_NAMES, MODEL_PAGE, MODEL_DATA, LIT, ICON, esc, page, hero, sec, doc,
                     pager, chips, tn_chips, chip, callout, example, code, quiz, model, table, lit_list, jsonld_course, jsonld_lr, strip_tags)
 import amaliy_data
+from amaliy_extra import AMALIY_EXTRA
 import other_data as O
 from alifbo import norm_apos, to_new
 
@@ -75,9 +76,19 @@ def amaliy_page(A, LS, prev_, next_):
     s7 = sec('savollar', "Nazorat savollari", f'<ol>{q}</ol>', 7)
     s8 = sec('baho', "Darsdagi faollikni baholash (JN tarkibida)", '<p>Amaliy mashg\'ulotdagi ish joriy nazoratning «Astronomik masalalarni tahlil qilish va yechish modelini tuzish» mezoni (20 ball) bo\'yicha baholanadi. Har bir mashg\'ulot 20 ballik shkala bo\'yicha baholanib, semestr oxirida o\'rtachasi olinadi.</p>'
              + table(["Mezon", "Talab", "Ball"], [list(r) for r in RUBRIC_DF], center=(2,)) + '<p class="muted" style="font-size:.85rem">Batafsil rubrika: <a href="baholash.html#jn">baholash sahifasi</a>. Rasmiy baholar HEMIS tizimida qayd etiladi.</p>', 8)
+    X = AMALIY_EXTRA[n]
+    s9 = sec('si', "Sun'iy intellekt bilan ishlash topshirig'i", ai_html(X['ai'], f'a{n}'), 9)
+    s10 = sec('test', "Nazorat testi (5 savol, o'z-o'zini tekshirish)", quiz(f'a{n}', X['quiz']), 10)
+    tp = [("0–10", "Kirish", f"Nazorat savoli: «{strip_tags(A['questions'][0])}»; M{lec} bilan bog'lash, maqsad va natija shakli"),
+          ("10–25", "Ishlangan masalalar", f"3-bo'lim, doskada: «{strip_tags(A['worked'][0][0])[:110]}» va boshqalar"),
+          ("25–50", "Kompyuterda", f"6-bo'lim, Colab: {'; '.join(strip_tags(st['title']) for st in A['steps'][:3])}"),
+          ("50–62", "Mustaqil yechish", f"4-bo'lim: talabalar juftlikda masalalarni yechadi, javob «Javob» tugmasi bilan tekshiriladi"),
+          ("62–70", "Model va SI", f"5-bo'lim: «{MODEL_NAMES[mkey]}» modelida natijani tekshirish; 9-bo'lim: SI promptini tekshirish ro'yxati bo'yicha baholash"),
+          ("70–80", "Yakun", "Nazorat testi (10-bo'lim), daftarni «Restart & Run All» bilan tekshirib topshirish, rubrika bo'yicha baholash (8-bo'lim)")]
+    s11 = sec('oqituvchi', "O'qituvchi uchun: 80 daqiqalik dars rejasi", table(["Vaqt (daq.)", "Bosqich", "Faoliyat"], tp) + '<p class="muted">Batafsil: <a href="oqituvchi.html">o\'qituvchi qo\'llanmasi</a>.</p>', None, 'teacher-note')
     toc = [('maqsad', "Maqsad"), ('nazariy', "Nazariy asos"), ('ishlangan', "Ishlangan masalalar"), ('mustaqil', "Mustaqil masalalar"), ('model', "3D interaktiv model"),
-           ('kod', "Jupyter / Colab"), ('savollar', "Nazorat savollari"), ('baho', "Baholash")]
-    body = h + tnrow + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8, pager(prev_, next_))
+           ('kod', "Jupyter / Colab"), ('savollar', "Nazorat savollari"), ('baho', "Baholash"), ('si', "SI bilan ishlash"), ('test', "Nazorat testi"), ('oqituvchi', "O'qituvchi uchun")]
+    body = h + tnrow + doc(toc, s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + s9 + s10 + s11, pager(prev_, next_))
     return page(f"A{n}: {title} — {SITE['title']}", A['goal'], body, active='index.html#amaliy', sims=True, data=data_for([mkey]),
                 jsonld=jsonld_lr(f"A{n}: {title}", strip_tags(A['goal']), f'amaliy{n}.html', kind='Practice'))
 
