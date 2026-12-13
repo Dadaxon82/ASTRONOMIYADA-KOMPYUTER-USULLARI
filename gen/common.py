@@ -20,7 +20,8 @@ SITE = dict(
     code="AKU1405", direction="60530700 — Astronomiya", plan_no="60530700 - 1.18", ects=5, hours=150, semester=4, year="2026/2027",
     univ="Qo'qon davlat universiteti", dept="Fizika va astronomiya kafedrasi", fac="Tabiiy fanlar va iqtisodiyot fakulteti",
     author="Meliqo'ziyev Dadaqo'zi Jo'raqo'ziyevich", author_short="D.J. Meliqo'ziyev",
-    author_role="Fizika va astronomiya kafedrasi v.v.b. dotsenti, PhD",
+    author_role="Fizika va astronomiya kafedrasi v.v.b. dotsenti, pedagogika fanlari bo'yicha falsafa doktori (PhD)",
+    orcid="https://orcid.org/0009-0006-2704-7134",
     reviewer="M. Qo'chqorov", reviewer_role="f.-m.f.b.f.d. (PhD), dotsent, Qo'qon davlat universiteti Fizika va astronomiya kafedrasi mudiri",
     dean="Xo'jayev Vahobjon Umarovich",
     url="https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/",
@@ -453,13 +454,17 @@ def lit_list(nums, extra=()):
     return f'<ul class="data-list">{items}</ul>'
 
 
+AUTHOR_LD = {"@type": "Person", "name": SITE['author'], "jobTitle": "dotsent v.v.b., PhD", "sameAs": SITE['orcid'],
+             "affiliation": {"@type": "CollegeOrUniversity", "name": "Qo'qon davlat universiteti", "department": SITE['dept']}}
+
+
 def jsonld_course():
     return {
         "@context": "https://schema.org", "@type": "Course", "name": SITE['title'], "courseCode": SITE['code'],
         "description": "Python, sonli usullar, astrostatistika, mashinali o'qitish va katta ma'lumotlar bazalari yordamida astronomik ma'lumotlarni tahlil qilish va jarayonlarni modellashtirish bo'yicha interaktiv elektron darslik.",
         "inLanguage": "uz", "educationalLevel": "Bakalavriat", "numberOfCredits": {"@type": "StructuredValue", "value": 5, "name": "ECTS"},
         "timeRequired": "PT150H", "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True,
-        "url": SITE['url'], "author": {"@type": "Person", "name": SITE['author'], "jobTitle": "dotsent v.v.b., PhD"},
+        "url": SITE['url'], "author": AUTHOR_LD,
         "provider": {"@type": "CollegeOrUniversity", "name": "Qo'qon davlat universiteti", "url": "https://kokandsu.uz"},
         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "blended", "courseWorkload": "PT150H"},
         "teaches": [strip_tags(v) for v in TN.values()],
@@ -470,7 +475,7 @@ def jsonld_lr(name, desc, url, kind='Lecture', minutes=80):
     return {"@context": "https://schema.org", "@type": "LearningResource", "name": name, "description": desc, "inLanguage": "uz",
             "learningResourceType": kind, "educationalLevel": "Bakalavriat", "timeRequired": f"PT{minutes}M", "url": SITE['url'] + url,
             "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True,
-            "isPartOf": {"@type": "Course", "name": SITE['title'], "courseCode": SITE['code']}, "author": {"@type": "Person", "name": SITE['author']}}
+            "isPartOf": {"@type": "Course", "name": SITE['title'], "courseCode": SITE['code']}, "author": AUTHOR_LD}
 
 
 def ai_html(ai, key):

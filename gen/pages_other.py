@@ -179,6 +179,7 @@ def build_index(write, LS):
     s_author = (f'<section class="section" id="muallif"><div class="container"><div class="card author-card"><img class="author-photo" src="img/muallif.webp" alt="{SITE["author_short"]} — muallif surati" width="293" height="219" loading="lazy">'
                 f'<div class="author-info"><div class="eyebrow">Muallif</div><h2>{SITE["author_short"]}</h2><p class="author-role">{SITE["author_role"]}</p>'
                 f'<p class="muted">{SITE["univ"]}, {SITE["dept"]}. «{SITE["title"]}» fani o\'quv dasturi (AKU1405) tuzuvchisi.</p>'
+                f'<p class="muted">ORCID: <a href="{SITE["orcid"]}" rel="noopener">{SITE["orcid"].split("/")[-1]}</a></p>'
                 f'<p class="muted">Taqrizchi: {SITE["reviewer"]} — {SITE["reviewer_role"]}.</p>'
                 '</div></div></div></section>')
     body = hero_html + s_about + s_model + s_lec + s_am + s_mod + s_data + s_ai + s_hemis + s_author
