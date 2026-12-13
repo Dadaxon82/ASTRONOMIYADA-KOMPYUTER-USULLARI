@@ -1,0 +1,26 @@
+# Darslikdagi barcha Python kodlarini bajarib tekshiradi va sahifalar generatordan qayta olinishini tasdiqlaydi.
+name: Kod tekshiruvi
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Sahifalar generatordan qayta olinadi
+        run: python gen/build.py && git diff --exit-code -- '*.html' notebooks/
+      - name: Kod misollari (tarmoqli qadamlar o'tkazib yuboriladi)
+        run: MPLBACKEND=Agg python tools/run_examples.py

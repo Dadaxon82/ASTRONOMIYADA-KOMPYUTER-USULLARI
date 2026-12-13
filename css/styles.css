@@ -88,7 +88,7 @@ pre, code { max-width:100%; }
 .hero-card:hover { transform:translateY(-4px); }
 .hero-card .k { color:var(--accent); font-weight:700; font-size:clamp(.95rem,1.15vw,1.2rem); letter-spacing:.06em; }
 .hero-card svg { position:absolute; top:1.3rem; right:1.4rem; width:52px; height:52px; color:var(--accent); }
-.hero-card h3 { margin:.75rem 0 .45rem; color:var(--ink); font-size:clamp(1.2rem,1.8vw,1.9rem); font-weight:800; line-height:1.2; }
+.hero-card h2 { margin:.75rem 0 .45rem; color:var(--ink); font-size:clamp(1.2rem,1.8vw,1.9rem); font-weight:800; line-height:1.2; }
 .hero-card p { margin:0; color:var(--muted); font-size:clamp(.92rem,1.25vw,1.3rem); line-height:1.55; }
 @media(max-width:1100px) { .hero-art { width:calc(42% + (100vw - 100%) / 2); } .home-hero .btn-row a { padding:.85rem 1.6rem; } .hero-cards { grid-template-columns:repeat(2,1fr); } }
 @media(max-width:760px) {

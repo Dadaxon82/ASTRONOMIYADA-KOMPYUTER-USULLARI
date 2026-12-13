@@ -25,6 +25,15 @@ MATH = re.compile(r'\\\(.*?\\\)|\$\$.*?\$\$', re.S)
 def write(name, html):
     html = convert_html(html, new=(C.ALIFBO == 'yangi'))
     # formulalardagi '<' — haqiqiy HTML uchun &lt; (KaTeX matnni o'qiydi, natija o'zgarmaydi)
+    if name != '404.html' and 'rel="canonical"' not in html:
+        url = SITE['url'] + name
+        ld = ''
+        if 'ld+json' not in html:  # umumiy sahifalar: WebPage, kurs qismi sifatida
+            t = re.search(r'<title>(.*?)</title>', html).group(1)
+            ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": t, "url": url, "inLanguage": "uz",
+                                                                       "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+                                                                       "isPartOf": {"@type": "Course", "name": SITE['title'], "courseCode": SITE['code']}}, ensure_ascii=False) + '</script>\n'
+        html = html.replace('</head>', f'<link rel="canonical" href="{url}">\n{ld}</head>', 1)
     html = MATH.sub(lambda m: m.group(0).replace('<', '&lt;') if '</' not in m.group(0) else m.group(0), html)
     (ROOT / name).write_text(html, encoding='utf-8')
     OUT[name] = len(html)

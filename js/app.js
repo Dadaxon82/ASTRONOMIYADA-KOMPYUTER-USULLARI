@@ -36,7 +36,7 @@
   $$('.alif-btn').forEach(b => {
     b.textContent = alifOld ? 'Ö' : 'O‘';
     b.title = alifOld ? 'Yangi alifboga o‘tish (Ö, Ğ, Ş, Ç)' : 'Lotin alifbosining 1995-yilgi shakli (O‘, G‘, Sh, Ch)';
-    b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-label', b.textContent + ' — ' + b.title);
     if (LANG !== 'uz') b.hidden = true;
     b.addEventListener('click', () => { store.set('aku-alif', alifOld ? 'new' : 'old'); location.reload(); });
   });

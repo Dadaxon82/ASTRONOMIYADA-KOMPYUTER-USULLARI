@@ -51,13 +51,17 @@ python tools/check_pages.py .    # sahifalarni brauzerda tekshirish (Playwright)
 
 GitHub’ga yuklangach `.github/workflows/ovoz.yml` faqat o‘zgargan xatboshilar uchun MP3 yaratadi. Ovozni almashtirish: Actions → «Ovoz (o‘zbekcha MP3)» → Run workflow → `uz-UZ-SardorNeural` (erkak) yoki `uz-UZ-MadinaNeural` (ayol). Lokal: `python tools/tts_extract.py . audio/uz/texts.json` va `python tools/tts_generate.py audio/uz`.
 
+## Takrorlanuvchanlik
+
+Sinovdan o‘tgan paket versiyalari `requirements.txt` da. `.github/workflows/kod-tekshiruv.yml` har push va PR da sahifalarni qayta yig‘ib, generator bilan farq yo‘qligini va barcha kod misollari (`tools/run_examples.py`) xatosiz ishlashini tekshiradi.
+
 ## GitHub Pages
 
 Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folder: **/ (root)** → Save. Sayt statik (HTML/CSS/JS); formulalar uchun KaTeX `vendor/` papkasida — internetsiz ham ishlaydi.
 
 ## Litsenziya va minnatdorchilik
 
-Matn va kod: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). KaTeX — MIT (`vendor/katex/LICENSE`). Ma’lumotlar — manba litsenziyalari bo‘yicha (`data/README.md`).
+Matn va kod: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (to‘liq matni — `LICENSE`). Iqtibos uchun: `CITATION.cff` (GitHub’dagi «Cite this repository» tugmasi). KaTeX — MIT (`vendor/katex/LICENSE`). Ma’lumotlar — manba litsenziyalari bo‘yicha (`data/README.md`).
 Bosh sahifadagi galaktika tasviri fotosurat emas: `tools/galaktika.py` sonli modeli bilan yaratilgan (`python tools/galaktika.py` → `img/galaktika.webp`).
 
 `english-academy/` papkasida avvalgi «AI English Academy» loyihasining manba kodi saqlangan (saytda ishlatilmaydi).

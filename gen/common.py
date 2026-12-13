@@ -225,7 +225,8 @@ ICON = {
 PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('aku-theme')||'light';"
             "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
-V = '16'  # kesh versiyasi
+UPDATED = '2026-12-13'  # sitemap lastmod: mazmun o'zgarganda yangilang
+V = '17'  # kesh versiyasi
 
 
 def esc(s):
@@ -242,7 +243,7 @@ def header(active=None):
     return (f'<header class="site-header"><div class="container wide topbar"><a class="brand" href="index.html">{ICON["brand"]}'
             f'<span class="brand-text"><b>{SITE["title_up"]}</b><small>{SITE["tagline"]}</small></span></a>'
             f'<div class="hdr-tools notranslate" translate="no">'
-            f'<a class="portal-btn" href="{SITE["portal"]}" title="Darslikdan chiqish — kafedraning elektron darsliklar portaliga qaytish" aria-label="Darslikdan chiqish — elektron darsliklar portaliga qaytish">{ICON["back"]}<span>Portal</span></a>'
+            f'<a class="portal-btn" href="{SITE["portal"]}" title="Darslikdan chiqish — kafedraning elektron darsliklar portaliga qaytish" aria-label="Portal — darslikdan chiqish, elektron darsliklar portaliga qaytish">{ICON["back"]}<span>Portal</span></a>'
             f'<div class="lang-switch" role="group" aria-label="Til / Язык / Language"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div>'
             f'<button class="icon-btn alif-btn" type="button" data-noalif>O‘</button>'
             f'<button class="icon-btn theme-btn" type="button" aria-label="Kun va tun rejimini almashtirish" title="Kun / tun rejimi">{ICON["moon"]}{ICON["sun"]}</button></div></div></header>'
@@ -415,7 +416,7 @@ def code(src, lang='python', title=None, out=None, colab=None):
     run = f'<button type="button" class="primary run" data-run="{cid}" title="Kodni shu sahifada, brauzerda bajarish (Pyodide)">Ishga tushirish</button>' if lang == 'python' else ''
     return (f'<div class="code-wrap"><div class="code-h"><span>{name}{t}</span><span class="actions">{cl}'
             f'<button type="button" class="secondary copy" data-copy="{cid}">Nusxa olish</button>{run}</span></div>'
-            f'<pre class="code" id="{cid}"><code class="hl">{body}</code></pre>{o}</div>')
+            f'<pre class="code" id="{cid}" tabindex="0" role="region" aria-label="{html.escape(name + " kodi" + t)}"><code class="hl">{body}</code></pre>{o}</div>')
 
 
 def quiz(key, items):
