@@ -140,7 +140,7 @@ LECTURES = [
 ]
 # (raqam, fan dasturidagi nom, bog'liq ma'ruza, model kaliti)
 AMALIY = [
-    (1, "Python muhiti (Jupyter/Colab) va NumPy, Matplotlib kutubxonalarini sozlash, birinchi astronomik hisoblashlar", 1, 'numderiv'),
+    (1, "Python muhiti (Jupyter/Colab) va NumPy, Matplotlib kutubxonalarini sozlash, birinchi astronomik hisoblashlar", 1, 'orbit'),
     (2, "NumPy/Pandas: Gaia DR3 / Hipparcos katalog ma'lumotlarini o'qish, filtrlash, statistik qayta ishlash", 2, 'pleiades'),
     (3, "Matplotlib/Seaborn: Gersshprung–Rassel (HR) diagrammasini yaratish", 3, 'hr'),
     (4, "Astropy: ekvatorial, ekliptik, galaktik koordinata tizimlari o'rtasida o'tkazish dasturi", 4, 'sky'),
@@ -420,7 +420,7 @@ def code(src, lang='python', title=None, out=None, colab=None):
 
 def quiz(key, items):
     """items: (savol, [to'g'ri, xato1, xato2, xato3], izoh). Javoblar deterministik aralashtiriladi."""
-    h = [f'<div class="quiz" data-quiz="{key}">']
+    h = [f'<div class="quiz" data-quiz="{key}"><p class="muted" style="font-size:.85rem">Bu — o\'z-o\'zini tekshirish testi (javoblar sahifa kodida bor). Rasmiy oraliq va yakuniy nazorat HEMIS tizimida o\'tkaziladi.</p>']
     for i, (q, opts, ex) in enumerate(items):
         seed = int(hashlib.md5((key + q).encode('utf-8')).hexdigest()[:8], 16)
         order = list(range(len(opts)))

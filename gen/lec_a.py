@@ -33,7 +33,7 @@ L1 = dict(
 </ul>
 <p>Muhitni o'rnatishning ikki qulay yo'li bor. Birinchisi — <b>Miniconda</b> yoki Anaconda: alohida virtual muhit yaratiladi va kerakli paketlar o'rnatiladi. Ikkinchisi — <b>Google Colab</b>: brauzerda ishlaydigan bepul Jupyter muhiti, o'rnatish talab qilinmaydi. Ilmiy natija takrorlanuvchan bo'lishi uchun Python va paketlar versiyalari, ma'lumot manbasi va tasodifiy sonlar generatorining boshlang'ich qiymati (seed) albatta qayd etiladi.</p>
 <h3>1.4. Suzuvchi nuqtali sonlar va mashina epsiloni</h3>
-<p>Kompyuter haqiqiy sonlarni IEEE 754 standarti bo'yicha cheklangan ikkilik razryadlarda saqlaydi. Ikkilangan aniqlikdagi <code>float64</code> sonida 1 ta ishora, 11 ta tartib va 52 ta mantissa biti bor: bu 15–16 ta o'nli raqam aniqligini va taxminan \(10^{-308}\) dan \(10^{308}\) gacha diapazonni beradi. Birga qo'shilganda undan farq qiladigan eng kichik son mashina epsiloni deyiladi:</p>
+<p>Kompyuter haqiqiy sonlarni IEEE 754 standarti bo'yicha cheklangan ikkilik razryadlarda saqlaydi. Ikkilangan aniqlikdagi <code>float64</code> sonida 1 ta ishora, 11 ta tartib va 52 ta mantissa biti bor: bu 15–16 ta o'nli raqam aniqligini va taxminan \(10^{-308}\) dan \(10^{308}\) gacha diapazonni beradi. 1 va undan keyingi eng yaqin float soni orasidagi masofa mashina epsiloni deyiladi (1 ga qo'shilganda natijani o'zgartiradigan eng kichik son esa taxminan \(\varepsilon/2\)):</p>
 $$\varepsilon_{\text{mash}} = 2^{-52} \approx 2{,}22\cdot 10^{-16}\quad(\text{float64}),\qquad \varepsilon_{\text{mash}} = 2^{-23}\approx 1{,}19\cdot10^{-7}\quad(\text{float32}).$$
 <p>O'nli kasr 0,1 ikkilik sanoqda cheksiz davriy kasr bo'lgani uchun aniq saqlanmaydi, shu sababli Python'da <code>0.1 + 0.2 == 0.3</code> ifodasi yolg'on qiymat beradi. Haqiqiy sonlarni solishtirishda <code>np.isclose</code> kabi nisbiy xatoga asoslangan funksiyalardan foydalaniladi. Astronomiyada juda katta va juda kichik sonlar uchrashadi (Quyosh massasi \(1{,}989\cdot10^{30}\) kg, gravitatsiya doimiysi \(6{,}674\cdot10^{-11}\) m³·kg⁻¹·s⁻²), shuning uchun toshib ketish va yo'qolib ketishdan saqlanish uchun astronomik birliklar (a.b., yil, M☉), logarifmlar yoki <code>astropy.units</code> ishlatiladi.</p>
 <h3>1.5. Xatolik turlari va sonli hosila</h3>
@@ -341,13 +341,13 @@ t = Time("2026-11-26 15:00:00", scale="utc")          # 20:00 Toshkent vaqti (UT
 aa = vega.transform_to(AltAz(obstime=t, location=qoqon))
 print(f"h = {aa.alt.deg:.1f}°, A = {aa.az.deg:.1f}°")
 print("JD =", t.jd, "| MJD =", t.mjd, "| TT − UTC =", round((t.tt.mjd - t.mjd) * 86400, 3), "s")
-print("Mahalliy yulduz vaqti:", t.sidereal_time("mean", longitude=qoqon.lon))
+print("Mahalliy yulduz vaqti:", t.sidereal_time("mean", longitude=qoqon.lon).to_string(precision=2))
 print("1 pk =", (1 * u.pc).to(u.lyr).round(3), "=", (1 * u.pc).to(u.au).round(0))
 ''', out='''l = 67.448°, b = 19.237°
 λ = 285.316°, β = 61.733°
 h = 29.3°, A = 297.8°
 JD = 2461371.125 | MJD = 61370.625 | TT − UTC = 69.184 s
-Mahalliy yulduz vaqti: 0h05m58.68070068s
+Mahalliy yulduz vaqti: 0h05m58.68s
 1 pk = 3.262 lyr = 206265.0 AU'''),
     model_intro="Yulduz tanlang yoki koordinatalarni o'zgartiring: barcha tizimlardagi qiymatlar va Qo'qondagi balandlik darhol hisoblanadi.",
     tour=[({"star": "#4", "lst": 18.6, "proj": "#0"}, "Bu osmon sferasining uch o'lchamli modeli ekvatorial koordinatalarda: olam qutbi yuqorida. Tanlangan yulduz Vega. Sariq uzuq chiziq ekliptika, binafsha chiziq galaktik tekislik, yashil aylana esa Qo'qon ufqi."),

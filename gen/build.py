@@ -5,6 +5,7 @@ Natija: index.html, annotatsiya.html, lecture1..15.html, amaliy1..15.html, musta
 oqituvchi.html, glossariy.html, vositalar.html, 404.html, eski manzillar uchun yo'naltirish sahifalari va notebooks/*.ipynb.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,8 +19,13 @@ ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).reso
 OUT = {}
 
 
+MATH = re.compile(r'\\\(.*?\\\)|\$\$.*?\$\$', re.S)
+
+
 def write(name, html):
     html = convert_html(html, new=(C.ALIFBO == 'yangi'))
+    # formulalardagi '<' — haqiqiy HTML uchun &lt; (KaTeX matnni o'qiydi, natija o'zgarmaydi)
+    html = MATH.sub(lambda m: m.group(0).replace('<', '&lt;') if '</' not in m.group(0) else m.group(0), html)
     (ROOT / name).write_text(html, encoding='utf-8')
     OUT[name] = len(html)
 

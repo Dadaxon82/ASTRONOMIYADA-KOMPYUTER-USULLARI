@@ -42,7 +42,7 @@ jobs:
 
       - name: Kutubxonalar
         run: |
-          pip install "edge-tts>=7" playwright
+          pip install "edge-tts==7.4.2" playwright  # edge-tts norasmiy Edge xizmatiga tayanadi: versiya qotirilgan
           python -m playwright install --with-deps chromium
 
       - name: Ovoz matnlarini yig'ish

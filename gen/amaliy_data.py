@@ -1004,7 +1004,7 @@ A15 = dict(
     theory=r"""<p>Loyiha bosqichlari: (1) masalani qo'yish va farazlar (ikki jism, Yer aylanishi, atmosfera hisobga olinmaydi); (2) model: aylana yoki elliptik orbita, \(T=2\pi\sqrt{a^3/\mu_\oplus}\), \(\mu_\oplus=398\,600{,}44\) km³/s²; (3) sonli integratsiya yoki analitik Kepler yechimi; (4) koordinatalar: inersial → Yer bilan aylanuvchi (yulduz vaqti) → kenglik/uzunlik; (5) kuzatuvchidan balandlik burchagi; (6) tekshiruv (energiya, davr); (7) avtomatik hisobot. Haqiqiy yo'ldoshlar uchun ikki qatorli elementlar (TLE) va SGP4 modeli, asteroidlar uchun JPL Horizons efemeridalari ishlatiladi.</p>
 <p>Hisobot avtomatlashtirish: <code>matplotlib.backends.backend_pdf.PdfPages</code> bilan ko'p sahifali PDF, yoki Jupyter daftarini <code>jupyter nbconvert --to html</code> bilan HTML ga o'tkazish; parametrlar fayl boshida beriladi — ularni o'zgartirib, butun hisobotni bir buyruq bilan qayta yaratish mumkin.</p>""",
     worked=[("XKS (ISS): h = 420 km. Orbita radiusi, davri, tezligi va sutkadagi aylanishlar soni?", "a = 6798 km, T ≈ 92,97 daqiqa, v ≈ 7,66 km/s, ~15,5 aylanish/sutka; iz har aylanishda ≈ 23,3° g'arbga siljiydi."),
-            ("Geostatsionar orbita (h = 35 786 km) uchun davr va izning siljishi?", "T ≈ 1436 daqiqa (yulduz sutkasi), siljish ≈ 360° — yo'ldosh osmonda «qotib» turadi."),
+            ("Geostatsionar orbita (h = 35 786 km) uchun davr va izning siljishi?", "T ≈ 1436 daqiqa (yulduz sutkasi), Yer bilan birga aylanadi, shuning uchun iz bir nuqtada qoladi (g'arbga siljish ≈ 0°) — yo'ldosh osmonda «qotib» turadi."),
             ("(1) Ceres: a = 2,77 a.b., e = 0,0785. Davr, perigeliy va afeliy?", "T ≈ 4,61 yil, q ≈ 2,55 a.b., Q ≈ 2,99 a.b.")],
     tasks=[("Loyiha variantini tanlang: (a) XKS ning Qo'qondan ko'rinishi; (b) Molniya orbitasi; (c) GPS sun'iy yo'ldoshi; (d) Ceres yoki Vesta orbitasi va qarama-qarshi turishi; (e) Apophis asteroidining 2029-yilgi yaqinlashuvi (JPL Horizons).", "Variant o'qituvchi bilan kelishiladi."),
            ("Modelni tekshiring: davr formulasi va sonli integratsiya natijasi 10⁻⁶ aniqlikda mos kelsin.", "Energiya saqlanishi ham tekshiriladi."),
@@ -1046,7 +1046,7 @@ lat, lon = np.degrees(np.arcsin(z / a)), np.degrees(np.arctan2(ye, xe))
 with PdfPages("hisobot.pdf") as pdf:
     fig = plt.figure(figsize=(8.3, 5.8)); fig.text(0.1, 0.9, f"Yakuniy loyiha: {PARAM['nom']}", fontsize=16)
     rows = [("Balandlik h", f"{PARAM['h']:.0f} km"), ("Og'ish i", f"{PARAM['inc']:.1f}°"), ("Davr T", f"{T / 60:.2f} daqiqa"),
-            ("Tezlik v", f"{np.sqrt(MU / a):.3f} km/s"), ("Iz siljishi", f"{360 * T / TSID:.2f}°/aylanish"), ("Sana", datetime.date.today().isoformat())]
+            ("Tezlik v", f"{np.sqrt(MU / a):.3f} km/s"), ("Iz siljishi", f"{(360 * T / TSID + 180) % 360 - 180:.2f}°/aylanish"), ("Sana", datetime.date.today().isoformat())]
     for k, (a1, b1) in enumerate(rows): fig.text(0.1, 0.78 - 0.07 * k, f"{a1}: {b1}", fontsize=12)
     pdf.savefig(fig); plt.close(fig)
     fig, ax = plt.subplots(figsize=(8.3, 4.5))
