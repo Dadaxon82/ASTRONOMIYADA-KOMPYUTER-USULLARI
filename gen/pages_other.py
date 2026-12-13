@@ -179,7 +179,7 @@ def build_index(write, LS):
     s_author = (f'<section class="section" id="muallif"><div class="container"><div class="card author-card"><img class="author-photo" src="img/muallif.webp" alt="{SITE["author_short"]} — muallif surati" width="293" height="219" loading="lazy">'
                 f'<div class="author-info"><div class="eyebrow">Muallif</div><h2>{SITE["author_short"]}</h2><p class="author-role">{SITE["author_role"]}</p>'
                 f'<p class="muted">{SITE["univ"]}, {SITE["dept"]}. «{SITE["title"]}» fani o\'quv dasturi (AKU1405) tuzuvchisi.</p>'
-                f'<p class="muted">ORCID: <a href="{SITE["orcid"]}" rel="noopener">{SITE["orcid"].split("/")[-1]}</a></p>'
+                f'<p class="muted">ORCID: <a href="{SITE["orcid"]}" rel="noopener">{SITE["orcid"].split("/")[-1]}</a> · DOI: <a href="https://doi.org/{SITE["doi"]}">{SITE["doi"]}</a></p>'
                 f'<p class="muted">Taqrizchi: {SITE["reviewer"]} — {SITE["reviewer_role"]}.</p>'
                 '</div></div></div></section>')
     body = hero_html + s_about + s_model + s_lec + s_am + s_mod + s_data + s_ai + s_hemis + s_author
@@ -197,6 +197,8 @@ def build_annotatsiya(write, LS):
                                          ["Asos", "Fan o'quv dasturi (2026-yil 1-avgustda fakultet dekani tomonidan tasdiqlangan; QDU CAMS tizimida ERI bilan tasdiqlangan, ID 2630)"],
                                          ["Yo'nalish", f"{SITE['direction']} (kunduzgi), bilim sohasi 500 000 — Tabiiy fanlar, matematika va statistika; ta'lim sohasi 530 000 — Fizika va tabiiy fanlar"],
                                          ["Veb-manzil", f'<a href="{SITE["url"]}">{SITE["url"]}</a>'], ["Manba kodi", f'<a href="{SITE["repo"]}">{SITE["repo"]}</a>'],
+                                         ["DOI", f'<a href="https://doi.org/{SITE["doi"]}">{SITE["doi"]}</a> (Zenodo)'],
+                                         ["Iqtibos", f'{SITE["author_short"]} {SITE["title"]}: interaktiv elektron darslik. — {SITE["univ"]}, 2026. — DOI: {SITE["doi"]}'],
                                          ["Litsenziya", 'Matn va kod: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.uz">CC BY-SA 4.0</a>; ma\'lumotlar — manba litsenziyalari bo\'yicha; KaTeX — MIT'],
                                          ["Versiya", "2.0 (2026-yil noyabr)"]])
     s1 = sec('bib', "Bibliografik ma'lumot", bib, 1)

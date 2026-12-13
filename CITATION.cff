@@ -8,6 +8,11 @@ authors:
     affiliation: "Qo'qon davlat universiteti, Fizika va astronomiya kafedrasi"
     orcid: "https://orcid.org/0009-0006-2704-7134"
 license: CC-BY-SA-4.0
+doi: "10.5281/zenodo.25154216"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25154216"
+    description: "Zenodo (barcha versiyalar)"
 url: "https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/"
 repository-code: "https://github.com/Dadaxon82/ASTRONOMIYADA-KOMPYUTER-USULLARI"
 date-released: "2026-12-13"

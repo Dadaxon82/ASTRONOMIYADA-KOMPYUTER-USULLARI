@@ -22,6 +22,7 @@ SITE = dict(
     author="Meliqo'ziyev Dadaqo'zi Jo'raqo'ziyevich", author_short="D.J. Meliqo'ziyev",
     author_role="Fizika va astronomiya kafedrasi v.v.b. dotsenti, pedagogika fanlari bo'yicha falsafa doktori (PhD)",
     orcid="https://orcid.org/0009-0006-2704-7134",
+    doi="10.5281/zenodo.25154216",  # Zenodo (GitHub reliz v1.0)
     reviewer="M. Qo'chqorov", reviewer_role="f.-m.f.b.f.d. (PhD), dotsent, Qo'qon davlat universiteti Fizika va astronomiya kafedrasi mudiri",
     dean="Xo'jayev Vahobjon Umarovich",
     url="https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/",
@@ -464,7 +465,7 @@ def jsonld_course():
         "description": "Python, sonli usullar, astrostatistika, mashinali o'qitish va katta ma'lumotlar bazalari yordamida astronomik ma'lumotlarni tahlil qilish va jarayonlarni modellashtirish bo'yicha interaktiv elektron darslik.",
         "inLanguage": "uz", "educationalLevel": "Bakalavriat", "numberOfCredits": {"@type": "StructuredValue", "value": 5, "name": "ECTS"},
         "timeRequired": "PT150H", "license": "https://creativecommons.org/licenses/by-sa/4.0/", "isAccessibleForFree": True,
-        "url": SITE['url'], "author": AUTHOR_LD,
+        "url": SITE['url'], "identifier": f"https://doi.org/{SITE['doi']}", "author": AUTHOR_LD,
         "provider": {"@type": "CollegeOrUniversity", "name": "Qo'qon davlat universiteti", "url": "https://kokandsu.uz"},
         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "blended", "courseWorkload": "PT150H"},
         "teaches": [strip_tags(v) for v in TN.values()],
