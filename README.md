@@ -1,5 +1,7 @@
 # Astronomiyada kompyuter usullari — interaktiv elektron darslik
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25154216.svg)](https://doi.org/10.5281/zenodo.25154216)
+
 Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi · 60530700 — Astronomiya (bakalavriat) · fan kodi **AKU1405** · 5 ECTS (150 soat: ma’ruza 30, amaliy 30, mustaqil ta’lim 90) · 2026/2027 o‘quv yili, 4-semestr.
 
 Muallif (fan dasturi tuzuvchisi): **Meliqo‘ziyev Dadaqo‘zi Jo‘raqo‘ziyevich**, v.v.b. dotsent, pedagogika fanlari bo‘yicha falsafa doktori (PhD), ORCID [0009-0006-2704-7134](https://orcid.org/0009-0006-2704-7134). Taqrizchi: M. Qo‘chqorov (PhD, dotsent).
