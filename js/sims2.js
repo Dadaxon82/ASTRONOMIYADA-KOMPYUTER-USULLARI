@@ -383,7 +383,7 @@
     extra(st, p, el) {
       const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const rows = st.res.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${r[3]}</td><td>${fmt(r[4], 3)}</td><td>${fmt(r[5], 2)}</td><td>${r[6] === null ? '—' : fmt(r[6], 1)}</td><td>${r[7] === null ? '—' : r[7]}</td><td>${r[8]}</td><td>${fmt(r[9], 1)}</td></tr>`).join('');
-      el.innerHTML = `<pre class="adql notranslate" translate="no">${esc(st.q)}</pre><div class="sim-table notranslate" translate="no"><table><thead><tr><th>pl_name</th><th>usul</th><th>yil</th><th>P, sut</th><th>R, R⊕</th><th>M, M⊕</th><th>T_eq, K</th><th>T*, K</th><th>d, pk</th></tr></thead><tbody>${rows || '<tr><td colspan="9">Natija yo‘q — shartlarni yumshating</td></tr>'}</tbody></table></div>`;
+      el.innerHTML = `<pre class="adql notranslate" translate="no">${esc(st.q)}</pre><div class="sim-table notranslate" translate="no" tabindex="0" role="region" aria-label="So‘rov natijasi jadvali"><table><thead><tr><th>pl_name</th><th>usul</th><th>yil</th><th>P, sut</th><th>R, R⊕</th><th>M, M⊕</th><th>T_eq, K</th><th>T*, K</th><th>d, pk</th></tr></thead><tbody>${rows || '<tr><td colspan="9">Natija yo‘q — shartlarni yumshating</td></tr>'}</tbody></table></div>`;
     },
     draw(ctx, W, H, st, p, cam) {
       const S = scene(ctx, W, H, cam), top = new Set(st.res), hit = new Set(st.hit);

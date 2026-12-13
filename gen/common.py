@@ -416,7 +416,7 @@ def code(src, lang='python', title=None, out=None, colab=None):
     run = f'<button type="button" class="primary run" data-run="{cid}" title="Kodni shu sahifada, brauzerda bajarish (Pyodide)">Ishga tushirish</button>' if lang == 'python' else ''
     return (f'<div class="code-wrap"><div class="code-h"><span>{name}{t}</span><span class="actions">{cl}'
             f'<button type="button" class="secondary copy" data-copy="{cid}">Nusxa olish</button>{run}</span></div>'
-            f'<pre class="code" id="{cid}" tabindex="0" role="region" aria-label="{html.escape(name + " kodi" + t)}"><code class="hl">{body}</code></pre>{o}</div>')
+            f'<pre class="code" id="{cid}" tabindex="0" role="region" aria-label="{html.escape(f"{name} kodi{t} (№{_code_n[0]})")}"><code class="hl">{body}</code></pre>{o}</div>')
 
 
 def quiz(key, items):

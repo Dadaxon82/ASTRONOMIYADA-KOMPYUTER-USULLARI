@@ -653,7 +653,7 @@
     readout: (st, p) => [['Ekssentrik anomaliya E', `${fmt(st.E, 10)} rad`], ['E, gradusda', `${fmt(st.E * R2D, 6)}°`], ['Haqiqiy anomaliya ν', `${fmt(((st.nu * R2D) + 360) % 360, 4)}°`], ['r / a = 1 − e·cos E', fmt(st.r, 6)], ['Iteratsiyalar soni', String(st.it.length)], ['Qoldiq |f(E)|', sci(st.res)]],
     extra(st, p, el) {
       const rows = st.it.slice(0, 12).map(([a, b], k) => (+p.meth === 2 ? `<tr><td>${k}</td><td>${fmt(a, 10)}</td><td>${fmt(b, 10)}</td><td>${sci(b - a)}</td></tr>` : `<tr><td>${k}</td><td>${fmt(a, 12)}</td><td>${fmt(b, 12)}</td><td>${sci(Math.abs(b - a))}</td></tr>`)).join('');
-      el.innerHTML = `<div class="sim-table notranslate"><table><thead><tr><th>k</th><th>${+p.meth === 2 ? 'a_k' : 'E_k'}</th><th>${+p.meth === 2 ? 'b_k' : 'E_{k+1}'}</th><th>${+p.meth === 2 ? 'b − a' : '|ΔE|'}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      el.innerHTML = `<div class="sim-table notranslate" tabindex="0" role="region" aria-label="Iteratsiyalar jadvali"><table><thead><tr><th>k</th><th>${+p.meth === 2 ? 'a_k' : 'E_k'}</th><th>${+p.meth === 2 ? 'b_k' : 'E_{k+1}'}</th><th>${+p.meth === 2 ? 'b − a' : '|ΔE|'}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     },
     draw(ctx, W, H, st, p, cam) {
       const e = p.e, M0 = p.M * D2R, meth = +p.meth;
