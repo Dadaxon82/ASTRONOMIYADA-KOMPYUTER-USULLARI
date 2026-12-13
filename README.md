@@ -17,7 +17,7 @@ Sayt: https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/
 | Annotatsiya (uz/ru/en), so‘z boshi, fan ma’lumotlari, TN1–TN10, xalqaro talablarga muvofiqlik, mundarija | `annotatsiya.html` |
 | O‘qituvchi uchun qo‘llanma, 15 haftalik taqvim | `oqituvchi.html` |
 | Atamalar lug‘ati (100+ atama), dasturiy vositalar va arxivlar | `glossariy.html`, `vositalar.html` |
-| 18 ta interaktiv model (brauzerda, ovozli namoyish bilan) | `js/sims.js`, `js/sims2.js` |
+| 19 ta 3D interaktiv model (brauzerda, ovozli namoyish bilan) | `js/sims.js`, `js/sims2.js` |
 | Haqiqiy ochiq ma’lumotlar: Gaia DR3 va NASA Exoplanet Archive namunalari | `data/` ([tavsif](data/README.md)) |
 
 Eski manzillar (`lab*.html`, `fan-dasturi.html`, `simulyatorlar.html`, `main_portal.html`) yangi sahifalarga avtomatik yo‘naltiriladi.

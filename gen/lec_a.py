@@ -234,7 +234,7 @@ $$T\approx4600\,\text{K}\left(\frac{1}{0{,}92\,(B-V)+1{,}7}+\frac{1}{0{,}92\,(B-
         title="Ishlangan misol: rangdan harorat va yorqinlik",
         cond=r"Quyoshning rang ko'rsatkichi \(B-V=0{,}65\). Ballesteros formulasi bilan haroratini baholang. Sirius A uchun \(R=1{,}711\,R_\odot\), \(T=9940\) K: yorqinligini va bolometrik kattaligini toping.",
         sol=r"""<p>\(T\approx4600\left(\frac{1}{0{,}598+1{,}7}+\frac{1}{0{,}598+0{,}62}\right)=4600\,(0{,}4352+0{,}8210)\approx5778\) K — haqiqiy 5772 K ga juda yaqin.</p>
-<p>\(L/L_\odot=1{,}711^{2}\,(9940/5772)^{4}=2{,}928\cdot8{,}795\approx25{,}7\); \(M_{\text{bol}}=4{,}74-2{,}5\lg25{,}7\approx1{,}23\).</p>""",
+<p>\(L/L_\odot=1{,}711^{2}\,(9940/5772)^{4}=2{,}928\cdot8{,}795\approx25{,}7\); \(M_{\text{bol}}=4{,}74-2{,}5\lg25{,}7\approx1{,}21\).</p>""",
         check="Vin qonuni: Quyosh uchun λ_max = 2,898·10⁶ nm·K / 5772 K ≈ 502 nm — ko'rinadigan diapazonning yashil qismi."),
     code=dict(title="Gaia DR3 asosida rang–kattalik diagrammasi", src=r'''
 import numpy as np, pandas as pd
