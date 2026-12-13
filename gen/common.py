@@ -50,21 +50,20 @@ TN_SHORT = {
 # TN — nazorat matritsasi (fan dasturi, 9-bo'lim)
 TN_MATRIX = {'TN1': '+++', 'TN2': '+++', 'TN3': '+++', 'TN4': '+++', 'TN5': '+++', 'TN6': '+++', 'TN7': '+--', 'TN8': '+--', 'TN9': '+++', 'TN10': '+--'}
 
-# Adabiyotlar: [1]–[3] asosiy, [4]–[8] qo'shimcha, [9]–[13] axborot manbalari (fan dasturi, 10-bo'lim)
+# Adabiyotlar: [1]–[2] asosiy, [3]–[7] qo'shimcha, [8]–[12] axborot manbalari (fan dasturi, 10-bo'lim; dasturdagi [1] va [2] bitta kitob bo'lgani uchun birlashtirilgan)
 LIT = {
-    1: "Ziyaxanov R.F., Nuritdinov S.N., Tadjibayev I.U. Amaliy va umumiy astrofizika. — Toshkent, 2017.",
-    2: "Ziyaxanov R.F., Nuritdinov S.N., Tadjibayev I.U. Amaliy va umumiy astrofizika. I qism. — Toshkent, 2017.",
-    3: "Xaydarova S. Kompyuterli modellashtirish. — 2025.",
-    4: '<span lang="en">Press W.H., Teukolsky S.A., Vetterling W.T., Flannery B.P. Numerical Recipes: The Art of Scientific Computing. 3rd ed. — Cambridge University Press, 2007.</span>',
-    5: '<span lang="en">Feigelson E.D., Babu G.J. Modern Statistical Methods for Astronomy: With R Applications. — Cambridge University Press, 2012.</span>',
-    6: '<span lang="en">Foreman-Mackey D., Hogg D.W., Lang D., Goodman J. emcee: The MCMC Hammer // PASP, 2013, 125, 306–312.</span>',
-    7: '<span lang="en">Hogg D.W., Bovy J., Lang D. Data analysis recipes: Fitting a model to data. arXiv:1008.4686 (2010); Hogg D.W., Foreman-Mackey D. Data analysis recipes: Using Markov chain Monte Carlo // ApJS, 2018, 236, 11.</span>',
-    8: '<span lang="en">Bodenheimer P., Laughlin G.P., Różyczka M., Yorke H.W. Numerical Methods in Astrophysics: An Introduction. — CRC Press / Taylor &amp; Francis, 2007.</span>',
-    9: '<a href="https://docs.astropy.org" rel="noopener">docs.astropy.org</a> — Astropy rasmiy texnik hujjatlari.',
-    10: '<a href="https://numpy.org/doc/" rel="noopener">numpy.org/doc</a> — NumPy rasmiy hujjatlari.',
-    11: '<a href="https://scipy.org/" rel="noopener">scipy.org</a> — SciPy rasmiy hujjatlari.',
-    12: '<a href="https://astro-330.github.io/intro.html" rel="noopener">astro-330.github.io</a> — «Astro 330: Scientific Computing in Astrophysics» kurs materiallari.',
-    13: '<a href="https://ocw.mit.edu/courses/12-010-computational-methods-of-scientific-programming-fall-2024/" rel="noopener">MIT OpenCourseWare 12.010</a> — Computational Methods of Scientific Programming (2024).',
+    1: "Ziyaxanov R.F., Nuritdinov S.N., Tadjibayev I.U. Amaliy va umumiy astrofizika. I qism: darslik. — Toshkent: Fan va texnologiya, 2017. — 244 b. — ISBN 978-9943-11-698-6.",
+    2: "Xaydarova S. Kompyuterli modellashtirish. — 2025.",
+    3: '<span lang="en">Press W.H., Teukolsky S.A., Vetterling W.T., Flannery B.P. Numerical Recipes: The Art of Scientific Computing. 3rd ed. — Cambridge University Press, 2007.</span>',
+    4: '<span lang="en">Feigelson E.D., Babu G.J. Modern Statistical Methods for Astronomy: With R Applications. — Cambridge University Press, 2012.</span>',
+    5: '<span lang="en">Foreman-Mackey D., Hogg D.W., Lang D., Goodman J. emcee: The MCMC Hammer // PASP, 2013, 125, 306–312.</span>',
+    6: '<span lang="en">Hogg D.W., Bovy J., Lang D. Data analysis recipes: Fitting a model to data. arXiv:1008.4686 (2010); Hogg D.W., Foreman-Mackey D. Data analysis recipes: Using Markov chain Monte Carlo // ApJS, 2018, 236, 11.</span>',
+    7: '<span lang="en">Bodenheimer P., Laughlin G.P., Różyczka M., Yorke H.W. Numerical Methods in Astrophysics: An Introduction. — CRC Press / Taylor &amp; Francis, 2007.</span>',
+    8: '<a href="https://docs.astropy.org" rel="noopener">docs.astropy.org</a> — Astropy rasmiy texnik hujjatlari.',
+    9: '<a href="https://numpy.org/doc/" rel="noopener">numpy.org/doc</a> — NumPy rasmiy hujjatlari.',
+    10: '<a href="https://scipy.org/" rel="noopener">scipy.org</a> — SciPy rasmiy hujjatlari.',
+    11: '<a href="https://astro-330.github.io/intro.html" rel="noopener">astro-330.github.io</a> — «Astro 330: Scientific Computing in Astrophysics» kurs materiallari.',
+    12: '<a href="https://ocw.mit.edu/courses/12-010-computational-methods-of-scientific-programming-fall-2024/" rel="noopener">MIT OpenCourseWare 12.010</a> — Computational Methods of Scientific Programming (2024).',
 }
 # Xalqaro qo'shimcha manbalar (mavzularda tavsiya qilinadi)
 X = {

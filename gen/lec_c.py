@@ -1,7 +1,7 @@
 """M11–M15 ma'ruzalari mazmuni."""
 
 L11 = dict(
-    n=11, tn=['TN1', 'TN7', 'TN8'], lit=[1, 3, 8, 12], extra=['bt', 'manim', 'aarseth'],
+    n=11, tn=['TN1', 'TN7', 'TN8'], lit=[1, 2, 7, 11], extra=['bt', 'manim', 'aarseth'],
     goal="Yulduz tizimlari dinamikasining asosiy tushunchalari (kesishish va relaksatsiya vaqti, virial teorema, Plummer modeli, aylanish egri chiziqlari) hamda astronomik jarayonlarni Manim kutubxonasi yordamida ilmiy aniq animatsiya qilishni o'rgatish.",
     outcomes=["to'qnashuvsiz va relaksatsiyalangan yulduz tizimlarini kesishish va relaksatsiya vaqtlari orqali farqlaydi;",
               "virial teorema va Plummer modelidan massa, potensial va aylanma tezlikni baholaydi;",
@@ -152,7 +152,7 @@ print("kepler2.gif saqlandi")
 )
 
 L12 = dict(
-    n=12, tn=['TN5', 'TN10', 'TN7'], lit=[5, 9, 12, 13], extra=['ivezic', 'sklearn', 'lintott', 'dieleman', 'baron'],
+    n=12, tn=['TN5', 'TN10', 'TN7'], lit=[4, 8, 11, 12], extra=['ivezic', 'sklearn', 'lintott', 'dieleman', 'baron'],
     goal="Mashinali o'qitishning asosiy tushunchalari, nazoratli va nazoratsiz algoritmlar, baholash metrikalari va neyron tarmoqlar tamoyillarini hamda ularni galaktikalarni tasniflash va anomaliyalarni aniqlash masalalariga scikit-learn yordamida qo'llashni o'rgatish.",
     outcomes=["nazoratli va nazoratsiz o'qitish, o'qitish/tekshirish/test to'plamlari va ortiqcha moslashishni tushuntiradi;",
               "k-NN, logistik regressiya, tasodifiy o'rmon va k-means algoritmlarini scikit-learn bilan qo'llaydi;",
@@ -264,7 +264,7 @@ k-means markazlari: [[2.74, 3.03], [1.73, 2.34]]  inersiya: 143.8'''),
 )
 
 L13 = dict(
-    n=13, tn=['TN4', 'TN9', 'TN1'], lit=[5, 6, 7, 11], extra=['ivezic', 'metropolis', 'goodman', 'bj', 'benedict'],
+    n=13, tn=['TN4', 'TN9', 'TN1'], lit=[4, 5, 6, 10], extra=['ivezic', 'metropolis', 'goodman', 'bj', 'benedict'],
     goal="Astronomik kuzatuvlardagi tasodifiy va tizimli xatoliklarni statistik baholash, xatoliklar tarqalishi va tortilgan o'rtacha, Bayes yondashuvi, Monte-Karlo usullari hamda MCMC (Metropolis–Hastings, emcee) yordamida fizik parametrlarni baholashni o'rgatish.",
     outcomes=["Gauss va Puasson taqsimotlarini, mediana va MAD kabi robust baholarni qo'llaydi;",
               "xatoliklar tarqalishi formulasi, tortilgan o'rtacha va ishonch oraliqlarini hisoblaydi;",
@@ -369,7 +369,7 @@ b = -4.022 (+0.037 / −0.039)'''),
 )
 
 L14 = dict(
-    n=14, tn=['TN2', 'TN3', 'TN7'], lit=[9, 12, 13], extra=['astroquery', 'adql', 'sdss', 'gaia23', 'exoarch', 'simbad'],
+    n=14, tn=['TN2', 'TN3', 'TN7'], lit=[8, 11, 12], extra=['astroquery', 'adql', 'sdss', 'gaia23', 'exoarch', 'simbad'],
     goal="Katta astronomik obzorlar va arxivlar (SDSS, Gaia, NASA Exoplanet Archive, SIMBAD, VizieR, MAST) tuzilishini, Virtual observatoriya standartlarini (TAP, ADQL, VOTable) hamda Astroquery va SQL/ADQL so'rovlari yordamida ma'lumotlarni olish, filtrlash va takrorlanuvchan saqlashni o'rgatish.",
     outcomes=["asosiy astronomik arxivlar va ularning mazmunini taqqoslaydi;",
               "IVOA standartlari (TAP, ADQL, VOTable, Cone Search, SAMP) vazifalarini tushuntiradi;",
@@ -464,7 +464,7 @@ print(gaia[["parallax", "pmra", "pmdec"]].describe().loc[["count", "mean", "std"
 )
 
 L15 = dict(
-    n=15, tn=['TN6', 'TN1', 'TN5'], lit=[4, 8, 13], extra=['amdahl', 'springel', 'lsst', 'barnes'],
+    n=15, tn=['TN6', 'TN1', 'TN5'], lit=[3, 7, 12], extra=['amdahl', 'springel', 'lsst', 'barnes'],
     goal="Astronomiyada yuqori unumdorlikli hisoblashning o'rni, superkompyuterlar arxitekturasi, parallel va taqsimlangan hisoblash paradigmalari, masshtablash qonunlari hamda kelajak texnologiyalari (SI, bulutli platformalar, kvant hisoblash) istiqbollarini o'rgatish.",
     outcomes=["superkompyuterlar unumdorligi (FLOPS), arxitekturasi va astrofizik qo'llanilishini tushuntiradi;",
               "umumiy va taqsimlangan xotirali parallellik (OpenMP, MPI, GPU) hamda Python vositalarini (multiprocessing, Numba, Dask, mpi4py) farqlaydi;",

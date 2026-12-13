@@ -105,7 +105,7 @@ def lecture_page(L, prev_, next_):
     s7 = sec('xatolar', "Tipik xato tushunchalar", mistakes_html(L['mistakes']), 7)
     s8 = sec('test', "Nazorat testi (10 savol, o'z-o'zini tekshirish)", quiz(f'm{n}', L['quiz']), 8)
     s9 = sec('blits', "Blits-so'rov va muhokama savollari", f'<ol>{"".join(f"<li>{b}</li>" for b in L["blitz"])}</ol>', 9)
-    s10 = sec('adabiyot', "Adabiyotlar", lit_list(L['lit'], L.get('extra', ())) + '<p class="muted" style="font-size:.85rem">[1]–[3] — asosiy, [4]–[8] — qo\'shimcha adabiyotlar, [9]–[13] — axborot manbalari (fan dasturi raqamlanishi). Xalqaro manbalar mustaqil chuqurlashtirish uchun tavsiya etiladi.</p>', 10)
+    s10 = sec('adabiyot', "Adabiyotlar", lit_list(L['lit'], L.get('extra', ())) + '<p class="muted" style="font-size:.85rem">[1]–[2] — asosiy, [3]–[7] — qo\'shimcha adabiyotlar, [8]–[12] — axborot manbalari (fan dasturi raqamlanishi). Xalqaro manbalar mustaqil chuqurlashtirish uchun tavsiya etiladi.</p>', 10)
     tp = L.get('teacher') or teacher_plan(L, MODEL_NAMES[mkey])
     s11 = sec('oqituvchi', "O'qituvchi uchun: 80 daqiqalik dars rejasi", table(["Vaqt (daq.)", "Bosqich", "Faoliyat"], tp) + '<p class="muted">Batafsil: <a href="oqituvchi.html">o\'qituvchi qo\'llanmasi</a>.</p>', None, 'teacher-note')
     toc = [('maqsad', "Maqsad va natijalar"), ('reja', "Reja va tushunchalar"), ('nazariya', "Nazariy qism"), ('misol', "Ishlangan misol va kod"), ('model', "3D interaktiv model"),

@@ -1,7 +1,7 @@
 """M6–M10 ma'ruzalari mazmuni."""
 
 L6 = dict(
-    n=6, tn=['TN1', 'TN8'], lit=[3, 4, 8, 11, 13], extra=['hairer', 'danby', 'curtis'],
+    n=6, tn=['TN1', 'TN8'], lit=[2, 3, 7, 10, 12], extra=['hairer', 'danby', 'curtis'],
     goal="Ikki jism masalasini harakat tenglamalari asosida tahlil qilish, oddiy differensial tenglamalarni Eyler, Runge–Kutta va simplektik (leapfrog) usullari bilan sonli yechish hamda natijaning aniqligini saqlanish qonunlari orqali tekshirishni o'rgatish.",
     outcomes=["ikki jism masalasini nisbiy harakat tenglamasiga keltiradi, energiya va impuls momenti integrallarini yozadi;",
               "Keplerning uchta qonuni va vis-viva formulasidan orbital elementlarni hisoblaydi;",
@@ -111,7 +111,7 @@ DOP853: qadamlar = 38  |ΔE/E| = 2.5e-10'''),
 )
 
 L7 = dict(
-    n=7, tn=['TN1', 'TN6', 'TN8'], lit=[3, 4, 8, 13], extra=['aarseth', 'rebound', 'barnes', 'murray', 'wisdom'],
+    n=7, tn=['TN1', 'TN6', 'TN8'], lit=[2, 3, 7, 12], extra=['aarseth', 'rebound', 'barnes', 'murray', 'wisdom'],
     goal="N-jism masalasining tenglamalari va xossalarini, to'g'ridan-to'g'ri yig'indi, yumshatish, daraxt va simplektik usullarni hamda Quyosh tizimi va cheklangan uch jism masalasini kompyuterda simulyatsiya qilishni o'rgatish.",
     outcomes=["N-jism harakat tenglamalarini yozadi va saqlanadigan kattaliklarni sanab beradi;",
               "to'g'ridan-to'g'ri yig'indi algoritmini vektorlashtirib dasturlaydi va uning O(N²) murakkabligini tahlil qiladi;",
@@ -211,7 +211,7 @@ Yer–Oy masofasi: 373,918 – 388,295 km'''),
 )
 
 L8 = dict(
-    n=8, tn=['TN1', 'TN8'], lit=[3, 4, 8, 11], extra=['danby', 'murray', 'vallado'],
+    n=8, tn=['TN1', 'TN8'], lit=[2, 3, 7, 10], extra=['danby', 'murray', 'vallado'],
     goal="Kepler tenglamasi va boshqa nochiziqli tenglamalarni bisektsiya, oddiy iteratsiya va Nyuton–Rafson usullari bilan yechishni, usullarning yaqinlashish tezligi va shartlarini tahlil qilishni hamda tenglamalar tizimini ko'p o'lchamli Nyuton usuli bilan yechishni o'rgatish.",
     outcomes=["Kepler tenglamasini keltirib chiqaradi va o'rtacha, ekssentrik hamda haqiqiy anomaliyalarni bog'laydi;",
               "bisektsiya, oddiy iteratsiya va Nyuton–Rafson usullarini dasturlaydi, yaqinlashish tartibini baholaydi;",
@@ -315,7 +315,7 @@ e = 0.967: E = 0.974826476644 (Nyuton: 7 it., bisektsiya: 41 it.), |E − Brent|
 )
 
 L9 = dict(
-    n=9, tn=['TN1', 'TN4', 'TN8'], lit=[1, 2, 4, 7, 11], extra=['gray', 'scipy', 'ballesteros'],
+    n=9, tn=['TN1', 'TN4', 'TN8'], lit=[1, 3, 6, 10], extra=['gray', 'scipy', 'ballesteros'],
     goal="Yulduz spektrlarining fizik asoslarini (qora jism nurlanishi, yutilish chiziqlari, chiziq profillari, Doppler effekti) hamda spektral ma'lumotlarga modellarni eng kichik kvadratlar usuli va SciPy yordamida moslashtirib, parametrlar va ularning xatolarini baholashni o'rgatish.",
     outcomes=["Plank, Vin va Stefan–Bolsman qonunlarini qo'llaydi, spektral sinflarni harorat bilan bog'laydi;",
               "Gauss, Lorens va Foygt profillarining fizik sabablarini tushuntiradi, ekvivalent kenglikni hisoblaydi;",
@@ -413,7 +413,7 @@ Lorens: λc = 656.3891 ± 0.0013 nm, v_r =  49.9 ± 0.6 km/s, χ²_ν = 2.55''')
 )
 
 L10 = dict(
-    n=10, tn=['TN4', 'TN7', 'TN8'], lit=[1, 2, 4, 9, 12], extra=['seager', 'winn', 'mandel', 'bls', 'batman', 'exoarch'],
+    n=10, tn=['TN4', 'TN7', 'TN8'], lit=[1, 3, 8, 11], extra=['seager', 'winn', 'mandel', 'bls', 'batman', 'exoarch'],
     goal="Ekzoplanetalarni tranzit usuli bilan aniqlashning geometriyasi va fizikasini, yorug'lik egri chizig'ini modellashtirish (chekka qorayishi bilan), davrni qidirish (BLS) va tranzit parametrlaridan sayyora hamda yulduz xossalarini aniqlashni o'rgatish.",
     outcomes=["ekzoplanetalarni aniqlash usullarini taqqoslaydi va NASA Exoplanet Archive statistikasini talqin qiladi;",
               "tranzit chuqurligi, davomiyligi, ta'sir parametri va ehtimolini hisoblaydi;",
