@@ -24,7 +24,30 @@ ex = pd.read_csv(<span class="s">"https://raw.githubusercontent.com/Dadaxon82/AS
 <span class="b">print</span>(ex.groupby(<span class="s">"discoverymethod"</span>).size().sort_values(ascending=<span class="k">False</span>).head(<span class="n">6</span>))      <span class="c"># GROUP BY</span>
 hz = ex.query(<span class="s">"180 &lt;= pl_eqt &lt;= 310 and pl_rade &lt; 2"</span>).sort_values(<span class="s">"sy_dist"</span>)           <span class="c"># WHERE + ORDER BY</span>
 <span class="b">print</span>(<span class="s">"\nyashashga yaroqli zonaga o'xshash:"</span>, <span class="b">len</span>(hz)); <span class="b">print</span>(hz[[<span class="s">"pl_name"</span>, <span class="s">"pl_rade"</span>, <span class="s">"pl_eqt"</span>, <span class="s">"sy_dist"</span>]].head(<span class="n">5</span>).to_string(index=<span class="k">False</span>))
-<span class="b">print</span>(<span class="s">"\neng samarali yillar:\n"</span>, ex.disc_year.value_counts().head(<span class="n">3</span>))</code></pre></div><h3>2-qadam. TAP orqali ADQL sörovi (internet) <span class="badge a">internet kerak</span></h3><p>Qöşimça paket talab qilinmaydi.</p><div class="code-wrap"><div class="code-h"><span>Python</span><span class="actions"><a class="secondary" href="https://colab.research.google.com/github/Dadaxon82/ASTRONOMIYADA-KOMPYUTER-USULLARI/blob/main/notebooks/A14.ipynb" target="_blank" rel="noopener">Colab’da oçiş</a><button type="button" class="secondary copy" data-copy="code-61">Nusxa oliş</button><button type="button" class="primary run" data-run="code-61" title="Kodni şu sahifada, brauzerda bajariş (Pyodide)">Işga tuşiriş</button></span></div><pre class="code" id="code-61"><code class="hl"><span class="k">import</span> urllib.parse, json, datetime
+<span class="b">print</span>(<span class="s">"\neng samarali yillar:\n"</span>, ex.disc_year.value_counts().head(<span class="n">3</span>))</code></pre><pre class="out">jami: 6473
+discoverymethod
+Transit                      4800
+Radial Velocity              1204
+Microlensing                  296
+Imaging                        99
+Transit Timing Variations      29
+Eclipse Timing Variations      17
+dtype: int64
+
+yashashga yaroqli zonaga o'xshash: 62
+      pl_name  pl_rade  pl_eqt  sy_dist
+Proxima Cen d    0.692   282.0   1.3012
+Proxima Cen b    1.020   218.0   1.3012
+   Ross 128 b    1.110   301.0   3.3745
+    tau Cet f    1.810   202.0   3.6030
+    GJ 1061 c    1.190   304.1   3.6728
+
+eng samarali yillar:
+ disc_year
+2016    1504
+2014     872
+2021     564
+Name: count, dtype: int64</pre></div><h3>2-qadam. TAP orqali ADQL sörovi (internet) <span class="badge a">internet kerak</span></h3><p>Qöşimça paket talab qilinmaydi.</p><div class="code-wrap"><div class="code-h"><span>Python</span><span class="actions"><a class="secondary" href="https://colab.research.google.com/github/Dadaxon82/ASTRONOMIYADA-KOMPYUTER-USULLARI/blob/main/notebooks/A14.ipynb" target="_blank" rel="noopener">Colab’da oçiş</a><button type="button" class="secondary copy" data-copy="code-61">Nusxa oliş</button><button type="button" class="primary run" data-run="code-61" title="Kodni şu sahifada, brauzerda bajariş (Pyodide)">Işga tuşiriş</button></span></div><pre class="code" id="code-61"><code class="hl"><span class="k">import</span> urllib.parse, json, datetime
 <span class="k">import</span> pandas <span class="k">as</span> pd
 q = <span class="s">"SELECT discoverymethod, COUNT(*) AS n FROM pscomppars GROUP BY discoverymethod ORDER BY n DESC"</span>
 url = <span class="s">"https://exoplanetarchive.ipac.caltech.edu/TAP/sync?"</span> + urllib.parse.urlencode({<span class="s">"query"</span>: q, <span class="s">"format"</span>: <span class="s">"csv"</span>})

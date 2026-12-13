@@ -919,7 +919,7 @@ p = pl.parallax[m].values; rng = np.random.default_rng(0)
 boot = np.array([rng.choice(p, p.size).mean() for _ in range(10_000)])
 print(f"N = {{p.size}}, o'rtacha = {{p.mean():.4f}}, bootstrap σ = {{boot.std():.4f}}, analitik σ/√N = {{p.std(ddof=1) / np.sqrt(p.size):.4f}} mas")
 '''),
-           dict(title="emcee: davr–yorqinlik bog'lanishi (ixtiyoriy)", text="!pip install emcee corner", net=True, code=r'''
+           dict(title="emcee: davr–yorqinlik bog'lanishi (ixtiyoriy)", text="emcee internet talab qilmaydi, faqat o'rnatish kerak: <code>pip install emcee corner</code> (Colab daftarida birinchi katakda bor).", code=r'''
 import numpy as np, emcee
 rng = np.random.default_rng(42)
 x = rng.uniform(0.4, 1.8, 24); s = 0.15; y = -2.43 * (x - 1) - 4.05 + rng.normal(0, s, x.size)

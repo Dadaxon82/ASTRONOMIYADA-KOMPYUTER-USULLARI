@@ -10,6 +10,8 @@ from common import (ai_html, quiz, SITE, TN, TN_MATRIX, LECTURES, AMALIY, MUSTAQ
                     pager, chips, tn_chips, chip, callout, example, code, quiz, model, table, lit_list, jsonld_course, jsonld_lr, strip_tags)
 import amaliy_data
 from amaliy_extra import AMALIY_EXTRA
+_OUTS_F = Path(__file__).resolve().parent / 'outputs.json'
+OUTS = json.loads(_OUTS_F.read_text(encoding='utf-8')) if _OUTS_F.exists() else {}  # tools/run_examples.py --save
 import other_data as O
 from alifbo import norm_apos, to_new
 
@@ -69,7 +71,7 @@ def amaliy_page(A, LS, prev_, next_):
     steps = ''
     for i, st in enumerate(A['steps']):
         tag = ' <span class="badge a">internet kerak</span>' if st.get('net') else (' <span class="badge v">Manim kerak</span>' if st.get('norun') else '')
-        steps += f'<h3>{i + 1}-qadam. {st["title"]}{tag}</h3><p>{st["text"]}</p>' + code(st['code'], 'python', out=st.get('out'), colab=f'A{n:02d}.ipynb')
+        steps += f'<h3>{i + 1}-qadam. {st["title"]}{tag}</h3><p>{st["text"]}</p>' + code(st['code'], 'python', out=st.get('out') or OUTS.get(f'A{n}.{i + 1}'), colab=f'A{n:02d}.ipynb')
     s6 = sec('kod', "Kompyuterda modellashtirish (Jupyter / Colab)", f'<p class="btn-row"><a class="primary" href="{SITE["colab"]}A{n:02d}.ipynb" target="_blank" rel="noopener">Google Colab’da ochish</a>'
              f'<a class="secondary" href="notebooks/A{n:02d}.ipynb" download>.ipynb faylini yuklab olish</a></p>' + steps, 6)
     q = ''.join(f'<li>{x}</li>' for x in A['questions'])
