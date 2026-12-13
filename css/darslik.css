@@ -54,7 +54,7 @@ table.t td.c, table.t th.c { text-align:center; }
 .code-h { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.45rem .6rem .45rem .9rem; background:#0b1426; border-bottom:1px solid var(--line); font:700 .7rem 'JetBrains Mono',monospace; color:#94a3b8; letter-spacing:.06em; text-transform:uppercase; }
 .code-h .actions { gap:.4rem; } .code-h .secondary, .code-h .primary { padding:.32rem .6rem; font-size:.68rem; border-radius:8px; text-transform:none; letter-spacing:0; }
 pre.code { margin:0; white-space:pre; overflow-x:auto; color:#dbeafe; font:.8rem/1.6 'JetBrains Mono',monospace; background:#060b16; padding:1rem 1.1rem; tab-size:4; }
-pre.code .k { color:#c4b5fd; font-weight:600; } pre.code .s { color:#86efac; } pre.code .c { color:#64748b; font-style:italic; } pre.code .n { color:#fcd34d; } pre.code .b { color:#67e8f9; } pre.code .f { color:#93c5fd; } pre.code .d { color:#f9a8d4; }
+pre.code .k { color:#c4b5fd; font-weight:600; } pre.code .s { color:#86efac; } pre.code .c { color:#8b9bb4; font-style:italic; } pre.code .n { color:#fcd34d; } pre.code .b { color:#67e8f9; } pre.code .f { color:#93c5fd; } pre.code .d { color:#f9a8d4; }
 pre.out { margin:0; border-top:1px dashed #1e3a5f; white-space:pre-wrap; color:#a7f3d0; font:.76rem/1.55 'JetBrains Mono',monospace; background:#04121a; padding:.7rem 1.1rem; }
 pre.out::before { content:"Natija ▸"; display:block; color:#34d399; font-weight:700; margin-bottom:.25rem; font-size:.7rem; }
 pre.out.live::before { content:"Brauzerdagi natija ▸"; color:#38bdf8; } pre.out.err { color:#fecaca; } pre.out.err::before { color:#f87171; }
