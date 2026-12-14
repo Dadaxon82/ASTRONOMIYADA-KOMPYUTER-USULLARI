@@ -135,6 +135,8 @@ def main():
         pages_other.build_all(write, LS)
     except ModuleNotFoundError:
         pass
+    import m3d_pages
+    m3d_pages.build(write)
     for k, v in sorted(OUT.items()):
         print(f'{v:>8}  {k}')
     print(f'Jami {len(OUT)} sahifa.')

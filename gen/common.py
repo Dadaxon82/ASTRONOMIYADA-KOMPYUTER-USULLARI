@@ -227,7 +227,7 @@ PRE_INIT = ("<script>(function(){var d=document.documentElement;try{d.dataset.th
             "if(localStorage.getItem('aku-alif')==='old')d.classList.add('alif-old');}catch(e){d.dataset.theme='light';}"
             "var m=document.cookie.match(/googtrans=\\/uz\\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>")
 UPDATED = '2026-12-13'  # sitemap lastmod: mazmun o'zgarganda yangilang
-V = '18'  # kesh versiyasi
+V = '19'  # kesh versiyasi
 
 
 def esc(s):
@@ -258,8 +258,7 @@ def footer():
 
 
 def page(title, desc, main_html, *, active=None, sims=False, data=(), jsonld=None, katex=True):
-    data_tags = ''.join(f'<script src="{d}?v={V}" defer></script>' for d in data)
-    sim_tags = f'<script src="js/sims.js?v={V}" defer></script><script src="js/sims2.js?v={V}" defer></script>' if sims else ''
+    data_tags = sim_tags = ''  # modellar endi model-*.html (iframe) ichida yuklanadi
     kx = ('<link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script>'
           '<script defer src="vendor/katex/contrib/auto-render.min.js"></script>') if katex else ''
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ''
@@ -438,15 +437,23 @@ def quiz(key, items):
 
 
 def model(key, steps=None, tid=None, intro=None):
+    """3D laboratoriya modeli (model-<kalit>.html, Three.js) — iframe ichida; ovozli namoyish qadamlari iframe'ga buyruq yuboradi."""
     tid = tid or f'tour-{key}'
+    name = MODEL_NAMES[key]
     tour = ''
     if steps:
-        lis = ''.join(f"<li data-set='{json.dumps(s, ensure_ascii=False)}'>{t}</li>" for s, t in steps)
-        tour = (f'<div class="tour-bar"><button class="voice-btn" type="button" data-tour="{tid}">{ICON["voice"]}<span>Ovozli namoyish</span></button>'
-                f'<span class="muted" style="font-size:.82rem">Model o\'zi parametrlarni o\'zgartirib, natijani tushuntiradi; so\'ng boshqaruv sizga o\'tadi.</span></div>'
+        lis = ''.join(f"<li data-cmd='{json.dumps(s, ensure_ascii=False)}'>{t}</li>" for s, t in steps)
+        tour = (f'<div class="tour-bar"><button class="voice-btn" type="button" data-tour3d="{tid}">{ICON["voice"]}<span>Ovozli namoyish</span></button>'
+                f'<span class="muted" style="font-size:.82rem">Model o\'zi parametrlarni o\'zgartirib, natijani tushuntiradi; so\'ng boshqaruv sizga o\'tadi.</span>'
+                f'<a class="sim3d-open" href="model-{key}.html" target="_blank" rel="noopener">To\'liq ekranda ochish ↗</a></div>'
                 f'<div class="tour-cap" aria-live="polite"></div><ol class="vh tour-steps" id="{tid}">{lis}</ol>')
+    else:
+        tour = f'<div class="tour-bar"><a class="sim3d-open" href="model-{key}.html" target="_blank" rel="noopener">To\'liq ekranda ochish ↗</a></div>'
     i = f'<p>{intro}</p>' if intro else ''
-    return f'{i}<div class="sim-wrap"><div class="sim-box" data-sim="{key}"></div>{tour}</div>'
+    help_ = ('<p class="muted sim3d-help">Boshqaruv: 1, 2, 3 — sahnalar; probel — asosiy tajriba; R — qaytadan; F — to\'liq ekran; '
+             'sichqoncha yoki barmoq bilan sahnani aylantirish, g\'ildirak bilan yaqinlashtirish mumkin. Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.</p>')
+    return (f'{i}<div class="sim3d"><div class="sim3d-stage"><iframe src="model-{key}.html?embed=1" loading="lazy" '
+            f'title="{esc(name)} — interaktiv 3D model" allow="fullscreen" allowfullscreen></iframe></div>{tour}{help_}</div>')
 
 
 def lit_list(nums, extra=()):

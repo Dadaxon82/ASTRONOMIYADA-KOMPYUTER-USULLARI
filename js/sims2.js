@@ -36,7 +36,7 @@
   function det3(m) { return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]); }
   function solve3(Am, b) { const d = det3(Am); if (!d) return null; return [0, 1, 2].map(j => det3(Am.map((row, i) => row.map((v, k) => (k === j ? b[i] : v)))) / d); }
   function inv3(m) { if (!m) return null; const d = det3(m); if (!d) return null; const c = (r, k) => { const s = [0, 1, 2].filter(x => x !== r), t = [0, 1, 2].filter(x => x !== k); return (m[s[0]][t[0]] * m[s[1]][t[1]] - m[s[0]][t[1]] * m[s[1]][t[0]]) * ((r + k) % 2 ? -1 : 1); }; return [0, 1, 2].map(i => [0, 1, 2].map(j => c(j, i) / d)); }
-  SIMS.specfit = {
+  SIMS.specfit = { profile, lmFit,
     title: 'Spektral chiziqni moslashtirish: Gauss va Lorens profillari', sub: 'Hα (656,28 nm) · χ² minimallashtirish', aspect: 0.78,
     controls: [
       { k: 'prof', type: 'select', label: 'Model profili', options: ['Gauss profili', 'Lorens profili'], val: 0 },
@@ -130,6 +130,7 @@
     return 1 - blk / tot;
   }
   SIMS.transit = {
+    flux: (z, k, u) => transitFlux(z, k, u),
     title: 'Ekzoplaneta tranziti va yorug‘lik egri chizig‘i', sub: 'aylana orbita · chekka qorayishi I(μ) = 1 − u(1 − μ)', cam: [0.12, 0.22], aspect: 0.78, animate: true,
     controls: [
       { k: 'k', label: 'Radiuslar nisbati k = Rp/R*', min: 0.02, max: 0.2, step: 0.002, val: 0.1, f: v => fmt(v, 3) },
@@ -214,7 +215,7 @@
   }
   function knn(D, x, y, k) { const d = []; for (const q of D) if (q.tr) d.push([(q.x - x) ** 2 + ((q.y - y) * 1.2) ** 2, q.c]); d.sort((a, b) => a[0] - b[0]); let s = 0; for (let i = 0; i < k && i < d.length; i++) s += d[i][1]; return s / Math.min(k, d.length); }
   function logreg(D) { let w0 = 0, w1 = 0, w2 = 0; const T = D.filter(q => q.tr), mx = 2.25, my = 2.7; for (let it = 0; it < 400; it++) { let g0 = 0, g1 = 0, g2 = 0; T.forEach(q => { const z = w0 + w1 * (q.x - mx) + w2 * (q.y - my), pr = 1 / (1 + Math.exp(-z)), e = pr - q.c; g0 += e; g1 += e * (q.x - mx); g2 += e * (q.y - my); }); const n = T.length; w0 -= 0.5 * g0 / n; w1 -= 0.5 * g1 / n * 4; w2 -= 0.5 * g2 / n * 4; } return (x, y) => 1 / (1 + Math.exp(-(w0 + w1 * (x - mx) + w2 * (y - my)))); }
-  SIMS.mlgal = {
+  SIMS.mlgal = { knn, logreg,
     title: 'Galaktikalarni tasniflash: k-NN, logistik regressiya, k-means', sub: 'belgilar: u − r rang va konsentratsiya indeksi C',
     controls: [
       { k: 'alg', type: 'select', label: 'Algoritm', options: ['k-eng yaqin qo‘shni (k-NN) — nazoratli', 'Logistik regressiya — nazoratli', 'k-means klasterlash — nazoratsiz'], val: 0 },

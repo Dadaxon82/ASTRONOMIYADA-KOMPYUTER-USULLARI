@@ -579,6 +579,8 @@
     }
   };
 
+  SIMS.orbit.stepOrbit = stepOrbit; SIMS.orbit.energy = energy2;
+
   /* ======================= M7. N-jism simulyatori ======================= */
   function nbAcc(B, G, eps2) { const n = B.length; for (const b of B) { b.ax = 0; b.ay = 0; b.az = 0; } for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const dx = B[j].x - B[i].x, dy = B[j].y - B[i].y, dz = B[j].z - B[i].z, r2 = dx * dx + dy * dy + dz * dz + eps2, inv = G / (r2 * Math.sqrt(r2)); B[i].ax += dx * inv * B[j].m; B[i].ay += dy * inv * B[j].m; B[i].az += dz * inv * B[j].m; B[j].ax -= dx * inv * B[i].m; B[j].ay -= dy * inv * B[i].m; B[j].az -= dz * inv * B[i].m; } }
   function nbEnergy(B, G, eps2) { let K = 0, P = 0; for (let i = 0; i < B.length; i++) { K += 0.5 * B[i].m * (B[i].vx ** 2 + B[i].vy ** 2 + B[i].vz ** 2); for (let j = i + 1; j < B.length; j++) P -= G * B[i].m * B[j].m / Math.sqrt((B[j].x - B[i].x) ** 2 + (B[j].y - B[i].y) ** 2 + (B[j].z - B[i].z) ** 2 + eps2); } return K + P; }
